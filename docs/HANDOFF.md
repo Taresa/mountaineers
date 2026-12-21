@@ -1,6 +1,6 @@
 # Handoff: Spokane Mountaineers replacement app (spec phase)
 
-Written 2026-12-21, updated the same day with the user's latest decisions (online waiver is the main route, AI extraction from waiver photos, import of past waiver records, activity group leaders edit scales, multiple instructors per school, group leader badge). Git worktree `C:\Users\tares\orca\workspaces\mountaineers\kelp`. `docs/` is committed and merged into local `main`; the repository has no remote yet.
+Written 2026-12-21, updated the same day with the user's latest decisions (online waiver is the main route, AI extraction from waiver photos, import of past waiver records, activity group leaders edit scales, multiple instructors per school, group leader badge). Git worktree `C:\Users\tares\orca\workspaces\mountaineers\kelp`. `docs/` is committed on `main` and pushed to the private repo https://github.com/Taresa/mountaineers (`origin`).
 
 ## 1. Goal
 The user wants an AI-enabled app to replace the club's current member site (https://www.spokanemountaineers.org/s/, a Salesforce Experience Cloud site). The work so far is **requirements gathering and a written spec**. No application code exists yet.
@@ -159,4 +159,4 @@ Documents **still not read**: Form 1 (`069i7000003cX2xAAE`), Membership terms an
 2. Read Form 1 and the Membership terms, then add a membership model section.
 3. Ask the user the open questions in section 6.
 4. Decide on a tech stack and architecture (not started). Likely items: a web-first installable app (PWA), a relational database, an auth provider supporting Google and Microsoft sign-in, a job queue for notifications and the availability threshold, OneSignal for push, and an AI layer for search and drafting.
-5. Add a git remote if the user wants the repository backed up or shared.
+5. Build the first version once the user confirms its scope and tech stack.
