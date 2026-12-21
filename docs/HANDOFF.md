@@ -1,6 +1,6 @@
 # Handoff: Spokane Mountaineers replacement app (spec phase)
 
-Written 2026-12-21, updated the same day with the user's latest decisions (online waiver is the main route, AI extraction from waiver photos, import of past waiver records, activity group leaders edit scales, multiple instructors per school, group leader badge). Branch `kelp` (git worktree `C:\Users\tares\orca\workspaces\mountaineers\kelp`). Nothing is committed yet except the initial commit; `docs/SPEC.md` and this file are uncommitted.
+Written 2026-12-21, updated the same day with the user's latest decisions (online waiver is the main route, AI extraction from waiver photos, import of past waiver records, activity group leaders edit scales, multiple instructors per school, group leader badge). Git worktree `C:\Users\tares\orca\workspaces\mountaineers\kelp`. `docs/` is committed and merged into local `main`; the repository has no remote yet.
 
 ## 1. Goal
 The user wants an AI-enabled app to replace the club's current member site (https://www.spokanemountaineers.org/s/, a Salesforce Experience Cloud site). The work so far is **requirements gathering and a written spec**. No application code exists yet.
@@ -131,10 +131,10 @@ Documents **still not read**: Form 1 (`069i7000003cX2xAAE`), Membership terms an
 - **Online signing is the main waiver route**; paper is an option the leader offers at the event; on-device signing at the activity; AI photo extraction of paper waivers is wanted and needs a feasibility spike with human review; **past waiver records must be importable**.
 - **Activity group leaders edit difficulty scales; no Board approval needed.**
 - **Multiple instructors can be assigned to each school or run**, and all of them track student requirements and completions.
-- **Badges (decided): activity leader 🧭 compass; officer 🎖️ medal; activity group leader blue shield (custom blue icon, with 🛡️ as text fallback).**
+- **Badges (decided): activity leader 🧭 compass; officer 🎖️ medal; activity group leader 🛡️ shield. The shield does not have to be blue, so use the standard emoji, not a custom icon. This replaces the blue-shield wording in section 3.8.**
 
 ## 6. Open questions still to ask the user
-1. (Resolved: activity leader 🧭, officer 🎖️, activity group leader blue shield.) Remaining: is a custom blue shield icon acceptable instead of the platform's 🛡️ emoji?
+1. (Resolved: activity leader 🧭, officer 🎖️, activity group leader 🛡️ in any color.)
 2. (Resolved: activity group leaders edit difficulty scales, no Board approval.)
 3. Do guests (plus-ones) need to be members, are non-member guests limited per trip, and is there a guest fee?
 4. Anonymous feedback policy: who, if anyone, can see identity?
@@ -159,4 +159,4 @@ Documents **still not read**: Form 1 (`069i7000003cX2xAAE`), Membership terms an
 2. Read Form 1 and the Membership terms, then add a membership model section.
 3. Ask the user the open questions in section 6.
 4. Decide on a tech stack and architecture (not started). Likely items: a web-first installable app (PWA), a relational database, an auth provider supporting Google and Microsoft sign-in, a job queue for notifications and the availability threshold, OneSignal for push, and an AI layer for search and drafting.
-5. Commit `docs/` on branch `kelp` when the user approves (the user has not asked for a commit yet).
+5. Add a git remote if the user wants the repository backed up or shared.
