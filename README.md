@@ -18,7 +18,7 @@ There's no sign-in. A role switcher at the top of every page changes who you are
 
 ## How the AI is used
 
-There is one AI feature, the plain-language search. The model turns a sentence into the same filters people can set by hand, and they appear as chips to check or remove. It never picks events, approves anyone or judges ability.
+There are two AI features, both listed with the planned ones in [docs/AI.md](docs/AI.md). In the plain-language search, the model turns a sentence into the same filters people can set by hand, and they appear as chips to check or remove. It never picks events, approves anyone or judges ability. The other reads partner organizations' event pages for officers to review.
 
 AI is off unless a key is set, and the header says which mode you're in. With it off, plain pattern matching reads the sentence. The same rules take over if the daily limit is reached or the model doesn't answer.
 
