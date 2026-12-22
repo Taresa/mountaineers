@@ -3,6 +3,8 @@
 import { useState, useSyncExternalStore } from "react";
 import { cancelEvent, cancelSignUp, decideApplication, decideRequest, reviewEvent, signUp, signUpGuest } from "@/app/actions";
 import type { Registration } from "@/lib/activities";
+import { RELEASE_POINTS } from "@/lib/membership";
+import type { WaiverInput } from "@/lib/waiver";
 import { Decide, useAction } from "./action-form";
 
 export function SignUp({ eventId, status, full, approval }: { eventId: number; status: Registration | null; full: boolean; approval: boolean }) {
@@ -33,18 +35,39 @@ export function SignUp({ eventId, status, full, approval }: { eventId: number; s
 export function GuestSignUp({ eventId, full, approval }: { eventId: number; full: boolean; approval: boolean }) {
   const { pending, run, message } = useAction();
   const [guest, setGuest] = useState({ firstName: "", lastName: "", email: "", note: "" });
-  const field = (key: keyof typeof guest, label: string, type = "text") => (
+  const [signNow, setSignNow] = useState(false);
+  const [waiver, setWaiver] = useState<WaiverInput>({ emergencyName: "", emergencyPhone: "", agreed: false, signature: "" });
+  const input = (label: string, value: string, set: (v: string) => void, type = "text", max = 100) => (
     <label className="block text-sm font-medium">{label}
-      <input type={type} value={guest[key]} onChange={(e) => setGuest({ ...guest, [key]: e.target.value })} maxLength={key === "note" ? 300 : 100} className="field mt-1" />
+      <input type={type} value={value} onChange={(e) => set(e.target.value)} maxLength={max} className="field mt-1" />
     </label>
   );
+  const field = (key: keyof typeof guest, label: string, type?: string) => input(label, guest[key], (v) => setGuest({ ...guest, [key]: v }), type, key === "note" ? 300 : 100);
+  const sign = (key: "emergencyName" | "emergencyPhone" | "signature", label: string, type?: string) => input(label, waiver[key], (v) => setWaiver({ ...waiver, [key]: v }), type);
+  const check = (checked: boolean, set: (v: boolean) => void, label: string) => (
+    <label className="flex min-h-9 cursor-pointer items-start gap-2.5 text-sm font-medium"><input type="checkbox" autoComplete="off" checked={checked} onChange={(e) => set(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-brand" />{label}</label>
+  );
   return (
-    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => signUpGuest(eventId, guest)); }}>
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => signUpGuest(eventId, guest, signNow ? waiver : null)); }}>
       <p className="font-medium">Open to the public. Register as a guest.</p>
       {field("firstName", "First name")}
       {field("lastName", "Last name")}
       {field("email", "Email", "email")}
       {field("note", "Note to the leader (optional)")}
+      {check(signNow, setSignNow, "Sign the trip waiver now")}
+      {signNow ? (
+        <fieldset className="space-y-3 rounded-lg bg-sunken p-3">
+          <legend className="sr-only">Trip waiver</legend>
+          <p className="font-bold">Trip waiver</p>
+          <ul className="list-disc space-y-1 pl-5 text-sm">{RELEASE_POINTS.map((point) => <li key={point}>{point}</li>)}</ul>
+          <p className="text-sm text-muted">Written for this demo. It isn&apos;t a legal document.</p>
+          {sign("emergencyName", "Emergency contact name")}
+          {sign("emergencyPhone", "Emergency contact phone", "tel")}
+          {check(waiver.agreed, (agreed) => setWaiver({ ...waiver, agreed }), "I'm 18 or older, and I've read this and agree to it.")}
+          {sign("signature", "Type your full name to sign")}
+          <p className="text-sm text-muted">Under 18? Sign on paper with a parent or guardian.</p>
+        </fieldset>
+      ) : <p className="text-sm text-muted">Or sign it on paper at the meeting spot.</p>}
       <p className="text-sm text-muted">This is a demo, so use made-up details.</p>
       <button type="submit" disabled={pending} className="btn btn-primary w-full">{pending ? "Sending…" : approval ? "Ask to join" : full ? "Join the waitlist" : "Register"}</button>
       {message}

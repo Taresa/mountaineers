@@ -142,7 +142,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                         const flag = levelWarning(e.activity, e.level, member.levels);
                         return (
                           <li key={reg.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-                            <div className="min-w-0"><Person member={member} interests />{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
+                            <div className="min-w-0"><Person member={member} interests />{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}{reg.waiver ? <p className="text-sm font-medium">Waiver signed online {formatDay(reg.waiver.signedAt)}. Emergency contact: {reg.waiver.emergencyName}, {reg.waiver.emergencyPhone}</p> : <p className="text-sm text-muted">Waiver: sign on paper</p>}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
                             <RequestButtons id={reg.id} name={`${member.firstName} ${member.lastName}`} status={reg.status} />
                           </li>
                         );

@@ -1,6 +1,7 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { ActivityKey, GroupKey, KindKey, Levels, Registration } from "@/lib/activities";
 import type { Application, CategoryKey } from "@/lib/membership";
+import type { SignedWaiver } from "@/lib/waiver";
 
 const ms = (name: string) => integer(name);
 const bool = (name: string) => integer(name, { mode: "boolean" });
@@ -72,6 +73,8 @@ export const registrations = sqliteTable(
     note: text("note").notNull().default(""),
     /** When they (last) signed up. The waitlist runs in this order. */
     signedUpAt: ms("signed_up_at").notNull(),
+    /** Set when the trip waiver was signed online. Otherwise it's signed on paper at the meeting spot. */
+    waiver: json<SignedWaiver>("waiver"),
   },
   (t) => [uniqueIndex("registrations_event_member").on(t.eventId, t.memberId)],
 );

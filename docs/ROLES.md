@@ -12,7 +12,7 @@ There's no sign-in. The role switcher at the top of each page sets who you are, 
 | 🛡️ Group leader | Theo Lindqvist | Hiking, scrambling | Hiking group (hiking, backpacking, snowshoeing, scrambling) | adds My trips, Review |
 | 🎖️ Officer | June Okafor, Secretary | Meetings, social, service | Clubwide group (social, service, meetings) | adds My trips, Review, Applications |
 
-Trip leaders and the group leader can also host social and service events.
+Trip leaders and group leaders can also host social and service events, and edit or cancel the ones they post.
 
 ## Who can view and register
 
@@ -24,6 +24,8 @@ The person who creates an event, or its group leader, answers two questions. Off
 | Who can register for it? | Members | Visitors too, as guests, with a name and email |
 
 Public registration needs public viewing. New events start as members only.
+
+Guests can sign the trip waiver online when they register, with an emergency contact and a typed signature, or sign on paper at the meeting spot. The event's leaders and its group leader see which. Members sign on paper for now.
 
 ## At a glance
 
@@ -47,7 +49,7 @@ Public registration needs public viewing. New events start as members only.
 **Can**
 - Browse, filter and search public events, and see how many spots are left.
 - Open a public event's details and packing list, and share it.
-- Register as a guest where the public can register.
+- Register as a guest where the public can register, and sign the trip waiver online (18 or older).
 - Apply for membership.
 
 **Cannot**
@@ -115,6 +117,7 @@ A group leader can approve events they posted themselves.
 
 ## Gaps to know about
 
+- A guest who skips the online waiver can't come back to sign it, and the waiver wording is made up for the demo.
 - Guests have no sign-in, so they can't cancel. The leader can remove them, and guest details are cleared after a day, the next time a guest registers.
 - Unlisted members are left out of the directory, but their names still show on the events they join.
 - Sent-back applications aren't returned to the applicant. There are no notifications yet.

@@ -15,6 +15,7 @@ import { ALL_INTERESTS, CATEGORIES, totalCents, validateApplication, type Applic
 import { pacificParts, pacificToMs } from "@/lib/pacific";
 import { getEvent, upcomingEvents } from "@/lib/queries";
 import { isRole } from "@/lib/roles";
+import { checkWaiver, type WaiverInput } from "@/lib/waiver";
 import { canLead, canManage, canReview, getViewer, isOfficer } from "@/lib/viewer";
 
 const { events, registrations, applications, members, aiCalls } = schema;
@@ -73,12 +74,15 @@ const Guest = z.object({
 });
 
 /** A non-member registering for an event that is open to the public. */
-export async function signUpGuest(eventId: number, input: { firstName: string; lastName: string; email: string; note: string }): Promise<Result> {
+export async function signUpGuest(eventId: number, input: { firstName: string; lastName: string; email: string; note: string }, waiverInput: WaiverInput | null): Promise<Result> {
   if ((await getViewer()).member) return fail("You're a member, so use the member sign-up.");
   if (!id.safeParse(eventId).success) return fail("That event can't be found.");
   const parsed = Guest.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0].message);
   const g = parsed.data;
+  const checked = waiverInput === null ? null : checkWaiver(waiverInput, `${g.firstName} ${g.lastName}`, Date.now());
+  if (checked && !checked.ok) return fail(checked.error);
+  const waiver = checked?.waiver ?? null;
   const result = await db.transaction(async (tx): Promise<Result> => {
     // This is a public demo with no sign-in, so what visitors type is cleared out a day later.
     const stale = await tx.select({ reg: registrations.id, member: members.id, eventId: events.id, capacity: events.capacity }).from(registrations)
@@ -100,9 +104,9 @@ export async function signUpGuest(eventId: number, input: { firstName: string; l
       firstName: g.firstName, lastName: g.lastName, category: "regular", joinedOn: today(), renewsOn: today(), hidden: true,
       interests: [], levels: {}, headsGroups: [], leads: [], guestContact: g.email,
     }).returning({ id: members.id });
-    await tx.insert(registrations).values({ eventId, memberId: guest.id, status, note: g.note, signedUpAt: Date.now() });
-    const message = { attending: "You're registered. Sign the trip waiver on paper at the meeting spot.", requested: "Your request is with the leader.", waitlist: "You're on the waitlist.", declined: "", cancelled: "" }[status];
-    return { ok: true, message };
+    await tx.insert(registrations).values({ eventId, memberId: guest.id, status, note: g.note, signedUpAt: Date.now(), waiver });
+    const place = { attending: "You're registered.", requested: "Your request is with the leader.", waitlist: "You're on the waitlist.", declined: "", cancelled: "" }[status];
+    return { ok: true, message: `${place} ${waiver ? "Your waiver is signed." : "Sign the trip waiver on paper at the meeting spot."}` };
   });
   refresh();
   return result;

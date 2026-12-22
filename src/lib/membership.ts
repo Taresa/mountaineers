@@ -101,7 +101,7 @@ export const STEP_OF: Partial<Record<keyof Application, number>> = {
   acceptRelease: 3, acceptTerms: 3, acceptElectronic: 3, signature: 3, guardianName: 3, guardianSignature: 3,
 };
 
-const same = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
+export const same = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
 
 export function validateApplication(a: Application, today: string): Errors {
   const e: Errors = {};

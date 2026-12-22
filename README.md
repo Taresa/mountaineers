@@ -60,4 +60,4 @@ Next.js, React, TypeScript, Tailwind, and Drizzle over SQLite: a local file in d
 
 - It's a prototype. Anyone can switch to any role, so nothing entered is private. Use made-up details.
 - The membership form takes no payment, and its release text is sample wording, not a legal document.
-- Trip waivers, notifications, schools and carpools are planned but not built.
+- Trip waivers for members (guests can sign online), notifications, schools and carpools are planned but not built.
