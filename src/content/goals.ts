@@ -1,0 +1,32 @@
+// Drawn from the club's five-year plan and rewritten. Every number and tick here is made up to show how progress could look.
+export type Goal = { slug: string; title: string; emoji: string; why: string; percent: number; milestones: [string, boolean][]; needs: string[]; roles: string[] };
+
+export const GOALS: Goal[] = [
+  { slug: "clubhouse", emoji: "🏠", title: "A clubhouse and education center", why: "A headquarters in town for classes, gear and meetings.", percent: 15,
+    milestones: [["Agree what the building needs to do", true], ["Estimate costs", false], ["Raise a building fund", false], ["Choose a site", false], ["Open the doors", false]],
+    needs: ["A building fund (sample target: $400,000; $22,000 raised)", "Someone who knows commercial leases", "A fundraising lead"], roles: ["Fundraising", "Real estate or legal advice", "Planning"] },
+  { slug: "chalet", emoji: "🛖", title: "A well-kept Chalet", why: "Sound roof and deck, a maintenance plan, better parking and bunks.", percent: 55,
+    milestones: [["Repair the roof", true], ["Repair the deck", true], ["Write a yearly maintenance plan", false], ["Sort out winter parking", false], ["Central gear storage", false]],
+    needs: ["Two summer work parties of eight", "A carpenter to check the plan", "Sample budget: $6,000 for storage"], roles: ["Work parties", "Carpentry", "Talking with State Parks"] },
+  { slug: "membership", emoji: "📈", title: "1,200 members who stay", why: "Grow the club, lose fewer than 15% a year and make renewing automatic.", percent: 45,
+    milestones: [["Online membership applications", true], ["Automatic renewal by card", false], ["Follow up with every school graduate", false], ["Reach 1,200 members", false]],
+    needs: ["Sample figures: 540 members, 22% turnover", "A payment provider for renewals", "Volunteers to welcome new members"], roles: ["Welcoming new members", "Marketing", "Website help"] },
+  { slug: "leaders", emoji: "🧭", title: "Trained, supported leaders", why: "Every leader trained, with a mentor, a leader packet and a clear waiver.", percent: 60,
+    milestones: [["Online trip waiver", true], ["Leader packet", true], ["Mentor pairing", false], ["A charter for every committee", false]],
+    needs: ["Six mentors", "An instructor for a second seminar each year"], roles: ["Mentoring", "Teaching", "Writing"] },
+  { slug: "library", emoji: "📚", title: "A library members can use", why: "An electronic catalog, a home for the books and care for the rare ones.", percent: 40,
+    milestones: [["Catalog online", true], ["Secure the historic volumes", false], ["A dedicated, open library space", false]],
+    needs: ["A lockable cabinet", "A room, perhaps in the clubhouse"], roles: ["Cataloging", "Librarian shifts"] },
+  { slug: "history", emoji: "🗞️", title: "History that's kept and searchable", why: "The centennial book is done. Next, scan the archive and repeat some historic trips.", percent: 50,
+    milestones: [["Publish the centennial book", true], ["Scan the newsletters", true], ["Scan photos and records", false], ["Make it searchable", false], ["Repeat three historic trips", false]],
+    needs: ["A document scanner", "People who can name faces in old photos"], roles: ["Scanning", "Interviewing longtime members", "Trip planning"] },
+  { slug: "advanced-trips", emoji: "🧗", title: "Bigger adventures for experienced members", why: "Advanced trips, funded and announced so people can plan for them.", percent: 25,
+    milestones: [["Say what the adventure committee is for", true], ["A yearly call for trip ideas", false], ["A grant fund", false], ["One expedition a year", false]],
+    needs: ["A committee chair", "Sample fund: $5,000"], roles: ["Committee member", "Fundraising", "Expedition planning"] },
+  { slug: "stewardship", emoji: "🌲", title: "Projects that protect local places", why: "Build support for trail projects, work with the Foundation and help other outdoor groups.", percent: 35,
+    milestones: [["Adopt a mile of the Centennial Trail", true], ["Name a trail project for each year", false], ["A shared calendar with partner groups", true], ["A Foundation funding plan", false]],
+    needs: ["A project lead", "Ten volunteers per work day"], roles: ["Trail work", "Partner contact", "Grant writing"] },
+  { slug: "community", emoji: "🤝", title: "Groups that know each other", why: "Cross-committee events, friendly challenges, a bigger banquet and enough socials.", percent: 70,
+    milestones: [["Monthly meet-the-club night", true], ["A banquet sized for new members", true], ["A yearly challenge between activity groups", false]],
+    needs: ["An organizer for the challenge"], roles: ["Event planning", "Hosting"] },
+];

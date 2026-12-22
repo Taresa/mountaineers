@@ -1,3 +1,4 @@
+import { isLeading } from "./activities";
 import { ACTIVITIES, ACTIVITY_KEYS, isActivity, LEVEL_LABELS, type ActivityKey, type Level, type Levels } from "./activities";
 import { formatDate, pacificParts, weekday } from "./pacific";
 
@@ -45,6 +46,9 @@ export type EventRow = {
   mode: "open" | "approval";
   isPublic: boolean;
   leaderId: number;
+  coLeaders?: number[];
+  externalUrl?: string | null;
+  sourceName?: string | null;
   leaderName: string;
 };
 
@@ -124,7 +128,7 @@ export function applyFilter(events: EventRow[], f: EventFilter, ctx: FilterConte
       const weekend = weekday(date) === 0 || weekday(date) === 6;
       if (weekend !== (f.days === "weekend")) return false;
     }
-    if (f.leader && e.leaderId !== f.leader) return false;
+    if (f.leader && !isLeading(f.leader, e)) return false;
     if (f.open && e.attending >= e.capacity) return false;
     if (f.mine && !ctx.myEventIds.has(e.id)) return false;
     if (words.length) {

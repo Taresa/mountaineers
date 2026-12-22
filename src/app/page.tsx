@@ -1,3 +1,4 @@
+import { isLeading } from "@/lib/activities";
 import Link from "next/link";
 import { AskBar } from "@/components/ask-bar";
 import { EventCard } from "@/components/event-card";
@@ -7,7 +8,7 @@ import { getViewer } from "@/lib/viewer";
 export default async function Home() {
   const { member } = await getViewer();
   const [events, mine] = await Promise.all([upcomingEvents(!!member), myRegistrations(member?.id)]);
-  const going = events.filter((e) => mine.has(e.id) || e.leaderId === member?.id);
+  const going = events.filter((e) => mine.has(e.id) || isLeading(member?.id, e));
   const shown = (going.length ? going : events).slice(0, 4);
   return (
     <>
@@ -20,7 +21,7 @@ export default async function Home() {
         <h2 className="text-2xl font-bold">{going.length ? "Your next trips" : "Coming up"}</h2>
         <Link href="/events" className="font-semibold text-brand-strong underline underline-offset-4">All {events.length} events</Link>
       </div>
-      <ul className="mt-4 grid gap-3 lg:grid-cols-2">{shown.map((e) => <EventCard key={e.id} event={e} status={e.leaderId === member?.id ? "leading" : mine.get(e.id)} />)}</ul>
+      <ul className="mt-4 grid gap-3 lg:grid-cols-2">{shown.map((e) => <EventCard key={e.id} event={e} status={isLeading(member?.id, e) ? "leading" : mine.get(e.id)} />)}</ul>
       {!member && (
         <section className="mt-10 card flex flex-wrap items-center justify-between gap-4 p-6">
           <div><h2 className="text-xl font-bold">Ready to join?</h2><p className="mt-1 text-ink-soft">Dues are $25 to $50 a year, and the application takes about five minutes.</p></div>

@@ -38,12 +38,13 @@ export function RoleSwitcher({ role }: { role: Role }) {
 
 export function MainNav({ links }: { links: { href: string; label: string; count?: number }[] }) {
   const path = usePathname();
+  const under = (href: string) => path === href || path.startsWith(`${href}/`);
   const cls = (on: boolean) => `inline-flex min-h-11 items-center gap-1.5 border-b-3 px-1 font-semibold ${on ? "border-glow text-white" : "border-transparent text-white/80 hover:text-white"}`;
   return (
     <nav aria-label="Main" className="flex flex-wrap gap-x-5">
       <EventsLink className={cls(path.startsWith("/events"))} aria-current={path === "/events" ? "page" : undefined}>Events</EventsLink>
       {links.map((l) => (
-        <Link key={l.href} href={l.href} className={cls(path === l.href)} aria-current={path === l.href ? "page" : undefined}>
+        <Link key={l.href} href={l.href} className={cls(under(l.href))} aria-current={path === l.href ? "page" : undefined}>
           {l.label}
           {!!l.count && <span className="rounded-full bg-glow px-1.5 text-sm text-spruce-deep">{l.count}<span className="sr-only"> waiting</span></span>}
         </Link>

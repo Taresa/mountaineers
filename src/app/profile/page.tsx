@@ -17,7 +17,7 @@ export default async function Profile() {
       <h1 className="text-3xl"><Person member={member} interests /></h1>
       <p className="mt-2 mb-6 text-ink-soft">{CATEGORIES[member.category].label} member since {day(member.joinedOn)}. Renews on {day(member.renewsOn)}.</p>
       {/* Keyed so that switching roles loads the new person's answers. */}
-      <ProfileForm key={member.id} member={{ bio: member.bio, hidden: member.hidden, interests: member.interests, levels: member.levels }} />
+      <ProfileForm key={member.id} member={{ bio: member.bio, emergencyName: member.emergencyName, emergencyPhone: member.emergencyPhone, hidden: member.hidden, interests: member.interests, levels: member.levels }} />
     </div>
   );
 }

@@ -51,6 +51,20 @@ Leave `ANTHROPIC_API_KEY` out. The header then says AI features are disabled and
 
 If a page fails, open the deployment's **Logs** in Vercel. The usual cause is a mistyped URL or token. After changing a variable, redeploy for it to take effect.
 
+## Phone and desktop alerts (optional)
+
+The app sends alerts through OneSignal when a group leader asks for trip leaders, and when someone is added as a co-leader. Without the keys below, those still show inside the app. People using the demo don't need an account: they choose **Turn on alerts** and allow notifications in the browser.
+
+You need a OneSignal account for the app itself.
+
+1. At https://onesignal.com, create an app and set up its **Web** platform with the **Custom Code** option. The Site URL must match the live address exactly.
+2. Copy the App ID and a REST API key.
+3. In Vercel, add `ONESIGNAL_APP_ID` and `ONESIGNAL_API_KEY`, then redeploy. Don't commit either one.
+
+Each demo role is one shared person, so an alert for Marisol Quint reaches every browser that turned alerts on as Trip leader. Anyone on the public demo can trigger one. The wording is fixed, and `PUSH_DAILY_LIMIT` (default 50) caps them.
+
+On an iPhone, the site has to be added to the Home Screen before alerts work.
+
 ## Good to know
 
 - Anyone with the link can switch roles and change the data. Run `npm run db:reset:live` to put it back.

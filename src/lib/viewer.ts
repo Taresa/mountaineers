@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { db, schema } from "@/db";
-import { ACTIVITIES, activitiesFor } from "./activities";
+import { ACTIVITIES, activitiesFor, isLeading } from "./activities";
 import { isRole, ROLES, type Role } from "./roles";
 import type { ClubEvent, Member } from "@/db/schema";
 
@@ -21,9 +21,12 @@ export const getViewer = cache(async (): Promise<Viewer> => {
   return { role, member: member ?? null };
 });
 
-type Owned = Pick<ClubEvent, "leaderId" | "activity">;
-export const canReview = (v: Viewer, e: Owned) => !!v.member?.headsGroups.includes(ACTIVITIES[e.activity].group);
+type Owned = Pick<ClubEvent, "leaderId" | "coLeaders" | "activity" | "externalUrl">;
+// Another organization's event isn't anyone's to edit or review here; officers publish or remove it on the import page.
+export const canReview = (v: Viewer, e: Owned) => !e.externalUrl && !!v.member?.headsGroups.includes(ACTIVITIES[e.activity].group);
 /** Leaders run their own events. Whoever heads the activity group can step in, and officers can on any meeting. */
-export const canManage = (v: Viewer, e: Owned) => !!v.member && (v.member.id === e.leaderId || canReview(v, e) || (e.activity === "meetings" && !!v.member.officerTitle));
+export const canManage = (v: Viewer, e: Owned) => !e.externalUrl && !!v.member && (isLeading(v.member.id, e) || canReview(v, e) || (e.activity === "meetings" && !!v.member.officerTitle));
+/** Only whoever posted it, or the group leader, chooses the co-leaders. */
+export const canAddLeaders = (v: Viewer, e: Owned) => !e.externalUrl && !!v.member && (v.member.id === e.leaderId || canReview(v, e));
 export const isOfficer = (v: Viewer) => !!v.member?.officerTitle;
 export const canLead = (v: Viewer) => !!v.member && activitiesFor(v.member).length > 0;

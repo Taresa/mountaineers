@@ -1,6 +1,7 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { ActivityKey, GroupKey, KindKey, Levels, Registration } from "@/lib/activities";
 import type { Application, CategoryKey } from "@/lib/membership";
+import type { SlotKey } from "@/lib/openings";
 import type { Waiver } from "@/lib/waiver";
 
 const ms = (name: string) => integer(name);
@@ -26,6 +27,9 @@ export const members = sqliteTable("members", {
   leads: json<ActivityKey[]>("leads").notNull(),
   /** Set only for guests: a non-member who registered for a public event. */
   guestContact: text("guest_contact"),
+  /** Used to fill in the trip waiver. Only the member sees it here. */
+  emergencyName: text("emergency_name").notNull().default(""),
+  emergencyPhone: text("emergency_phone").notNull().default(""),
 });
 
 export type EventStatus = "pending" | "approved" | "returned" | "cancelled";
@@ -56,7 +60,12 @@ export const events = sqliteTable(
     essentials: bool("essentials").notNull().default(true),
     gear: json<string[]>("gear").notNull(),
     leaderId: integer("leader_id").notNull().references(() => members.id),
+    /** Extra leaders, as member ids. No limit. They run the trip like the leader and don't take a spot. */
+    coLeaders: json<number[]>("co_leaders").notNull().default([]),
     status: text("status").$type<EventStatus>().notNull(),
+    /** Set for another organization's event: there are no sign-ups here, only a link to theirs. */
+    externalUrl: text("external_url").unique(),
+    sourceName: text("source_name"),
     reviewNote: text("review_note").notNull().default(""),
     duplicatedFrom: integer("duplicated_from"),
   },
@@ -77,6 +86,71 @@ export const registrations = sqliteTable(
     waiver: json<Waiver>("waiver"),
   },
   (t) => [uniqueIndex("registrations_event_member").on(t.eventId, t.memberId)],
+);
+
+/** A member saying they're open to an activity on a date. Rows with the same activity, date and time frame are one request. */
+export const openings = sqliteTable(
+  "openings",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    memberId: integer("member_id").notNull().references(() => members.id),
+    activity: text("activity").$type<ActivityKey>().notNull(),
+    /** Pacific "2027-01-02". */
+    date: text("date").notNull(),
+    slot: text("slot").$type<SlotKey>().notNull(),
+    seeded: bool("seeded").notNull().default(false),
+  },
+  (t) => [uniqueIndex("openings_member_slot").on(t.memberId, t.activity, t.date, t.slot)],
+);
+
+/** A group leader asking the activity's leaders to take a request. Once per activity, date and time frame. */
+export const leaderCalls = sqliteTable(
+  "leader_calls",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    activity: text("activity").$type<ActivityKey>().notNull(),
+    date: text("date").notNull(),
+    slot: text("slot").$type<SlotKey>().notNull(),
+    sentBy: integer("sent_by").notNull().references(() => members.id),
+    sentAt: ms("sent_at").notNull(),
+  },
+  (t) => [uniqueIndex("leader_calls_slot").on(t.activity, t.date, t.slot)],
+);
+
+/** A message in an event's or school's space. space is "event:12" or "school:rock-school". */
+export const posts = sqliteTable("posts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  space: text("space").notNull(),
+  memberId: integer("member_id").notNull().references(() => members.id),
+  body: text("body").notNull(),
+  createdAt: ms("created_at").notNull(),
+  seeded: bool("seeded").notNull().default(false),
+}, (t) => [index("posts_space").on(t.space, t.createdAt)]);
+
+export const uploads = sqliteTable("uploads", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  space: text("space").notNull(),
+  memberId: integer("member_id").notNull().references(() => members.id),
+  name: text("name").notNull(),
+  type: text("type").notNull(),
+  size: integer("size").notNull(),
+  data: blob("data", { mode: "buffer" }).notNull(),
+  createdAt: ms("created_at").notNull(),
+}, (t) => [index("uploads_space").on(t.space)]);
+
+/** A member offering to help with one of the club's long-range goals. */
+export const goalVolunteers = sqliteTable(
+  "goal_volunteers",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    goal: text("goal").notNull(),
+    memberId: integer("member_id").notNull().references(() => members.id),
+    role: text("role").notNull(),
+    note: text("note").notNull().default(""),
+    createdAt: ms("created_at").notNull(),
+    seeded: bool("seeded").notNull().default(false),
+  },
+  (t) => [uniqueIndex("goal_volunteers_one").on(t.goal, t.memberId)],
 );
 
 export const applications = sqliteTable("applications", {

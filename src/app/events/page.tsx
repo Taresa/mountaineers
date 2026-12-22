@@ -3,10 +3,11 @@ import Link from "next/link";
 import { Calendar } from "@/components/calendar";
 import { EventBrowser } from "@/components/event-browser";
 import { EventCard } from "@/components/event-card";
+import { isLeading } from "@/lib/activities";
 import { applyFilter, parseFilter } from "@/lib/filters";
 import { pacificParts } from "@/lib/pacific";
 import { membersOnlyCount, myRegistrations, upcomingEvents } from "@/lib/queries";
-import { canLead, getViewer } from "@/lib/viewer";
+import { canLead, getViewer, isOfficer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Events" };
 
@@ -17,15 +18,15 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
   // A visitor has no level or sign-ups, so a member's shared link simply skips those two filters.
   const filter = member ? parsed : { ...parsed, fits: false, mine: false };
   const [all, mine, hidden] = await Promise.all([upcomingEvents(!!member), myRegistrations(member?.id), member ? 0 : membersOnlyCount()]);
-  const leading = all.filter((e) => e.leaderId === member?.id).map((e) => e.id);
+  const leading = all.filter((e) => isLeading(member?.id, e)).map((e) => e.id);
   const events = applyFilter(all, filter, { levels: member?.levels ?? {}, myEventIds: new Set([...mine.keys(), ...leading]) });
-  const leaders = [...new Map(all.map((e) => [e.leaderId, e.leaderName]))].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  const leaders = [...new Map(all.filter((e) => !e.externalUrl).map((e) => [e.leaderId, e.leaderName]))].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
   const today = pacificParts(new Date().getTime()).date;
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">Events</h1>
-        {canLead(viewer) && <Link href="/events/new" className="btn btn-primary">Post an event</Link>}
+        <div className="flex flex-wrap gap-2">{isOfficer(viewer) && <Link href="/import" className="btn btn-outline">Events from partners</Link>}{canLead(viewer) && <Link href="/events/new" className="btn btn-primary">Post an event</Link>}</div>
       </div>
       <EventBrowser filter={filter} count={events.length} leaders={leaders} isMember={!!member} today={today}>
         {events.length === 0 ? (

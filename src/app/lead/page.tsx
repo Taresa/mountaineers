@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NotForYou } from "@/components/not-for-you";
-import { ACTIVITIES } from "@/lib/activities";
-import { formatDay, formatTime } from "@/lib/pacific";
-import { eventsLedBy } from "@/lib/queries";
+import { ACTIVITIES, activitiesFor } from "@/lib/activities";
+import { SLOTS, slotKey } from "@/lib/openings";
+import { formatDate, formatDay, formatTime } from "@/lib/pacific";
+import { allMembers, callsFor, eventsLedBy } from "@/lib/queries";
 import { canLead, getViewer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "My trips" };
@@ -11,11 +12,30 @@ const STATUS = { approved: "On the calendar", pending: "Waiting for review", ret
 
 export default async function Lead() {
   const viewer = await getViewer();
-  if (!viewer.member || !canLead(viewer)) return <NotForYou who="Trip leaders" what="see trips they run" />;
-  const rows = await eventsLedBy(viewer.member.id);
+  if (!viewer.member) return <NotForYou who="Trip leaders" what="see trips they run" />;
+  const [rows, calls, people] = await Promise.all([eventsLedBy(viewer.member.id), callsFor(viewer.member), allMembers()]);
+  // A co-leader may have trips to run without being able to post new ones.
+  if (!canLead(viewer) && !rows.length) return <NotForYou who="Trip leaders" what="see trips they run" />;
+  const postable = activitiesFor(viewer.member);
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-bold">Trips I&apos;m leading</h1><Link href="/events/new" className="btn btn-primary">Post an event</Link></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-bold">Trips I&apos;m leading</h1>{canLead(viewer) && <Link href="/events/new" className="btn btn-primary">Post an event</Link>}</div>
+      {calls.length > 0 && (
+        <section aria-labelledby="wanted" className="mt-6">
+          <h2 id="wanted" className="text-xl font-bold">Leaders wanted</h2>
+          <ul className="mt-3 space-y-3">
+            {calls.map((c) => {
+              const sender = people.find((p) => p.id === c.calledBy);
+              return (
+                <li key={slotKey(c)} className="card flex flex-wrap items-center justify-between gap-4 bg-glow-soft p-5">
+                  <p className="min-w-0 font-medium">{sender?.firstName} {sender?.lastName}: {c.rows.length} {c.rows.length === 1 ? "person wants" : "people want"} to go {ACTIVITIES[c.activity].label.toLowerCase()} on {formatDate(c.date)}, {SLOTS[c.slot].label.toLowerCase()}. Can you take a group out?</p>
+                  <Link href={`/events/new?activity=${c.activity}&date=${c.date}&slot=${c.slot}`} className="btn btn-primary">Post this trip<span className="sr-only">: {ACTIVITIES[c.activity].label}, {formatDate(c.date)}</span></Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {rows.length === 0 && <p className="mt-4 text-ink-soft">Nothing coming up. Post one, or duplicate a past favorite.</p>}
       <ul className="mt-6 space-y-3">
         {rows.map(({ event: e, attending, requested }) => (
@@ -25,7 +45,7 @@ export default async function Lead() {
               <p className="text-ink-soft">{formatDay(e.startsAt)}, {formatTime(e.startsAt)}. {STATUS[e.status]}. {attending} of {e.capacity} going.</p>
               {requested > 0 && <Link href={`/events/${e.id}#roster`} className="font-semibold text-glow-ink underline">{requested} {requested === 1 ? "request" : "requests"} to answer</Link>}
             </div>
-            <div className="flex gap-2">{e.status !== "cancelled" && <Link href={`/events/${e.id}/edit`} className="btn btn-outline">Edit<span className="sr-only"> {e.title}</span></Link>}<Link href={`/events/new?from=${e.id}`} className="btn btn-outline">Duplicate<span className="sr-only"> {e.title}</span></Link></div>
+            <div className="flex gap-2">{e.status !== "cancelled" && <Link href={`/events/${e.id}/edit`} className="btn btn-outline">Edit<span className="sr-only"> {e.title}</span></Link>}{postable.includes(e.activity) && <Link href={`/events/new?from=${e.id}`} className="btn btn-outline">Duplicate<span className="sr-only"> {e.title}</span></Link>}</div>
           </li>
         ))}
       </ul>

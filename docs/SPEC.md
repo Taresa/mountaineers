@@ -251,6 +251,12 @@ The bylaws add that members sign a Membership Release when they pay dues (5.11),
 
 Goal: members post when they are free; leaders see demand and turn it into a trip.
 
+**Built in the prototype ("Open to go"), which differs from the draft below:**
+- A member posts an activity, a date and a time frame (morning, afternoon, evening, all day). Members see each other's names and add their own.
+- At 5 people, the activity group leader presses a button that notifies the other leaders of that activity, in the app only. It is not automatic.
+- Alerts go through OneSignal when its keys are set (4.8), with no sign-in: each browser is linked to the demo role it is viewing as.
+- Not built: levels, distance, recurring availability, invitations, opting out, email.
+
 **Member side**
 - Post availability windows: date, time range (for example "Sun Dec 27, 1 to 5 pm"), activity types of interest, maximum level (defaults to their qualification), optional distance preference, and group-size or carpool notes.
 - Recurring availability ("most Sunday afternoons").

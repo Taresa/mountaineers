@@ -3,11 +3,14 @@ import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AiStatus } from "@/components/ai-status";
+import { Alerts } from "@/components/alerts";
 import { MainNav, RoleSwitcher } from "@/components/site-nav";
 import { db, schema } from "@/db";
 import { ACTIVITIES, ACTIVITY_KEYS } from "@/lib/activities";
 import { APP_NAME } from "@/lib/brand";
-import { pendingEvents } from "@/lib/queries";
+import { canCall } from "@/lib/openings";
+import { pushAppId } from "@/lib/push";
+import { callsFor, eventsLedBy, openSlots, pendingEvents } from "@/lib/queries";
 import { canLead, getViewer, isOfficer } from "@/lib/viewer";
 import { eq } from "drizzle-orm";
 import "./globals.css";
@@ -23,11 +26,16 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const viewer = await getViewer();
   const m = viewer.member;
-  const links: { href: string; label: string; count?: number }[] = [];
-  if (m) links.push({ href: "/members", label: "Members" });
-  if (canLead(viewer)) links.push({ href: "/lead", label: "My trips" });
+  const links: { href: string; label: string; count?: number }[] = [{ href: "/schools", label: "Schools" }];
+  if (m) {
+    const ready = (await openSlots()).filter((s) => canCall(m, { activity: s.activity, count: s.rows.length, called: !!s.calledAt, covered: !!s.event }));
+    links.push({ href: "/open", label: "Open to go", count: ready.length }, { href: "/members", label: "Members" });
+  }
+  if (m && (canLead(viewer) || (await eventsLedBy(m.id)).length)) links.push({ href: "/lead", label: "My trips", count: (await callsFor(m)).length });
   if (m?.headsGroups.length) links.push({ href: "/review", label: "Review", count: (await pendingEvents(ACTIVITY_KEYS.filter((k) => m.headsGroups.includes(ACTIVITIES[k].group)))).length });
+  if (m && (isOfficer(viewer) || m.headsGroups.length)) links.push({ href: "/groups", label: "Groups" });
   if (isOfficer(viewer)) links.push({ href: "/applications", label: "Applications", count: await db.$count(schema.applications, eq(schema.applications.status, "submitted")) });
+  links.push({ href: "/resources", label: "Resources" });
   links.push(m ? { href: "/profile", label: "Profile" } : { href: "/join", label: "Join" });
   return (
     <html lang="en" className={`${head.variable} ${body.variable} h-full antialiased`}>
@@ -45,6 +53,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </div>
           </div>
           <AiStatus />
+          {pushAppId() && <Alerts appId={pushAppId()!} memberId={m?.id ?? null} />}
         </header>
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
         <footer className="border-t border-line bg-surface">

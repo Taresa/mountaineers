@@ -5,21 +5,30 @@ import NotFound from "@/app/not-found";
 import { CancelEvent, GuestSignUp, MemberWaiver, PackingList, PaperWaiverButton, RequestButtons, ReviewEvent, Share, SignUp } from "@/components/event-actions";
 import { LevelPill } from "@/components/event-card";
 import { BackToResults } from "@/components/last-search";
+import { AddPerson, CoLeaderRemove } from "@/components/leader-actions";
 import { Person } from "@/components/person";
-import { ACTIVITIES, activitiesFor, GROUPS, KINDS, levelWarning } from "@/lib/activities";
+import { Space } from "@/components/space";
+import { ACTIVITIES, activitiesFor, GROUPS, isLeading, KINDS, levelWarning } from "@/lib/activities";
 import { formatDay, formatLongDay, formatTime, pacificParts } from "@/lib/pacific";
-import { getEvent, getRoster, lastEmergencyContact } from "@/lib/queries";
-import { onPaper } from "@/lib/waiver";
-import { canLead, canManage, canReview, getViewer } from "@/lib/viewer";
+import { getEvent, getRoster, lastEmergencyContact, listMembers } from "@/lib/queries";
+import { onPaper, type Waiver } from "@/lib/waiver";
+import { canAddLeaders, canManage, canReview, getViewer } from "@/lib/viewer";
 
 const ESSENTIALS = ["Water and extra food", "Warm and waterproof layers", "Map and compass", "Headlamp and spare batteries", "Sun protection", "First aid kit", "Fire starter", "Knife", "Whistle", "Emergency shelter"];
+
+function WaiverStatus({ waiver }: { waiver: Waiver | null }) {
+  if (!waiver) return <p className="text-sm font-medium text-glow-ink">Waiver missing: sign on paper at the meeting spot</p>;
+  if (onPaper(waiver)) return <p className="text-sm font-medium">Waiver signed on paper, recorded {formatDay(waiver.signedAt)}</p>;
+  return <p className="text-sm font-medium">Waiver signed online {formatDay(waiver.signedAt)}. Emergency contact: {waiver.emergencyName}, {waiver.emergencyPhone}</p>;
+}
 
 /** Only the event's own page for people allowed to see it; anything not published looks like it doesn't exist. */
 async function load(params: Promise<{ id: string }>) {
   const [row, viewer] = await Promise.all([getEvent(Number((await params).id)), getViewer()]);
   if (!row) return "missing";
   const manage = canManage(viewer, row.event);
-  if ((row.event.status === "pending" || row.event.status === "returned") && !manage) return "hidden";
+  const seesImport = !!row.event.externalUrl && !!viewer.member?.officerTitle;
+  if ((row.event.status === "pending" || row.event.status === "returned") && !manage && !seesImport) return "hidden";
   return { ...row, viewer, manage };
 }
 
@@ -41,6 +50,23 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const me = viewer.member;
   const activity = ACTIVITIES[e.activity];
   const path = `/events/${e.id}`;
+
+  if (e.externalUrl) {
+    if (e.status !== "approved" && !viewer.member?.officerTitle) return <NotFound />;
+    return (
+      <>
+        <BackToResults path={path} />
+        <section className="card mt-4 max-w-2xl p-6">
+          <h1 className="text-3xl font-bold"><span aria-hidden>{activity.emoji}</span> {e.title}</h1>
+          <p className="mt-2 text-lg text-ink-soft">{formatLongDay(e.startsAt)}, {formatTime(e.startsAt)}{e.area && `, ${e.area}`}</p>
+          <p className="mt-3 font-medium">Run by {e.sourceName}, not by this club.</p>
+          {e.description && <p className="mt-3">{e.description}</p>}
+          <p className="mt-3 text-sm text-muted">There are no sign-ups here. Check the date and details on their page.</p>
+          <a href={e.externalUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-4">See it at {e.sourceName}<span className="sr-only"> (opens in a new tab)</span></a>
+        </section>
+      </>
+    );
+  }
   const sameDay = pacificParts(e.startsAt).date === pacificParts(e.endsAt).date;
 
   if (!me && !e.isPublic) {
@@ -67,7 +93,17 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const contact = me ? await lastEmergencyContact(me.id) : null;
   const left = Math.max(0, e.capacity - going.length);
   const past = e.startsAt <= new Date().getTime();
-  const warning = me && me.id !== leader.id ? levelWarning(e.activity, e.level, me.levels) : null;
+  const everyone = await listMembers();
+  const coLeaders = e.coLeaders.flatMap((id) => everyone.find((m) => m.id === id) ?? roster.find((r) => r.member.id === id)?.member ?? []);
+  const leaders = [leader, ...coLeaders].map((member) => ({ member, waiver: roster.find((r) => r.member.id === member.id)?.reg.waiver ?? null }));
+  // Leaders are on the trip too, so they count toward the waivers.
+  const signed = going.filter((r) => r.reg.waiver).length + leaders.filter((l) => l.waiver).length;
+  const onTrip = going.length + leaders.length;
+  const leading = isLeading(me?.id, e);
+  const myWaiver = myReg?.waiver ?? null;
+  const assigning = canAddLeaders(viewer, e) && !past && e.status !== "cancelled";
+  const oneClick = me && me.category !== "junior" && contact?.emergencyName && contact.emergencyPhone ? { name: `${me.firstName} ${me.lastName}`, ...contact } : null;
+  const warning = me && !leading ? levelWarning(e.activity, e.level, me.levels) : null;
   const facts = [
     ["When", sameDay ? `${formatLongDay(e.startsAt)}, ${formatTime(e.startsAt)} to ${formatTime(e.endsAt)}` : `${formatDay(e.startsAt)}, ${formatTime(e.startsAt)} to ${formatDay(e.endsAt)}, ${formatTime(e.endsAt)}`],
     ["Meet at", `${e.location}, ${e.area}`],
@@ -93,7 +129,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
         <span className="pill bg-sunken text-ink-soft">{KINDS[e.kind]}</span>
         <span className="pill bg-sunken text-ink-soft">{e.openSignup ? "Open to the public" : e.isPublic ? "Public can view, members register" : "Members only"}</span>
       </div>
-      <p className="mt-4">Led by <Person member={leader} /></p>
+      <p className="mt-4">Led by <Person member={leader} />{coLeaders.map((m) => <span key={m.id}>, <Person member={m} /></span>)}</p>
       {/* The sign-up box comes first so it is near the top on a phone. */}
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <aside className="space-y-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:self-start">
@@ -101,21 +137,34 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
             {e.status === "approved" && <p className={`mb-3 font-display text-2xl font-bold ${left ? "" : "text-glow-ink"}`}>{left ? `${left} of ${e.capacity} spots left` : "Full"}</p>}
             {past ? <p>This event has started.</p> : e.status !== "approved" ? <p>Sign-ups open once it&apos;s approved{e.status === "cancelled" && ", and this one is cancelled"}.</p> : !me && e.openSignup ? <GuestSignUp eventId={e.id} full={left === 0} approval={e.mode === "approval"} /> : !me ? (
               <><p>Members can sign up here. You&apos;re welcome to apply first.</p><Link href="/join" className="btn btn-primary mt-3 w-full">Apply for membership</Link></>
-            ) : me.id === leader.id ? <p className="font-medium">You&apos;re leading this one.{requests.length > 0 && <> <a href="#roster" className="text-brand-strong underline">{requests.length} waiting for your answer</a>.</>}</p> : (
+            ) : leading ? (
+              <>
+                <p className="font-medium">You&apos;re leading this one.{requests.length > 0 && <> <a href="#roster" className="text-brand-strong underline">{requests.length} waiting for your answer</a>.</>}</p>
+                {contact && <MemberWaiver key={`${me.id}:${e.id}`} eventId={e.id} signedOn={myWaiver ? formatDay(myWaiver.signedAt) : null} paper={!!myWaiver && onPaper(myWaiver)} minor={me.category === "junior"} contact={contact} name={`${me.firstName} ${me.lastName}`} />}
+              </>
+            ) : (
               <>
                 {warning && (!mine || mine === "cancelled") && <p className="mb-3 rounded-lg bg-glow-soft p-3 text-glow-ink">{warning} You can still sign up, and the leader will see this note.</p>}
                 {e.mode === "approval" && !mine && <p className="mb-3 text-ink-soft">The leader approves each person for this trip.</p>}
-                <SignUp eventId={e.id} status={mine} full={left === 0} approval={e.mode === "approval"} />
-                {contact && mine && mine !== "cancelled" && mine !== "declined" && <MemberWaiver key={`${me.id}:${e.id}`} eventId={e.id} signedOn={myReg?.waiver ? formatDay(myReg.waiver.signedAt) : null} paper={!!myReg?.waiver && onPaper(myReg.waiver)} minor={me.category === "junior"} contact={contact} />}
+                <SignUp eventId={e.id} status={mine} full={left === 0} approval={e.mode === "approval"} oneClick={oneClick} />
+                {contact && mine && mine !== "cancelled" && mine !== "declined" && <MemberWaiver key={`${me.id}:${e.id}`} eventId={e.id} signedOn={myWaiver ? formatDay(myWaiver.signedAt) : null} paper={!!myWaiver && onPaper(myWaiver)} minor={me.category === "junior"} contact={contact} name={`${me.firstName} ${me.lastName}`} />}
               </>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {e.status === "approved" && <Share title={e.title} path={path} />}
-            {manage && canLead(viewer) && e.status !== "cancelled" && <Link href={`${path}/edit`} className="btn btn-outline">Edit</Link>}
+            {manage && e.status !== "cancelled" && <Link href={`${path}/edit`} className="btn btn-outline">Edit</Link>}
             {manage && me && activitiesFor(me).includes(e.activity) && <Link href={`/events/new?from=${e.id}`} className="btn btn-outline">Duplicate</Link>}
             {manage && !past && e.status !== "cancelled" && <CancelEvent eventId={e.id} />}
           </div>
+          {assigning && (
+            <div className="card p-5">
+              <h2 className="font-bold">Co-leaders</h2>
+              <ul className="mt-2 space-y-2">{coLeaders.map((m) => <li key={m.id} className="flex flex-wrap items-center justify-between gap-2"><Person member={m} /><CoLeaderRemove eventId={e.id} memberId={m.id} name={`${m.firstName} ${m.lastName}`} /></li>)}</ul>
+              <AddPerson kind="co-leader" target={String(e.id)} label="Add a co-leader" suggestedLabel={`Leads ${activity.label.toLowerCase()}`}
+                people={everyone.filter((m) => m.category !== "junior" && m.id !== leader.id && !e.coLeaders.includes(m.id)).map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}`, suggested: m.leads.includes(e.activity) }))} />
+            </div>
+          )}
           {e.status === "pending" && canReview(viewer, e) && <div className="card p-5"><h2 className="font-bold">Review this event</h2><ReviewEvent eventId={e.id} /></div>}
         </aside>
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
@@ -124,6 +173,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
             {facts.map(([k, v]) => <div key={k} className="grid gap-x-4 py-3 sm:grid-cols-[6rem_1fr]"><dt className="font-bold">{k}</dt><dd>{v}</dd></div>)}
           </dl>
           {gear.length > 0 && <section className="mt-8"><h2 className="text-2xl font-bold">What to bring</h2><div className="mt-2"><PackingList eventId={e.id} groups={gear} /></div></section>}
+          {me && e.status === "approved" && <Space space={`event:${e.id}`} viewer={viewer} moderator={manage} />}
           {me && (
             <section className="mt-8">
               <h2 className="text-2xl font-bold">Who&apos;s going ({going.length})</h2>
@@ -131,11 +181,15 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
               {waiting.length > 0 && <p className="mt-3 text-ink-soft">{waiting.length} on the waitlist.</p>}
             </section>
           )}
-          {manage && roster.some((r) => r.reg.status !== "cancelled") && (
+          {manage && (e.status === "approved" || roster.some((r) => r.reg.status !== "cancelled" && r.reg.status !== "leading")) && (
             <section className="mt-10" id="roster">
               <h2 className="text-2xl font-bold">Leader&apos;s roster</h2>
-              <p className="mt-1 text-ink-soft">Only you and the group leader see this. Level notes are advice; the call is yours.</p>
-              {going.length > 0 && <p className="mt-3 font-bold">{going.length} attending. Waivers: {going.filter((r) => r.reg.waiver).length} complete, {going.filter((r) => !r.reg.waiver).length} missing.</p>}
+              <p className="mt-1 text-ink-soft">Only this trip&apos;s leaders and the group leader see this. Level notes are advice; the call is yours.</p>
+              <p className="mt-3 font-bold">{going.length} attending, plus {leaders.length === 1 ? "the leader" : `${leaders.length} leaders`}. Waivers: {signed} complete, {onTrip - signed} missing.</p>
+              <div className="mt-5">
+                <h3 className="text-lg font-bold">{leaders.length === 1 ? "Leader" : "Leaders"}</h3>
+                <ul className="mt-2 space-y-2">{leaders.map(({ member, waiver }) => <li key={member.id} className="card p-4"><Person member={member} /><WaiverStatus waiver={waiver} />{leading && e.status === "approved" && (!waiver || onPaper(waiver)) && <PaperWaiverButton eventId={e.id} memberId={member.id} name={`${member.firstName} ${member.lastName}`} received={!!waiver} />}</li>)}</ul>
+              </div>
               {[["Requests", requests], ["Waitlist", waiting], ["Going", [...going].sort((a, b) => Number(!!a.reg.waiver) - Number(!!b.reg.waiver))]].map(([label, list]) => {
                 const rows = list as typeof roster;
                 return rows.length > 0 && (
@@ -146,8 +200,8 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                         const flag = levelWarning(e.activity, e.level, member.levels);
                         return (
                           <li key={reg.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-                            <div className="min-w-0"><Person member={member} interests />{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}{!reg.waiver ? <p className="text-sm font-medium text-glow-ink">Waiver missing: sign on paper at the meeting spot</p> : onPaper(reg.waiver) ? <p className="text-sm font-medium">Waiver signed on paper, recorded {formatDay(reg.waiver.signedAt)}</p> : <p className="text-sm font-medium">Waiver signed online {formatDay(reg.waiver.signedAt)}. Emergency contact: {reg.waiver.emergencyName}, {reg.waiver.emergencyPhone}</p>}
-                              {me?.id === leader.id && e.status === "approved" && reg.status === "attending" && (!reg.waiver || onPaper(reg.waiver)) && <PaperWaiverButton id={reg.id} name={`${member.firstName} ${member.lastName}`} received={!!reg.waiver} />}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
+                            <div className="min-w-0"><Person member={member} interests />{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}<WaiverStatus waiver={reg.waiver} />
+                              {leading && e.status === "approved" && reg.status === "attending" && (!reg.waiver || onPaper(reg.waiver)) && <PaperWaiverButton eventId={e.id} memberId={member.id} name={`${member.firstName} ${member.lastName}`} received={!!reg.waiver} />}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
                             <RequestButtons id={reg.id} name={`${member.firstName} ${member.lastName}`} status={reg.status} />
                           </li>
                         );

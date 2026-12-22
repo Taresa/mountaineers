@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Space } from "@/components/space";
+import { SCHOOLS } from "@/content/schools";
+import { getViewer, isOfficer } from "@/lib/viewer";
+
+const find = async (params: Promise<{ slug: string }>) => { const { slug } = await params; return SCHOOLS.find((s) => s.slug === slug); };
+
+export async function generateMetadata({ params }: PageProps<"/schools/[slug]">): Promise<Metadata> {
+  return { title: (await find(params))?.name ?? "Not found" };
+}
+
+export default async function SchoolPage({ params }: PageProps<"/schools/[slug]">) {
+  const school = await find(params);
+  if (!school) notFound();
+  const viewer = await getViewer();
+  return (
+    <div className="max-w-3xl">
+      <p><Link href="/schools" className="font-semibold text-brand-strong underline">← Schools and clinics</Link></p>
+      <h1 className="mt-3 text-3xl font-bold"><span aria-hidden>{school.emoji}</span> {school.name}</h1>
+      <p className="mt-2 text-lg">{school.about}</p>
+      <dl className="mt-5 divide-y divide-line border-y border-line">
+        {[["Tuition", school.tuition], ["Class size", school.size], ["Minimum age", school.minAge], ["You need", school.needs]].map(([k, v]) => <div key={k} className="grid gap-x-4 py-3 sm:grid-cols-[9rem_1fr]"><dt className="font-bold">{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      {viewer.member ? <Space space={`school:${school.slug}`} viewer={viewer} moderator={isOfficer(viewer)} /> : <p className="mt-6 text-ink-soft">Members can chat and share files here. <Link href="/join" className="font-semibold text-brand-strong underline">Join the club</Link>.</p>}
+    </div>
+  );
+}

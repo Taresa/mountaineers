@@ -6,14 +6,16 @@ import type { Member } from "@/db/schema";
 import { ACTIVITIES, ACTIVITY_KEYS, type ActivityKey, type Levels } from "@/lib/activities";
 import { useAction } from "./action-form";
 
-export function ProfileForm({ member }: { member: Pick<Member, "bio" | "hidden" | "interests" | "levels"> }) {
+export function ProfileForm({ member }: { member: Pick<Member, "bio" | "emergencyName" | "emergencyPhone" | "hidden" | "interests" | "levels"> }) {
   const [bio, setBio] = useState(member.bio);
   const [hidden, setHidden] = useState(member.hidden);
+  const [emergencyName, setName] = useState(member.emergencyName);
+  const [emergencyPhone, setPhone] = useState(member.emergencyPhone);
   const [interests, setInterests] = useState<ActivityKey[]>(member.interests);
   const [levels, setLevels] = useState<Levels>(member.levels);
   const { pending, run, message } = useAction();
   return (
-    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); run(() => saveProfile({ bio, hidden, interests, levels: levels as Record<string, number> })); }}>
+    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); run(() => saveProfile({ bio, emergencyName, emergencyPhone, hidden, interests, levels: levels as Record<string, number> })); }}>
       <section className="card p-5 sm:p-6">
         <h2 className="text-xl font-bold">What I enjoy</h2>
         <p className="mt-1 mb-3 text-ink-soft">The first three show as icons beside your name.</p>
@@ -33,6 +35,12 @@ export function ProfileForm({ member }: { member: Pick<Member, "bio" | "hidden" 
             );
           })}
         </div>
+      </section>
+      <section className="card space-y-4 p-5 sm:p-6">
+        <h2 className="text-xl font-bold">Emergency contact</h2>
+        <p className="text-ink-soft">Fills in the trip waiver, so you can sign up in one click. Other members don&apos;t see it here. A trip&apos;s leaders see it once you sign their waiver. This is a demo, so use made-up details.</p>
+        <label className="block font-semibold">Name<input value={emergencyName} onChange={(e) => setName(e.target.value)} maxLength={120} className="field mt-1 font-normal" /></label>
+        <label className="block font-semibold">Phone<input type="tel" value={emergencyPhone} onChange={(e) => setPhone(e.target.value)} maxLength={40} className="field mt-1 font-normal" /></label>
       </section>
       <section className="card space-y-4 p-5 sm:p-6">
         <h2 className="text-xl font-bold">In the directory</h2>

@@ -12,7 +12,7 @@ const at = (week: number, day: number, time: string) => pacificToMs(addDays(mond
 type NewMember = typeof schema.members.$inferInsert;
 const m = (id: number, firstName: string, lastName: string, o: Partial<NewMember>): NewMember => ({
   id, firstName, lastName, category: "regular", joinedOn: addDays(today, -300 - id * 97), renewsOn: addDays(today, 20 + ((id * 41) % 330)),
-  interests: [], levels: {}, headsGroups: [], leads: [], ...o,
+  interests: [], levels: {}, headsGroups: [], leads: [], emergencyName: `Sample contact for ${firstName}`, emergencyPhone: `509-555-01${String(id).padStart(2, "0")}`, ...o,
 });
 
 // The first four are who the role switcher signs you in as (see lib/viewer.ts).
@@ -111,17 +111,39 @@ const applications = [
   app({ firstName: "Arlo", lastName: "Fenn", email: "arlo@example.com", category: "associate", city: "Missoula", state: "MT", zip: "59801", proofConfirmed: true, isNew: false, interests: ["Backpacking", "Schools and clinics"] }),
 ];
 
+// "Open to go" requests. The first is one short of five, so adding your name fills it; the second is ready to send.
+const openTo = (activity: ActivityKey, week: number, day: number, slot: "morning" | "afternoon" | "evening" | "day", ids: number[]) =>
+  ids.map((memberId) => ({ memberId, activity, date: addDays(monday, week * 7 + day), slot, seeded: true }));
+const openings = [
+  ...openTo("hiking", 2, 4, "morning", [10, 11, 12, 16]),
+  ...openTo("snowshoe", 2, 6, "day", [10, 11, 12, 14, 16]),
+  ...openTo("paddling", 3, 4, "evening", [13, 15]),
+];
+
+const posted = (space: string, memberId: number, hoursAgo: number, body: string) => ({ space, memberId, body, createdAt: Date.now() - hoursAgo * 3_600_000, seeded: true });
+const posts = [
+  posted("school:backpack-school", 10, 50, "Does anyone have a 60 litre pack I could try before I buy one?"),
+  posted("school:backpack-school", 2, 47, "I have a spare. Bring it back with all its straps."),
+  posted("school:mountain-school", 14, 30, "Anyone up for stair laps on Tuesdays before the fitness test?"),
+];
+
+const offered = (goal: string, memberId: number, role: string) => ({ goal, memberId, role, seeded: true, createdAt: Date.now() });
+const volunteers = [offered("chalet", 14, "Work parties"), offered("chalet", 6, "Carpentry"), offered("leaders", 2, "Mentoring"), offered("library", 12, "Cataloging"), offered("stewardship", 7, "Trail work")];
+
 // Visitors can register for these as guests.
 const OPEN_TO_PUBLIC = ["Tuesday river walk", "New member welcome hike", "Trail work party: brush and drains", "Trivia night"];
 for (const ev of events) if (OPEN_TO_PUBLIC.includes(ev.title)) ev.openSignup = ev.isPublic = true;
 
 async function seed() {
-  for (const t of [schema.aiCalls, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
+  for (const t of [schema.aiCalls, schema.posts, schema.uploads, schema.goalVolunteers, schema.leaderCalls, schema.openings, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
   await db.insert(schema.members).values(members);
   await db.insert(schema.events).values(events);
   await db.insert(schema.registrations).values(registrations);
+  await db.insert(schema.openings).values(openings);
+  await db.insert(schema.posts).values(posts);
+  await db.insert(schema.goalVolunteers).values(volunteers);
   await db.insert(schema.applications).values(applications.map((data, i) => ({ data, totalCents: totalCents(data), seeded: true, submittedAt: Date.now() - (i + 1) * 7 * 3_600_000 })));
-  console.log(`Seeded ${members.length} members, ${events.length} events, ${registrations.length} sign-ups, ${applications.length} applications.`);
+  console.log(`Seeded ${members.length} members, ${events.length} events, ${registrations.length} sign-ups, ${applications.length} applications, ${openings.length} open-to-go names.`);
 }
 
 seed().then(() => process.exit(0), (err) => {

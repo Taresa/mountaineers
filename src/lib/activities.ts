@@ -65,7 +65,11 @@ export function levelWarning(activity: ActivityKey, eventLevel: number | null, l
   return `This is rated ${needed}. Your profile says ${levelLabel(activity, mine)} for ${what}.`;
 }
 
-export type Registration = "requested" | "attending" | "waitlist" | "declined" | "cancelled";
+/** "leading" is the trip leader's own record, which holds their waiver. It never takes a spot. */
+export type Registration = "requested" | "attending" | "waitlist" | "declined" | "cancelled" | "leading";
+
+/** The person who posted it, or a co-leader. */
+export const isLeading = (memberId: number | undefined, e: { leaderId: number; coLeaders?: number[]; externalUrl?: string | null }) => memberId !== undefined && !e.externalUrl && (e.leaderId === memberId || !!e.coLeaders?.includes(memberId));
 
 /** What a new sign-up becomes. Only people marked attending take a spot. */
 export function signUpStatus(e: { mode: "open" | "approval"; capacity: number; attending: number }): Registration {

@@ -1,12 +1,14 @@
-import { and, asc, desc, eq, gt, inArray, max, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, max, or, sql } from "drizzle-orm";
 import { cache } from "react";
 import { db, schema } from "@/db";
 import type { ClubEvent } from "@/db/schema";
 import type { EventRow } from "./filters";
-import { addWeeks } from "./pacific";
+import type { ActivityKey } from "./activities";
+import { groupOpenings, inSlot, slotKey } from "./openings";
+import { addDays, addWeeks, pacificParts } from "./pacific";
 import { onPaper } from "./waiver";
 
-const { events, members, registrations, applications } = schema;
+const { events, members, registrations, applications, openings, leaderCalls } = schema;
 // "events.id" is written out because an unqualified id would mean the registration's own id in here.
 const attendingCount = sql<number>`(select count(*) from registrations r where r.event_id = events.id and r.status = 'attending')`;
 const WEEK = 7 * 86_400_000;
@@ -17,14 +19,15 @@ const WEEK = 7 * 86_400_000;
  */
 async function rollDemoDates() {
   const now = Date.now();
-  const [{ last }] = await db.select({ last: max(events.startsAt) }).from(events);
+  // Other organizations' dates are real, so they never move.
+  const [{ last }] = await db.select({ last: max(events.startsAt) }).from(events).where(isNull(events.externalUrl));
   if (!last || last > now + 3 * WEEK) return;
   const weeks = Math.ceil((now + 6 * WEEK - last) / WEEK);
   await db.transaction(async (tx) => {
     // Checked again inside the transaction, so two visitors at once don't move everything twice.
-    const [again] = await tx.select({ last: max(events.startsAt) }).from(events);
+    const [again] = await tx.select({ last: max(events.startsAt) }).from(events).where(isNull(events.externalUrl));
     if (again.last !== last) return;
-    for (const e of await tx.select({ id: events.id, s: events.startsAt, t: events.endsAt }).from(events)) {
+    for (const e of await tx.select({ id: events.id, s: events.startsAt, t: events.endsAt }).from(events).where(isNull(events.externalUrl))) {
       await tx.update(events).set({ startsAt: addWeeks(e.s, weeks), endsAt: addWeeks(e.t, weeks) }).where(eq(events.id, e.id));
     }
   });
@@ -41,7 +44,7 @@ export async function upcomingEvents(memberView: boolean): Promise<EventRow[]> {
     .orderBy(asc(events.startsAt));
   return rows.map(({ e, first, last, attending }) => ({
     id: e.id, title: e.title, activity: e.activity, kind: e.kind, level: e.level, startsAt: e.startsAt, endsAt: e.endsAt, area: e.area, location: e.location,
-    description: e.description, capacity: e.capacity, attending, mode: e.mode, isPublic: e.isPublic, leaderId: e.leaderId, leaderName: `${first} ${last}`,
+    description: e.description, capacity: e.capacity, attending, mode: e.mode, isPublic: e.isPublic, leaderId: e.leaderId, coLeaders: e.coLeaders, leaderName: e.sourceName ?? `${first} ${last}`, externalUrl: e.externalUrl, sourceName: e.sourceName,
   }));
 }
 
@@ -61,8 +64,10 @@ export const getEvent = cache(async (id: number) => {
   return row ?? null;
 });
 
-/** The emergency contact from a member's most recent waiver, to save typing it again. */
+/** The emergency contact to fill a waiver with: from the profile, or else the last one they signed. */
 export async function lastEmergencyContact(memberId: number) {
+  const [own] = await db.select({ emergencyName: members.emergencyName, emergencyPhone: members.emergencyPhone }).from(members).where(eq(members.id, memberId));
+  if (own?.emergencyName && own.emergencyPhone) return own;
   const rows = await db.select({ waiver: registrations.waiver }).from(registrations).where(eq(registrations.memberId, memberId));
   const [latest] = rows.flatMap((r) => (r.waiver && !onPaper(r.waiver) ? [r.waiver] : [])).sort((a, b) => b.signedAt - a.signedAt);
   return { emergencyName: latest?.emergencyName ?? "", emergencyPhone: latest?.emergencyPhone ?? "" };
@@ -79,14 +84,55 @@ export async function getRoster(eventId: number) {
 
 export async function eventsLedBy(memberId: number) {
   const requested = sql<number>`(select count(*) from registrations r where r.event_id = events.id and r.status = 'requested')`;
-  return db.select({ event: events, attending: attendingCount, requested }).from(events).where(and(eq(events.leaderId, memberId), gt(events.startsAt, Date.now()))).orderBy(asc(events.startsAt));
+  return db.select({ event: events, attending: attendingCount, requested }).from(events).where(and(or(eq(events.leaderId, memberId), sql`exists (select 1 from json_each(events.co_leaders) where value = ${memberId})`), isNull(events.externalUrl), gt(events.startsAt, Date.now()))).orderBy(asc(events.startsAt));
 }
 
 export async function pendingEvents(activities: ClubEvent["activity"][]) {
   if (!activities.length) return [];
   return db.select({ event: events, leader: members }).from(events).innerJoin(members, eq(members.id, events.leaderId))
-    .where(and(eq(events.status, "pending"), inArray(events.activity, activities))).orderBy(asc(events.startsAt));
+    .where(and(eq(events.status, "pending"), isNull(events.externalUrl), inArray(events.activity, activities))).orderBy(asc(events.startsAt));
 }
 
 export const listMembers = () => db.select().from(members).where(eq(members.hidden, false)).orderBy(asc(members.firstName), asc(members.lastName));
 export const listApplications = () => db.select().from(applications).orderBy(desc(applications.submittedAt));
+
+export const allMembers = cache(() => db.select().from(members));
+
+/** Keeps the sample requests in the future, the same way the sample events move. */
+async function rollDemoOpenings(today: string) {
+  const past = await db.select().from(openings).where(and(eq(openings.seeded, true), lt(openings.date, today)));
+  if (!past.length) return;
+  await db.transaction(async (tx) => {
+    await tx.delete(openings).where(inArray(openings.id, past.map((o) => o.id)));
+    for (const { memberId, activity, slot, date } of past) {
+      let next = date;
+      while (next < today) next = addDays(next, 7);
+      await tx.insert(openings).values({ memberId, activity, slot, date: next, seeded: true }).onConflictDoNothing();
+    }
+  });
+}
+
+/** Every upcoming "open to go" request: who's in, whether leaders were called, and any trip that already covers it. */
+export const openSlots = cache(async () => {
+  const today = pacificParts(Date.now()).date;
+  await rollDemoOpenings(today);
+  const [rows, calls, planned] = await Promise.all([
+    db.select({ o: openings, m: members }).from(openings).innerJoin(members, eq(members.id, openings.memberId)).where(gte(openings.date, today)).orderBy(asc(openings.id)),
+    db.select().from(leaderCalls).where(gte(leaderCalls.date, today)),
+    db.select().from(events).where(and(inArray(events.status, ["approved", "pending"]), isNull(events.externalUrl), gt(events.startsAt, Date.now()))).orderBy(asc(events.startsAt)),
+  ]);
+  const called = new Map(calls.map((c) => [slotKey(c), c]));
+  return groupOpenings(rows.map(({ o, m }) => ({ activity: o.activity, date: o.date, slot: o.slot, memberId: m.id, name: `${m.firstName} ${m.lastName}`, hidden: m.hidden }))).map((g) => {
+    const call = called.get(slotKey(g));
+    const event = planned.find((e) => {
+      const start = pacificParts(e.startsAt);
+      return e.activity === g.activity && start.date === g.date && inSlot(g.slot, start.time);
+    });
+    return { ...g, calledAt: call?.sentAt ?? null, calledBy: call?.sentBy ?? null, event: event ?? null };
+  });
+});
+
+/** Calls waiting on this leader: their activity, sent by someone else, and no trip posted yet. */
+export async function callsFor(me: { id: number; leads: ActivityKey[] }) {
+  return (await openSlots()).filter((s) => s.calledAt && s.calledBy !== me.id && !s.event && me.leads.includes(s.activity));
+}

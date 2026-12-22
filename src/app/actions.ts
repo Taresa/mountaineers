@@ -6,19 +6,21 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { ACTIVITIES, ACTIVITY_KEYS, activitiesFor, KINDS, signUpStatus, type ActivityKey, type KindKey, type Levels } from "@/lib/activities";
+import { ACTIVITIES, ACTIVITY_KEYS, activitiesFor, GROUPS, isLeading, KINDS, signUpStatus, type ActivityKey, type GroupKey, type KindKey, type Levels } from "@/lib/activities";
 import { readWithRules } from "@/lib/ai/search-rules";
 import { readWithModel } from "@/lib/ai/search";
 import { sampleModeForced } from "@/lib/ai/sample-mode";
 import { toQuery } from "@/lib/filters";
 import { ALL_INTERESTS, CATEGORIES, totalCents, validateApplication, type Application, type CategoryKey, type Errors } from "@/lib/membership";
-import { pacificParts, pacificToMs } from "@/lib/pacific";
-import { getEvent, upcomingEvents } from "@/lib/queries";
+import { canCall, leadersFor, OPENING_ACTIVITIES, SLOT_KEYS, slotKey, type Slot, type SlotKey } from "@/lib/openings";
+import { addDays, formatDate, pacificParts, pacificToMs } from "@/lib/pacific";
+import { allMembers, getEvent, openSlots, upcomingEvents } from "@/lib/queries";
 import { isRole } from "@/lib/roles";
 import { checkWaiver, onPaper, type WaiverInput } from "@/lib/waiver";
-import { canLead, canManage, canReview, getViewer, isOfficer } from "@/lib/viewer";
+import { push } from "@/lib/push";
+import { canAddLeaders, canLead, canManage, canReview, getViewer, isOfficer } from "@/lib/viewer";
 
-const { events, registrations, applications, members, aiCalls } = schema;
+const { events, registrations, applications, members, aiCalls, openings, leaderCalls } = schema;
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type Result = { ok: true; message?: string } | { ok: false; error: string };
 const fail = (error: string): Result => ({ ok: false, error });
@@ -44,20 +46,28 @@ async function fillFromWaitlist(tx: Tx, eventId: number, capacity: number) {
   for (const r of next) await tx.update(registrations).set({ status: "attending" }).where(eq(registrations.id, r.id));
 }
 
-export async function signUp(eventId: number, note: string): Promise<Result> {
+// This is a public demo with no sign-in, so what visitors type is cleared out a day later.
+const clearOldSignatures = () => db.update(registrations).set({ waiver: null }).where(sql`json_extract(${registrations.waiver}, '$.signedAt') < ${Date.now() - 86_400_000}`);
+
+/** With a waiver, this signs up and signs in one step. */
+export async function signUp(eventId: number, note: string, waiverInput: WaiverInput | null = null): Promise<Result> {
   const { member } = await getViewer();
   if (!member) return fail("Only members can sign up. Join the club first.");
   if (!id.safeParse(eventId).success || typeof note !== "string") return fail("That event can't be found.");
+  if (waiverInput && member.category === "junior") return fail("Under 18s sign on paper with a parent or guardian.");
+  const checked = waiverInput ? checkWaiver(waiverInput, `${member.firstName} ${member.lastName}`, Date.now()) : null;
+  if (checked && !checked.ok) return fail(checked.error);
+  if (checked) await clearOldSignatures();
   const result = await db.transaction(async (tx): Promise<Result> => {
     const [e] = await tx.select().from(events).where(eq(events.id, eventId));
-    if (!e || e.status !== "approved") return fail("This event isn't open for sign-ups.");
+    if (!e || e.status !== "approved" || e.externalUrl) return fail("This event isn't open for sign-ups.");
     if (e.startsAt <= Date.now()) return fail("This event has already started.");
-    if (e.leaderId === member.id) return fail("You're leading this one, so you're already going.");
+    if (isLeading(member.id, e)) return fail("You're leading this one, so you're already going.");
     const [mine] = await tx.select().from(registrations).where(and(eq(registrations.eventId, eventId), eq(registrations.memberId, member.id)));
     if (mine?.status === "declined") return fail("The leader declined your request for this event. Message them if something changed.");
     if (mine && mine.status !== "cancelled") return fail("You're already signed up.");
     const status = signUpStatus({ mode: e.mode, capacity: e.capacity, attending: await countAttending(tx, eventId) });
-    const values = { status, note: note.trim().slice(0, 300), signedUpAt: Date.now() };
+    const values = { status, note: note.trim().slice(0, 300), signedUpAt: Date.now(), ...(checked && !mine?.waiver ? { waiver: checked.waiver } : {}) };
     if (mine) await tx.update(registrations).set(values).where(eq(registrations.id, mine.id));
     else await tx.insert(registrations).values({ eventId, memberId: member.id, ...values });
     return { ok: true };
@@ -105,47 +115,52 @@ export async function signUpGuest(eventId: number, input: { firstName: string; l
       interests: [], levels: {}, headsGroups: [], leads: [], guestContact: g.email,
     }).returning({ id: members.id });
     await tx.insert(registrations).values({ eventId, memberId: guest.id, status, note: g.note, signedUpAt: Date.now(), waiver });
-    const place = { attending: "You're registered.", requested: "Your request is with the leader.", waitlist: "You're on the waitlist.", declined: "", cancelled: "" }[status];
+    const place = { attending: "You're registered.", requested: "Your request is with the leader.", waitlist: "You're on the waitlist.", declined: "", cancelled: "", leading: "" }[status];
     return { ok: true, message: `${place} ${waiver ? "Your waiver is signed." : "Sign the trip waiver on paper at the meeting spot."}` };
   });
   refresh();
   return result;
 }
 
-/** A member signing the trip waiver for an event they've signed up for. */
+/** A member signing the trip waiver for an event they've signed up for, or are leading. */
 export async function signWaiver(eventId: number, input: WaiverInput): Promise<Result> {
   const { member } = await getViewer();
   if (!member || !id.safeParse(eventId).success) return fail("Sign up for the event first.");
   if (member.category === "junior") return fail("Under 18s sign on paper with a parent or guardian.");
   const checked = checkWaiver(input, `${member.firstName} ${member.lastName}`, Date.now());
   if (!checked.ok) return fail(checked.error);
-  // This is a public demo with no sign-in, so what visitors type is cleared out a day later.
-  await db.update(registrations).set({ waiver: null }).where(sql`json_extract(${registrations.waiver}, '$.signedAt') < ${Date.now() - 86_400_000}`);
+  await clearOldSignatures();
   const result = await db.transaction(async (tx): Promise<Result> => {
     const [e] = await tx.select().from(events).where(eq(events.id, eventId));
     if (!e || e.status !== "approved" || e.startsAt <= Date.now()) return fail("This event isn't open for signing.");
     const [mine] = await tx.select().from(registrations).where(and(eq(registrations.eventId, eventId), eq(registrations.memberId, member.id)));
-    if (!mine || mine.status === "cancelled" || mine.status === "declined") return fail("Sign up for the event first.");
-    if (mine.waiver) return fail("You've already signed this one.");
-    await tx.update(registrations).set({ waiver: checked.waiver }).where(eq(registrations.id, mine.id));
+    const leading = isLeading(member.id, e);
+    if (!leading && (!mine || mine.status === "cancelled" || mine.status === "declined")) return fail("Sign up for the event first.");
+    if (mine?.waiver) return fail("You've already signed this one.");
+    if (mine) await tx.update(registrations).set({ waiver: checked.waiver }).where(eq(registrations.id, mine.id));
+    else await tx.insert(registrations).values({ eventId, memberId: member.id, status: "leading", signedUpAt: Date.now(), waiver: checked.waiver });
     return { ok: true };
   });
   refresh();
   return result;
 }
 
-/** The trip's own leader checking off, or un-checking, a waiver signed on paper. */
-export async function recordPaperWaiver(registrationId: number, received: boolean): Promise<Result> {
+/** The trip's own leader checking off, or un-checking, a waiver signed on paper, including their own. */
+export async function recordPaperWaiver(eventId: number, memberId: number, received: boolean): Promise<Result> {
   const { member } = await getViewer();
-  if (!member || !id.safeParse(registrationId).success || typeof received !== "boolean") return fail("That sign-up can't be found.");
+  if (!member || !id.safeParse(eventId).success || !id.safeParse(memberId).success || typeof received !== "boolean") return fail("That sign-up can't be found.");
   const result = await db.transaction(async (tx): Promise<Result> => {
-    const [row] = await tx.select({ reg: registrations, event: events }).from(registrations).innerJoin(events, eq(events.id, registrations.eventId)).where(eq(registrations.id, registrationId));
-    if (!row || row.event.leaderId !== member.id) return fail("Only this trip's leader can record a paper waiver.");
-    if (row.event.status !== "approved" || row.reg.status !== "attending") return fail("Only people who are going can be checked off.");
-    const current = row.reg.waiver;
+    const [e] = await tx.select().from(events).where(eq(events.id, eventId));
+    if (!e || !isLeading(member.id, e)) return fail("Only this trip's leader can record a paper waiver.");
+    const [theirs] = await tx.select().from(registrations).where(and(eq(registrations.eventId, eventId), eq(registrations.memberId, memberId)));
+    const leader = isLeading(memberId, e);
+    if (e.status !== "approved" || (!leader && theirs?.status !== "attending")) return fail("Only people who are going can be checked off.");
+    const current = theirs?.waiver;
     // A signature given online is never overwritten or removed here.
-    if (current && !onPaper(current)) return fail("They've already signed online.");
-    await tx.update(registrations).set({ waiver: received ? { method: "paper", recordedBy: member.id, signedAt: Date.now() } : null }).where(eq(registrations.id, registrationId));
+    if (current && !onPaper(current)) return fail("There's already an online signature.");
+    const waiver = received ? { method: "paper" as const, recordedBy: member.id, signedAt: Date.now() } : null;
+    if (theirs) await tx.update(registrations).set({ waiver }).where(eq(registrations.id, theirs.id));
+    else if (waiver) await tx.insert(registrations).values({ eventId, memberId, status: "leading", signedUpAt: Date.now(), waiver });
     return { ok: true };
   });
   refresh();
@@ -158,7 +173,7 @@ export async function cancelSignUp(eventId: number): Promise<Result> {
   await db.transaction(async (tx) => {
     const [e] = await tx.select().from(events).where(eq(events.id, eventId));
     const [mine] = await tx.select().from(registrations).where(and(eq(registrations.eventId, eventId), eq(registrations.memberId, member.id)));
-    if (!e || !mine || mine.status === "declined") return;
+    if (!e || !mine || mine.status === "declined" || mine.status === "leading") return;
     await tx.update(registrations).set({ status: "cancelled" }).where(eq(registrations.id, mine.id));
     await fillFromWaitlist(tx, eventId, e.capacity);
   });
@@ -173,6 +188,7 @@ export async function decideRequest(registrationId: number, decision: "attending
     const [row] = await tx.select({ reg: registrations, event: events }).from(registrations).innerJoin(events, eq(events.id, registrations.eventId)).where(eq(registrations.id, registrationId));
     if (!row || !canManage(viewer, row.event)) return fail("Only this event's leaders can do that.");
     if (row.reg.status === "cancelled") return fail("They've already cancelled.");
+    if (row.reg.status === "leading") return fail("That's the trip's leader.");
     if (decision === "attending" && row.reg.status !== "attending" && (await countAttending(tx, row.event.id)) >= row.event.capacity) {
       return fail("The event is full. Raise the limit or put them on the waitlist.");
     }
@@ -181,6 +197,107 @@ export async function decideRequest(registrationId: number, decision: "attending
   });
   refresh();
   return result;
+}
+
+/* ---- Leaders ---- */
+
+/** Someone who can be given a leading role: a listed adult member. */
+async function assignable(memberId: number) {
+  const [m] = await db.select().from(members).where(eq(members.id, memberId));
+  return m && !m.guestContact && !m.hidden && m.category !== "junior" ? m : null;
+}
+
+export async function setCoLeader(eventId: number, memberId: number, add: boolean): Promise<Result> {
+  const viewer = await getViewer();
+  if (!id.safeParse(eventId).success || !id.safeParse(memberId).success || typeof add !== "boolean") return fail("That event can't be found.");
+  const row = await getEvent(eventId);
+  if (!row || !canAddLeaders(viewer, row.event)) return fail("Only the person who posted this, or the group leader, can change its leaders.");
+  if (row.event.status === "cancelled" || row.event.startsAt <= Date.now()) return fail("This event can't be changed any more.");
+  const person = add ? await assignable(memberId) : null;
+  if (add && (!person || memberId === row.event.leaderId)) return fail("They can't be added as a leader.");
+  const changed = await db.transaction(async (tx) => {
+    const [e] = await tx.select().from(events).where(eq(events.id, eventId));
+    if (e.coLeaders.includes(memberId) === add) return false;
+    await tx.update(events).set({ coLeaders: add ? [...e.coLeaders, memberId] : e.coLeaders.filter((x) => x !== memberId) }).where(eq(events.id, eventId));
+    // Leaders don't take a spot, so adding one frees theirs. Removing one leaves them to sign up like anyone else.
+    const theirs = and(eq(registrations.eventId, eventId), eq(registrations.memberId, memberId));
+    if (add) {
+      await tx.update(registrations).set({ status: "leading" }).where(theirs);
+      await fillFromWaitlist(tx, eventId, e.capacity);
+    } else await tx.update(registrations).set({ status: "cancelled" }).where(and(theirs, eq(registrations.status, "leading")));
+    return true;
+  });
+  if (changed && add) await push([memberId], "You're a co-leader", `You've been added to lead ${row.event.title}.`, `/events/${eventId}`);
+  refresh();
+  return { ok: true };
+}
+
+export async function setGroupHead(group: GroupKey, memberId: number, add: boolean): Promise<Result> {
+  if (!isOfficer(await getViewer())) return fail("Only officers can change group leaders.");
+  if (!Object.hasOwn(GROUPS, group) || !id.safeParse(memberId).success || typeof add !== "boolean") return fail("That group can't be found.");
+  const [person] = await db.select().from(members).where(eq(members.id, memberId));
+  if (!person || (add && !(await assignable(memberId)))) return fail("They can't lead a group.");
+  const others = person.headsGroups.filter((g) => g !== group);
+  await db.update(members).set({ headsGroups: add ? [...others, group] : others }).where(eq(members.id, memberId));
+  refresh();
+  return { ok: true };
+}
+
+/** A group leader choosing who leads trips for one of the group's activities. */
+export async function setActivityLeader(activity: ActivityKey, memberId: number, add: boolean): Promise<Result> {
+  const { member } = await getViewer();
+  if (!OPENING_ACTIVITIES.includes(activity) || !id.safeParse(memberId).success || typeof add !== "boolean") return fail("That activity can't be found.");
+  if (!member?.headsGroups.includes(ACTIVITIES[activity].group)) return fail("Only the group's leader can change its trip leaders.");
+  const [person] = await db.select().from(members).where(eq(members.id, memberId));
+  if (!person || (add && !(await assignable(memberId)))) return fail("They can't lead trips.");
+  const others = person.leads.filter((a) => a !== activity);
+  await db.update(members).set({ leads: add ? [...others, activity] : others }).where(eq(members.id, memberId));
+  refresh();
+  return { ok: true };
+}
+
+/* ---- Open to go ---- */
+
+const SlotShape = z.object({
+  activity: z.enum(OPENING_ACTIVITIES as [ActivityKey, ...ActivityKey[]]),
+  date: z.iso.date(),
+  slot: z.enum(SLOT_KEYS as [SlotKey, ...SlotKey[]]),
+});
+
+export async function addOpening(input: Slot): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member) return fail("Join the club to add your name.");
+  const parsed = SlotShape.safeParse(input);
+  if (!parsed.success || parsed.data.date < today() || parsed.data.date > addDays(today(), 90)) return fail("Choose a date in the next 90 days.");
+  const added = await db.insert(openings).values({ memberId: member.id, ...parsed.data }).onConflictDoNothing().returning({ id: openings.id });
+  refresh();
+  return added.length ? { ok: true } : fail("Your name is already on that one.");
+}
+
+export async function removeOpening(input: Slot): Promise<Result> {
+  const { member } = await getViewer();
+  const parsed = SlotShape.safeParse(input);
+  if (!member || !parsed.success) return fail("That request can't be found.");
+  const s = parsed.data;
+  await db.delete(openings).where(and(eq(openings.memberId, member.id), eq(openings.activity, s.activity), eq(openings.date, s.date), eq(openings.slot, s.slot)));
+  refresh();
+  return { ok: true };
+}
+
+/** The group leader telling the activity's leaders that enough people want to go. */
+export async function callLeaders(input: Slot): Promise<Result> {
+  const { member } = await getViewer();
+  const parsed = SlotShape.safeParse(input);
+  if (!member || !parsed.success) return fail("That request can't be found.");
+  const s = parsed.data;
+  const found = (await openSlots()).find((o) => slotKey(o) === slotKey(s));
+  if (!found || !canCall(member, { activity: s.activity, count: found.rows.length, called: !!found.calledAt, covered: !!found.event })) return fail("This one can't be sent right now.");
+  const leaders = leadersFor(await allMembers(), s.activity, member.id);
+  if (!leaders.length) return fail("Nobody else leads this activity yet.");
+  const sent = await db.insert(leaderCalls).values({ ...s, sentBy: member.id, sentAt: Date.now() }).onConflictDoNothing().returning({ id: leaderCalls.id });
+  if (sent.length) await push(leaders.map((l) => l.id), "Leaders wanted", `${found.rows.length} people want to go ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/lead");
+  refresh();
+  return { ok: true };
 }
 
 /* ---- Running events ---- */
@@ -212,7 +329,7 @@ export type EventFormState = { errors: Record<string, string>; message?: string 
 export async function saveEvent(_: EventFormState, form: FormData): Promise<EventFormState> {
   const viewer = await getViewer();
   const me = viewer.member;
-  if (!me || !canLead(viewer)) return { errors: {}, message: "Only event leaders can post events." };
+  if (!me || (!canLead(viewer) && !form.get("id"))) return { errors: {}, message: "Only event leaders can post events." };
 
   const parsed = EventForm.safeParse(Object.fromEntries(form));
   const errors: Record<string, string> = {};
@@ -285,14 +402,16 @@ export async function reviewEvent(eventId: number, decision: "approved" | "retur
 
 /* ---- Profile ---- */
 
-export async function saveProfile(input: { bio: string; hidden: boolean; interests: string[]; levels: Record<string, number> }): Promise<Result> {
+export async function saveProfile(input: { bio: string; emergencyName: string; emergencyPhone: string; hidden: boolean; interests: string[]; levels: Record<string, number> }): Promise<Result> {
   const { member } = await getViewer();
   if (!member) return fail("Visitors don't have a profile yet.");
-  const ok = z.object({ bio: text(300), hidden: z.boolean(), interests: z.array(z.string()), levels: z.record(z.string(), z.number()) }).safeParse(input);
+  const ok = z.object({ bio: text(300), emergencyName: text(120), emergencyPhone: text(40), hidden: z.boolean(), interests: z.array(z.string()), levels: z.record(z.string(), z.number()) }).safeParse(input);
   if (!ok.success) return fail("Keep the introduction under 300 characters.");
+  const { emergencyName, emergencyPhone } = ok.data;
+  if ((emergencyName || emergencyPhone) && (!emergencyName || emergencyPhone.replace(/\D/g, "").length < 10)) return fail("Give the emergency contact a name and a phone number with area code.");
   const levels: Levels = {};
   for (const k of ACTIVITY_KEYS) if (ACTIVITIES[k].levels && [1, 2, 3].includes(ok.data.levels[k])) levels[k] = ok.data.levels[k];
-  await db.update(members).set({ bio: ok.data.bio, hidden: ok.data.hidden, interests: ACTIVITY_KEYS.filter((k) => ok.data.interests.includes(k)), levels }).where(eq(members.id, member.id));
+  await db.update(members).set({ bio: ok.data.bio, emergencyName, emergencyPhone, hidden: ok.data.hidden, interests: ACTIVITY_KEYS.filter((k) => ok.data.interests.includes(k)), levels }).where(eq(members.id, member.id));
   refresh();
   return { ok: true, message: "Profile saved." };
 }
@@ -366,7 +485,7 @@ export async function askSearch(input: string): Promise<AskResult> {
 
   if (sampleModeForced()) return rules("off");
   const dayAgo = Date.now() - 86_400_000;
-  if ((await db.$count(aiCalls, gte(aiCalls.at, dayAgo))) >= DAILY_LIMIT) return rules("limit");
+  if ((await db.$count(aiCalls, and(eq(aiCalls.kind, "search"), gte(aiCalls.at, dayAgo)))) >= DAILY_LIMIT) return rules("limit");
   await db.insert(aiCalls).values({ kind: "search", at: Date.now() });
   const reading = await readWithModel(words.data, now, areas);
   if (!reading) return rules("unavailable");

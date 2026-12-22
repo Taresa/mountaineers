@@ -7,11 +7,24 @@ import { RELEASE_POINTS } from "@/lib/membership";
 import type { WaiverInput } from "@/lib/waiver";
 import { Decide, useAction } from "./action-form";
 
-export function SignUp({ eventId, status, full, approval }: { eventId: number; status: Registration | null; full: boolean; approval: boolean }) {
+type OneClick = { name: string; emergencyName: string; emergencyPhone: string };
+/** The click is the signature, so what it signs is spelled out beside the button. */
+const signed = (p: OneClick): WaiverInput => ({ emergencyName: p.emergencyName, emergencyPhone: p.emergencyPhone, agreed: true, signature: p.name });
+
+function WhatItSigns({ person }: { person: OneClick }) {
+  return (
+    <div className="mt-2 text-sm text-ink-soft">
+      <p>Signs as {person.name}: I&apos;m 18 or older and agree to the trip waiver. Emergency contact: {person.emergencyName}, {person.emergencyPhone}.</p>
+      <details className="mt-1"><summary className="cursor-pointer font-semibold text-brand-strong">Read the waiver</summary><ul className="mt-1 list-disc space-y-1 pl-5">{RELEASE_POINTS.map((point) => <li key={point}>{point}</li>)}</ul><p className="mt-1">Written for this demo. It isn&apos;t a legal document.</p></details>
+    </div>
+  );
+}
+
+export function SignUp({ eventId, status, full, approval, oneClick }: { eventId: number; status: Registration | null; full: boolean; approval: boolean; oneClick: OneClick | null }) {
   const { pending, run, message } = useAction();
   const [note, setNote] = useState("");
   if (status === "declined") return <p className="font-medium">The leader couldn&apos;t fit you in this time.</p>;
-  if (status && status !== "cancelled") {
+  if (status && status !== "cancelled" && status !== "leading") {
     const text = { attending: "You're going.", requested: "Your request is with the leader.", waitlist: "You're on the waitlist. If a spot opens, you'll be moved up in order." }[status];
     return (
       <div>
@@ -21,12 +34,14 @@ export function SignUp({ eventId, status, full, approval }: { eventId: number; s
       </div>
     );
   }
+  const action = approval ? "Ask to join" : full ? "Join the waitlist" : "Sign me up";
   return (
-    <form onSubmit={(e) => { e.preventDefault(); run(() => signUp(eventId, note)); }}>
+    <form onSubmit={(e) => { e.preventDefault(); run(() => signUp(eventId, note, oneClick && signed(oneClick))); }}>
       <label className="block text-sm font-medium">Note to the leader (optional)
         <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} className="field mt-1" />
       </label>
-      <button type="submit" disabled={pending} className="btn btn-primary mt-3 w-full">{pending ? "Sending…" : approval ? "Ask to join" : full ? "Join the waitlist" : "Sign me up"}</button>
+      <button type="submit" disabled={pending} className="btn btn-primary mt-3 w-full">{pending ? "Sending…" : oneClick ? `${action} and sign the waiver` : action}</button>
+      {oneClick && <><WhatItSigns person={oneClick} /><button type="button" disabled={pending} onClick={() => run(() => signUp(eventId, note))} className="btn btn-outline mt-2 w-full">{action}, sign on paper</button></>}
       {message}
     </form>
   );
@@ -62,18 +77,18 @@ function WaiverFields({ value, set }: { value: WaiverInput; set: (v: WaiverInput
   );
 }
 
-export function PaperWaiverButton({ id, name, received }: { id: number; name: string; received: boolean }) {
+export function PaperWaiverButton({ eventId, memberId, name, received }: { eventId: number; memberId: number; name: string; received: boolean }) {
   const { pending, run, message } = useAction();
   return (
     <div className="mt-2">
-      <button type="button" disabled={pending} onClick={() => run(() => recordPaperWaiver(id, !received))} className="btn btn-outline">{received ? "Undo paper waiver" : "Paper waiver received"}<span className="sr-only"> for {name}</span></button>
+      <button type="button" disabled={pending} onClick={() => run(() => recordPaperWaiver(eventId, memberId, !received))} className="btn btn-outline">{received ? "Undo paper waiver" : "Paper waiver received"}<span className="sr-only"> for {name}</span></button>
       {message}
     </div>
   );
 }
 
 /** Where a signed-up member stands on the trip waiver, and the form to sign it. */
-export function MemberWaiver({ eventId, signedOn, paper, minor, contact }: { eventId: number; signedOn: string | null; paper: boolean; minor: boolean; contact: { emergencyName: string; emergencyPhone: string } }) {
+export function MemberWaiver({ eventId, signedOn, paper, minor, contact, name }: { eventId: number; signedOn: string | null; paper: boolean; minor: boolean; contact: { emergencyName: string; emergencyPhone: string }; name: string }) {
   const { pending, run, message } = useAction();
   const [open, setOpen] = useState(false);
   const [waiver, setWaiver] = useState<WaiverInput>({ ...NO_WAIVER, ...contact });
@@ -83,7 +98,14 @@ export function MemberWaiver({ eventId, signedOn, paper, minor, contact }: { eve
     <div className="mt-4 rounded-lg bg-glow-soft p-3">
       <p className="font-bold text-glow-ink">Waiver needed</p>
       <p className="text-sm text-glow-ink">Sign it now, or on paper at the meeting spot.</p>
-      {!open ? <button type="button" onClick={() => setOpen(true)} className="btn btn-primary mt-2 w-full">Sign the waiver</button> : (
+      {!open && contact.emergencyName && contact.emergencyPhone ? (
+        <>
+          <button type="button" disabled={pending} onClick={() => run(() => signWaiver(eventId, signed({ name, ...contact })))} className="btn btn-primary mt-2 w-full">{pending ? "Sending…" : "Sign the waiver"}</button>
+          <WhatItSigns person={{ name, ...contact }} />
+          <button type="button" onClick={() => setOpen(true)} className="mt-1 cursor-pointer text-sm font-semibold text-brand-strong underline">Use a different contact</button>
+          <p>{message}</p>
+        </>
+      ) : !open ? <button type="button" onClick={() => setOpen(true)} className="btn btn-primary mt-2 w-full">Sign the waiver</button> : (
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => signWaiver(eventId, waiver)); }}>
           <WaiverFields value={waiver} set={setWaiver} />
           <button type="submit" disabled={pending} className="btn btn-primary w-full">{pending ? "Sending…" : "Sign the waiver"}</button>

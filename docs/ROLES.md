@@ -7,12 +7,22 @@ There's no sign-in. The role switcher at the top of each page sets who you are, 
 | Role | Person | Leads | Heads | Menu |
 |---|---|---|---|---|
 | 👋 Visitor | not a member | | | Events, Join |
-| 🥾 Member | Robin Vale | | | Events, Members, Profile |
+| 🥾 Member | Robin Vale | | | Events, Open to go, Members, Profile |
 | 🧭 Trip leader | Marisol Quint | Hiking, snowshoeing, backpacking | | adds My trips |
 | 🛡️ Group leader | Theo Lindqvist | Hiking, scrambling | Hiking group (hiking, backpacking, snowshoeing, scrambling) | adds My trips, Review |
 | 🎖️ Officer | June Okafor, Secretary | Meetings, social, service | Clubwide group (social, service, meetings) | adds My trips, Review, Applications |
 
 Trip leaders and group leaders can also host social and service events, and edit or cancel the ones they post.
+
+## Co-leaders and group leaders
+
+Whoever posts an event, or its group leader, can add any number of co-leaders from the listed adult members. A co-leader can edit or cancel the event, answer requests, see the roster, check off paper waivers and sign their own. They don't take a spot. They can't add more leaders.
+
+Officers add and remove the leaders of every activity group on the Groups page. A group leader can also choose who leads trips for each activity in their group.
+
+## One-click sign-up
+
+A member with an emergency contact on their profile can sign up and sign the waiver with one button, which says what it signs. "Sign on paper" is offered beside it, and under 18s only get that.
 
 ## Who can view and register
 
@@ -26,6 +36,14 @@ The person who creates an event, or its group leader, answers two questions. Off
 Public registration needs public viewing. New events start as members only.
 
 Members and guests can sign the trip waiver online, with an emergency contact and a typed signature, or sign on paper at the meeting spot. Members sign from the event page any time after signing up and before the start; guests sign as they register. The event's leaders and its group leader see who has signed. Only the person leading the trip can mark a paper waiver as received, or undo that mark. A waiver signed online can't be changed. Under 18s sign on paper.
+
+Whoever leads a trip signs a waiver for it too, from the same event page, and can check off their own paper one.
+
+## Open to go
+
+Members say which activity they're up for, on what date, and whether morning, afternoon, evening or all day. Other members see the names and can add their own. People hidden from the directory appear as "A member not in the directory". Names with the same activity, date and time frame count together.
+
+At five names, the head of that activity group gets a button that notifies everyone else who leads the activity. It works once per request, and not if a trip of that activity is already posted for that date and time. Those leaders see it under "Leaders wanted" on My trips, with a shortcut to post the trip. No email is sent. If OneSignal is set up (see DEPLOY.md), those leaders also get a phone or desktop alert, as does a new co-leader.
 
 ## At a glance
 
@@ -43,6 +61,11 @@ Members and guests can sign the trip waiver online, with an emergency contact an
 | Approve or send back new events | No | No | No | Hiking group | Clubwide group |
 | Review membership applications | No | No | No | No | Yes |
 | Apply for membership | Yes | Yes | Yes | Yes | Yes |
+| See who's open to go, and add own name | No | Yes | Yes | Yes | Yes |
+| Add co-leaders to an event | No | No | Events they posted | Events they posted, and any in their group | Events they posted, and clubwide ones |
+| Add or remove group leaders | No | No | No | No | Yes |
+| Choose who leads an activity | No | No | No | Hiking group | No |
+| Notify leaders when five want to go | No | No | No | Hiking group | No (clubwide activities aren't offered) |
 
 ## 👋 Visitor
 
@@ -83,6 +106,7 @@ A level warning never blocks a sign-up. The member sees it, and so does the lead
 - Mark each of their events as open to the public or members only.
 - See their roster and approve, waitlist, decline or remove people.
 - Mark paper waivers as received on the trips they lead.
+- Sign the trip waiver for their own trips.
 
 **Cannot**
 - Post in an activity they don't lead, or post meetings.
@@ -120,7 +144,7 @@ A group leader can approve events they posted themselves.
 ## Gaps to know about
 
 - A guest who skips the online waiver can't come back to sign it, and the waiver wording is made up for the demo.
-- A paper check-off records who marked it and when, but undoing it leaves no history. There's no photo of the paper. Leaders don't sign for their own events yet.
+- A paper check-off records who marked it and when, but undoing it leaves no history. There's no photo of the paper. Leaders check off their own paper waivers, with no second person confirming.
 - Guests have no sign-in, so they can't cancel. The leader can remove them, and guest details are cleared after a day, the next time a guest registers.
 - Unlisted members are left out of the directory, but their names still show on the events they join.
 - Sent-back applications aren't returned to the applicant. There are no notifications yet.
@@ -128,3 +152,16 @@ A group leader can approve events they posted themselves.
 ## Where the rules live
 
 `src/lib/roles.ts` (the five roles), `src/lib/viewer.ts` (permission checks) and `src/app/actions.ts` (every change to the data checks permission again on the server).
+
+## Resources, spaces, goals and partner events
+
+| Action | Visitor | Member | Officer |
+|---|---|---|---|
+| Public resource pages, schools, online links | Yes | Yes | Yes |
+| Member resources, newsletters, discounts, goals | No | Yes | Yes |
+| Chat, pictures and files on events and schools | No | Yes | Yes |
+| Remove someone else's message or file | No | Only on events they lead or head | Schools; clubwide events |
+| Offer to help with a goal | No | Yes | Yes, and sees every offer |
+| Bring in and publish partner events | No | No | Yes |
+
+Spaces and goal offers that visitors add are cleared after a day. Partner events have no sign-ups; they link to the organization's page.

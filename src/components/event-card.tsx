@@ -30,13 +30,13 @@ export function EventCard({ event: e, status }: { event: EventRow; status?: stri
           </Link>
         </h3>
         <p className="mt-0.5 text-ink-soft">
-          {formatTime(e.startsAt)}, {e.area}. Led by {e.leaderName}.
+          {formatTime(e.startsAt)}{e.area && `, ${e.area}`}. {e.externalUrl ? "Listed by" : "Led by"} {e.leaderName}.
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           <LevelPill activity={e.activity} level={e.level} />
           {e.kind !== "day" && <span className="pill bg-sunken text-ink-soft">{KINDS[e.kind as KindKey]}</span>}
           {e.mode === "approval" && <span className="pill bg-sunken text-ink-soft">Leader approves</span>}
-          <span className={`text-sm font-medium ${left > 0 ? "text-muted" : "text-glow-ink"}`}>{left > 0 ? `${left} of ${e.capacity} spots left` : "Full, waitlist open"}</span>
+          {e.externalUrl ? <span className="pill bg-ice text-ice-ink">Sign up on their site</span> : <span className={`text-sm font-medium ${left > 0 ? "text-muted" : "text-glow-ink"}`}>{left > 0 ? `${left} of ${e.capacity} spots left` : "Full, waitlist open"}</span>}
           {status && <span className="pill bg-spruce text-white">{STATUS_LABEL[status]}</span>}
         </div>
       </div>
