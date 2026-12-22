@@ -1,3 +1,3 @@
-// The demo has its own name on purpose: it is not affiliated with any club. Change it here and it changes everywhere.
-export const APP_NAME = "Switchback";
+// The demo is not affiliated with any club. Change the name here and it changes everywhere in the app.
+export const APP_NAME = "Mountaineers";
 export const CONTACT_URL = "https://github.com/Taresa";

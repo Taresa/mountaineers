@@ -13,7 +13,7 @@ Written 2026-12-21, updated the same day with the user's latest decisions (onlin
 - The header says when AI features are disabled and points people to the user's GitHub to ask for them (same idea as Save the Noms).
 
 **Choices made while building (the user can change them)**
-- The app is called **Switchback** (`src/lib/brand.ts`), with its own look and wording. The club's terms of use bar public access to site information (term 10) and use of its logo or content without written Board permission (term 17).
+- The app is called **Mountaineers** (`src/lib/brand.ts`), the user's choice; it was first built as "Switchback". It has its own look and wording. The club's terms of use bar public access to site information (term 10) and use of its logo or content without written Board permission (term 17).
 - SQLite with Turso for deployment, not Supabase: there's no sign-in to handle, and it matches Save the Noms.
 - Dues, fees and membership types follow the club's Form 1 (rev. 3/03/2026). The release and terms text is original demo wording, not the club's.
 - Applications sent by visitors are removed after a day, the next time someone applies. Approving one adds the name to the member list, which stays until `npm run db:reset`.

@@ -6,7 +6,7 @@ Signing in, and creating or pasting tokens, is for the account owner to do. Don'
 
 ## 1. Create the database (Turso)
 
-1. Sign in at https://app.turso.tech and create a new database named `switchback`. Leave the Save the Noms database alone.
+1. Sign in at https://app.turso.tech and create a new database named `mountaineers`. Leave the Save the Noms database alone.
 2. Pick a US East (Virginia) location if it's offered. New Vercel projects run there by default, so pages load faster.
 3. Open the new database. Copy its URL, which starts with `libsql://`.
 4. Create a token for this database with read and write access, and copy it.
