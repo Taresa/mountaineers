@@ -45,9 +45,10 @@ export function UploadForm({ space }: { space: string }) {
   );
 }
 
-export function PostForm({ space }: { space: string }) {
+export function PostForm({ space, guest }: { space: string; guest: boolean }) {
   const { pending, run, message } = useAction();
   const [body, setBody] = useState("");
+  const [name, setName] = useState("");
   const router = useRouter();
   // New messages from other people appear without reloading.
   useEffect(() => {
@@ -55,9 +56,11 @@ export function PostForm({ space }: { space: string }) {
     return () => clearInterval(timer);
   }, [router]);
   return (
-    <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await addPost(space, body); if (r.ok) setBody(""); return r; }); }}>
+    <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); run(async () => { const r = await addPost(space, body, name); if (r.ok) setBody(""); return r; }); }}>
+      {guest && <label className="text-sm font-semibold">Your name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="name" className="field mt-1" /></label>}
       <label className="min-w-0 flex-1 text-sm font-semibold">Message<input value={body} onChange={(e) => setBody(e.target.value)} maxLength={500} className="field mt-1" /></label>
-      <button type="submit" disabled={pending || !body.trim()} className="btn btn-primary">Send</button>
+      <button type="submit" disabled={pending || !body.trim() || (guest && !name.trim())} className="btn btn-primary">Send</button>
+      {guest && <p className="w-full text-sm text-muted">Anyone viewing this event can read your name and message.</p>}
       {message}
     </form>
   );

@@ -159,9 +159,14 @@ A group leader can approve events they posted themselves.
 |---|---|---|---|
 | Public resource pages, schools, online links | Yes | Yes | Yes |
 | Member resources, newsletters, discounts, goals | No | Yes | Yes |
-| Chat, pictures and files on events and schools | No | Yes | Yes |
+| Chat on events | Only where the public can register | Yes | Yes |
+| Upload pictures and files on events and schools | No | Yes | Yes |
+| See event pictures | Only those added by whoever posted it, on events the public can view | Yes | Yes |
+| School chat and files | No | Yes | Yes |
 | Remove someone else's message or file | No | Only on events they lead or head | Schools; clubwide events |
 | Offer to help with a goal | No | Yes | Yes, and sees every offer |
 | Bring in and publish partner events | No | No | Yes |
 
-Spaces and goal offers that visitors add are cleared after a day. Partner events have no sign-ups; they link to the organization's page.
+Whoever posted an event can add pictures while it waits for approval. Visitors who chat type a name, and see other members as "A member" unless they lead the event.
+
+In this demo, messages, files and goal offers that people add are cleared after a day. A real version would keep them. Partner events have no sign-ups; they link to the organization's page.

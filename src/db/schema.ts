@@ -121,7 +121,9 @@ export const leaderCalls = sqliteTable(
 export const posts = sqliteTable("posts", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   space: text("space").notNull(),
-  memberId: integer("member_id").notNull().references(() => members.id),
+  // A message is from a member, or from a visitor who typed a name.
+  memberId: integer("member_id").references(() => members.id),
+  guestName: text("guest_name"),
   body: text("body").notNull(),
   createdAt: ms("created_at").notNull(),
   seeded: bool("seeded").notNull().default(false),

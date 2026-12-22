@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gt, gte, inArray, lt, sum } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, isNotNull, lt, sum } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { GOALS } from "@/content/goals";
@@ -29,21 +29,24 @@ async function clearOld() {
 
 /* ---- Event and school spaces ---- */
 
-export async function addPost(space: string, body: string): Promise<Result> {
+export async function addPost(space: string, body: string, name = ""): Promise<Result> {
   const viewer = await getViewer();
-  if (!(await spaceAccess(String(space), viewer))) return fail("Only members can post here.");
+  if (!(await spaceAccess(String(space), viewer))?.chat) return fail("You can't post here.");
   const text = z.string().trim().min(1).max(500).safeParse(body);
   if (!text.success) return fail("Write a message of up to 500 characters.");
+  const guest = viewer.member ? null : z.string().trim().min(1).max(40).safeParse(name);
+  if (guest && !guest.success) return fail("Add your name, up to 40 characters.");
   await clearOld();
-  if ((await db.$count(posts, gt(posts.createdAt, Date.now() - DAY))) >= 500) return fail("The demo has had enough messages for today.");
-  await db.insert(posts).values({ space, memberId: viewer.member!.id, body: text.data, createdAt: Date.now() });
+  const today = gt(posts.createdAt, Date.now() - DAY);
+  if ((await db.$count(posts, today)) >= 500 || (guest && (await db.$count(posts, and(today, isNotNull(posts.guestName)))) >= 100)) return fail("The demo has had enough messages for today.");
+  await db.insert(posts).values({ space, memberId: viewer.member?.id ?? null, guestName: guest?.data ?? null, body: text.data, createdAt: Date.now() });
   refresh();
   return { ok: true };
 }
 
 export async function addUpload(space: string, form: FormData): Promise<Result> {
   const viewer = await getViewer();
-  if (!(await spaceAccess(String(space), viewer))) return fail("Only members can share here.");
+  if (!viewer.member || !(await spaceAccess(String(space), viewer))?.upload) return fail("Only members can share here.");
   const file = form.get("file");
   if (!(file instanceof File) || !file.size) return fail("Choose a file.");
   if (file.size > MAX_FILE) return fail("Files can be up to 2 MB.");
@@ -53,7 +56,7 @@ export async function addUpload(space: string, form: FormData): Promise<Result> 
   await clearOld();
   const [{ total }] = await db.select({ total: sum(uploads.size) }).from(uploads);
   if (Number(total ?? 0) + data.length > MAX_STORED) return fail("The demo's file space is full. It empties within a day.");
-  await db.insert(uploads).values({ space, memberId: viewer.member!.id, name: safeName(file.name), type, size: data.length, data, createdAt: Date.now() });
+  await db.insert(uploads).values({ space, memberId: viewer.member.id, name: safeName(file.name), type, size: data.length, data, createdAt: Date.now() });
   refresh();
   return { ok: true };
 }

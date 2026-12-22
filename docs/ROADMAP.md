@@ -3,6 +3,7 @@
 What has been mentioned, in the spec or in conversation, and isn't built. Section numbers refer to [SPEC.md](SPEC.md). The order is a suggestion, not a commitment.
 
 ## First: needed before real people rely on it
+- Keep pictures, files and chat permanently. Only the demo clears them after a day. This needs file storage with backups instead of the database, larger size limits, and reporting and moderation for visitor messages.
 - Real sign-in (Google, perhaps Microsoft) in place of the role switcher.
 - Real access control behind it, including who may manage officers. Officer seats with start and end dates and the bylaws' eligibility rules (4.16).
 - Legal and insurer review of the waiver wording, e-signature, minors and how long records are kept.
@@ -57,8 +58,7 @@ What has been mentioned, in the spec or in conversation, and isn't built. Sectio
 - Library catalog and gear loans.
 
 ## Spaces (chat, pictures, files)
-- Keeping them permanently, on file storage instead of in the database.
-- Spaces for activity groups and committees; notifications; reporting and moderation tools.
+- Spaces for activity groups and committees; notifications.
 
 ## Goals
 - Officers editing goals, milestones and progress, and recording money raised.

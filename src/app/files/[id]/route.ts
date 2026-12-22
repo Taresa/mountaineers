@@ -7,7 +7,9 @@ import { getViewer } from "@/lib/viewer";
 export async function GET(_: Request, ctx: RouteContext<"/files/[id]">) {
   const id = Number((await ctx.params).id);
   const [file] = Number.isInteger(id) ? await db.select().from(schema.uploads).where(eq(schema.uploads.id, id)) : [];
-  if (!file || !(await spaceAccess(file.space, await getViewer()))) return new Response("Not found", { status: 404 });
+  const access = file && (await spaceAccess(file.space, await getViewer()));
+  // Visitors get only the pictures added by whoever posted the event.
+  if (!access || (!access.allFiles && (file.memberId !== access.posterId || !IMAGE_TYPES.includes(file.type)))) return new Response("Not found", { status: 404 });
   return new Response(new Uint8Array(file.data), {
     headers: {
       "Content-Type": file.type,

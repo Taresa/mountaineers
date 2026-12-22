@@ -11,6 +11,7 @@ import { Space } from "@/components/space";
 import { ACTIVITIES, activitiesFor, GROUPS, isLeading, KINDS, levelWarning } from "@/lib/activities";
 import { formatDay, formatLongDay, formatTime, pacificParts } from "@/lib/pacific";
 import { getEvent, getRoster, lastEmergencyContact, listMembers } from "@/lib/queries";
+import { spaceAccess } from "@/lib/spaces";
 import { onPaper, type Waiver } from "@/lib/waiver";
 import { canAddLeaders, canManage, canReview, getViewer } from "@/lib/viewer";
 
@@ -85,6 +86,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
 
   // Names go only to members, so visitors get counts and nothing else.
   const roster = await getRoster(e.id);
+  const space = await spaceAccess(`event:${e.id}`, viewer);
   const going = roster.filter((r) => r.reg.status === "attending");
   const waiting = roster.filter((r) => r.reg.status === "waitlist");
   const requests = roster.filter((r) => r.reg.status === "requested");
@@ -173,7 +175,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
             {facts.map(([k, v]) => <div key={k} className="grid gap-x-4 py-3 sm:grid-cols-[6rem_1fr]"><dt className="font-bold">{k}</dt><dd>{v}</dd></div>)}
           </dl>
           {gear.length > 0 && <section className="mt-8"><h2 className="text-2xl font-bold">What to bring</h2><div className="mt-2"><PackingList eventId={e.id} groups={gear} /></div></section>}
-          {me && e.status === "approved" && <Space space={`event:${e.id}`} viewer={viewer} moderator={manage} />}
+          {space && <Space space={`event:${e.id}`} viewer={viewer} access={space} />}
           {me && (
             <section className="mt-8">
               <h2 className="text-2xl font-bold">Who&apos;s going ({going.length})</h2>
