@@ -4,6 +4,7 @@ import { db, schema } from "@/db";
 import type { ClubEvent } from "@/db/schema";
 import type { EventRow } from "./filters";
 import { addWeeks } from "./pacific";
+import { onPaper } from "./waiver";
 
 const { events, members, registrations, applications } = schema;
 // "events.id" is written out because an unqualified id would mean the registration's own id in here.
@@ -59,6 +60,13 @@ export const getEvent = cache(async (id: number) => {
   const [row] = await db.select({ event: events, leader: members }).from(events).innerJoin(members, eq(members.id, events.leaderId)).where(eq(events.id, id));
   return row ?? null;
 });
+
+/** The emergency contact from a member's most recent waiver, to save typing it again. */
+export async function lastEmergencyContact(memberId: number) {
+  const rows = await db.select({ waiver: registrations.waiver }).from(registrations).where(eq(registrations.memberId, memberId));
+  const [latest] = rows.flatMap((r) => (r.waiver && !onPaper(r.waiver) ? [r.waiver] : [])).sort((a, b) => b.signedAt - a.signedAt);
+  return { emergencyName: latest?.emergencyName ?? "", emergencyPhone: latest?.emergencyPhone ?? "" };
+}
 
 export async function getRoster(eventId: number) {
   return db

@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, gte, inArray, isNotNull, lt } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -15,7 +15,7 @@ import { ALL_INTERESTS, CATEGORIES, totalCents, validateApplication, type Applic
 import { pacificParts, pacificToMs } from "@/lib/pacific";
 import { getEvent, upcomingEvents } from "@/lib/queries";
 import { isRole } from "@/lib/roles";
-import { checkWaiver, type WaiverInput } from "@/lib/waiver";
+import { checkWaiver, onPaper, type WaiverInput } from "@/lib/waiver";
 import { canLead, canManage, canReview, getViewer, isOfficer } from "@/lib/viewer";
 
 const { events, registrations, applications, members, aiCalls } = schema;
@@ -107,6 +107,46 @@ export async function signUpGuest(eventId: number, input: { firstName: string; l
     await tx.insert(registrations).values({ eventId, memberId: guest.id, status, note: g.note, signedUpAt: Date.now(), waiver });
     const place = { attending: "You're registered.", requested: "Your request is with the leader.", waitlist: "You're on the waitlist.", declined: "", cancelled: "" }[status];
     return { ok: true, message: `${place} ${waiver ? "Your waiver is signed." : "Sign the trip waiver on paper at the meeting spot."}` };
+  });
+  refresh();
+  return result;
+}
+
+/** A member signing the trip waiver for an event they've signed up for. */
+export async function signWaiver(eventId: number, input: WaiverInput): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member || !id.safeParse(eventId).success) return fail("Sign up for the event first.");
+  if (member.category === "junior") return fail("Under 18s sign on paper with a parent or guardian.");
+  const checked = checkWaiver(input, `${member.firstName} ${member.lastName}`, Date.now());
+  if (!checked.ok) return fail(checked.error);
+  // This is a public demo with no sign-in, so what visitors type is cleared out a day later.
+  await db.update(registrations).set({ waiver: null }).where(sql`json_extract(${registrations.waiver}, '$.signedAt') < ${Date.now() - 86_400_000}`);
+  const result = await db.transaction(async (tx): Promise<Result> => {
+    const [e] = await tx.select().from(events).where(eq(events.id, eventId));
+    if (!e || e.status !== "approved" || e.startsAt <= Date.now()) return fail("This event isn't open for signing.");
+    const [mine] = await tx.select().from(registrations).where(and(eq(registrations.eventId, eventId), eq(registrations.memberId, member.id)));
+    if (!mine || mine.status === "cancelled" || mine.status === "declined") return fail("Sign up for the event first.");
+    if (mine.waiver) return fail("You've already signed this one.");
+    await tx.update(registrations).set({ waiver: checked.waiver }).where(eq(registrations.id, mine.id));
+    return { ok: true };
+  });
+  refresh();
+  return result;
+}
+
+/** The trip's own leader checking off, or un-checking, a waiver signed on paper. */
+export async function recordPaperWaiver(registrationId: number, received: boolean): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member || !id.safeParse(registrationId).success || typeof received !== "boolean") return fail("That sign-up can't be found.");
+  const result = await db.transaction(async (tx): Promise<Result> => {
+    const [row] = await tx.select({ reg: registrations, event: events }).from(registrations).innerJoin(events, eq(events.id, registrations.eventId)).where(eq(registrations.id, registrationId));
+    if (!row || row.event.leaderId !== member.id) return fail("Only this trip's leader can record a paper waiver.");
+    if (row.event.status !== "approved" || row.reg.status !== "attending") return fail("Only people who are going can be checked off.");
+    const current = row.reg.waiver;
+    // A signature given online is never overwritten or removed here.
+    if (current && !onPaper(current)) return fail("They've already signed online.");
+    await tx.update(registrations).set({ waiver: received ? { method: "paper", recordedBy: member.id, signedAt: Date.now() } : null }).where(eq(registrations.id, registrationId));
+    return { ok: true };
   });
   refresh();
   return result;

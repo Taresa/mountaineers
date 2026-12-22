@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { cancelEvent, cancelSignUp, decideApplication, decideRequest, reviewEvent, signUp, signUpGuest } from "@/app/actions";
+import { cancelEvent, cancelSignUp, decideApplication, decideRequest, recordPaperWaiver, reviewEvent, signUp, signUpGuest, signWaiver } from "@/app/actions";
 import type { Registration } from "@/lib/activities";
 import { RELEASE_POINTS } from "@/lib/membership";
 import type { WaiverInput } from "@/lib/waiver";
@@ -32,21 +32,74 @@ export function SignUp({ eventId, status, full, approval }: { eventId: number; s
   );
 }
 
-export function GuestSignUp({ eventId, full, approval }: { eventId: number; full: boolean; approval: boolean }) {
-  const { pending, run, message } = useAction();
-  const [guest, setGuest] = useState({ firstName: "", lastName: "", email: "", note: "" });
-  const [signNow, setSignNow] = useState(false);
-  const [waiver, setWaiver] = useState<WaiverInput>({ emergencyName: "", emergencyPhone: "", agreed: false, signature: "" });
-  const input = (label: string, value: string, set: (v: string) => void, type = "text", max = 100) => (
+const NO_WAIVER: WaiverInput = { emergencyName: "", emergencyPhone: "", agreed: false, signature: "" };
+
+function TextInput({ label, value, set, type = "text", max = 100 }: { label: string; value: string; set: (v: string) => void; type?: string; max?: number }) {
+  return (
     <label className="block text-sm font-medium">{label}
       <input type={type} value={value} onChange={(e) => set(e.target.value)} maxLength={max} className="field mt-1" />
     </label>
   );
-  const field = (key: keyof typeof guest, label: string, type?: string) => input(label, guest[key], (v) => setGuest({ ...guest, [key]: v }), type, key === "note" ? 300 : 100);
-  const sign = (key: "emergencyName" | "emergencyPhone" | "signature", label: string, type?: string) => input(label, waiver[key], (v) => setWaiver({ ...waiver, [key]: v }), type);
-  const check = (checked: boolean, set: (v: boolean) => void, label: string) => (
-    <label className="flex min-h-9 cursor-pointer items-start gap-2.5 text-sm font-medium"><input type="checkbox" autoComplete="off" checked={checked} onChange={(e) => set(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-brand" />{label}</label>
+}
+
+function Check({ checked, set, label }: { checked: boolean; set: (v: boolean) => void; label: string }) {
+  return <label className="flex min-h-9 cursor-pointer items-start gap-2.5 text-sm font-medium"><input type="checkbox" autoComplete="off" checked={checked} onChange={(e) => set(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-brand" />{label}</label>;
+}
+
+function WaiverFields({ value, set }: { value: WaiverInput; set: (v: WaiverInput) => void }) {
+  return (
+    <fieldset className="space-y-3 rounded-lg bg-sunken p-3">
+      <legend className="sr-only">Trip waiver</legend>
+      <p className="font-bold">Trip waiver</p>
+      <ul className="list-disc space-y-1 pl-5 text-sm">{RELEASE_POINTS.map((point) => <li key={point}>{point}</li>)}</ul>
+      <p className="text-sm text-muted">Written for this demo. It isn&apos;t a legal document.</p>
+      <TextInput label="Emergency contact name" value={value.emergencyName} set={(emergencyName) => set({ ...value, emergencyName })} />
+      <TextInput label="Emergency contact phone" type="tel" value={value.emergencyPhone} set={(emergencyPhone) => set({ ...value, emergencyPhone })} />
+      <p className="text-sm text-muted">Give someone who won&apos;t be on the trip with you.</p>
+      <Check checked={value.agreed} set={(agreed) => set({ ...value, agreed })} label="I'm 18 or older, and I've read this and agree to it." />
+      <TextInput label="Type your full name to sign" value={value.signature} set={(signature) => set({ ...value, signature })} />
+    </fieldset>
   );
+}
+
+export function PaperWaiverButton({ id, name, received }: { id: number; name: string; received: boolean }) {
+  const { pending, run, message } = useAction();
+  return (
+    <div className="mt-2">
+      <button type="button" disabled={pending} onClick={() => run(() => recordPaperWaiver(id, !received))} className="btn btn-outline">{received ? "Undo paper waiver" : "Paper waiver received"}<span className="sr-only"> for {name}</span></button>
+      {message}
+    </div>
+  );
+}
+
+/** Where a signed-up member stands on the trip waiver, and the form to sign it. */
+export function MemberWaiver({ eventId, signedOn, paper, minor, contact }: { eventId: number; signedOn: string | null; paper: boolean; minor: boolean; contact: { emergencyName: string; emergencyPhone: string } }) {
+  const { pending, run, message } = useAction();
+  const [open, setOpen] = useState(false);
+  const [waiver, setWaiver] = useState<WaiverInput>({ ...NO_WAIVER, ...contact });
+  if (signedOn) return <p role="status" className="mt-4 font-bold"><span aria-hidden>✅ </span>Waiver complete, {paper ? "signed on paper and recorded" : "signed"} {signedOn}.</p>;
+  if (minor) return <p className="mt-4 text-sm text-ink-soft">Under 18? Sign the trip waiver on paper with a parent or guardian.</p>;
+  return (
+    <div className="mt-4 rounded-lg bg-glow-soft p-3">
+      <p className="font-bold text-glow-ink">Waiver needed</p>
+      <p className="text-sm text-glow-ink">Sign it now, or on paper at the meeting spot.</p>
+      {!open ? <button type="button" onClick={() => setOpen(true)} className="btn btn-primary mt-2 w-full">Sign the waiver</button> : (
+        <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => signWaiver(eventId, waiver)); }}>
+          <WaiverFields value={waiver} set={setWaiver} />
+          <button type="submit" disabled={pending} className="btn btn-primary w-full">{pending ? "Sending…" : "Sign the waiver"}</button>
+          {message}
+        </form>
+      )}
+    </div>
+  );
+}
+
+export function GuestSignUp({ eventId, full, approval }: { eventId: number; full: boolean; approval: boolean }) {
+  const { pending, run, message } = useAction();
+  const [guest, setGuest] = useState({ firstName: "", lastName: "", email: "", note: "" });
+  const [signNow, setSignNow] = useState(false);
+  const [waiver, setWaiver] = useState<WaiverInput>(NO_WAIVER);
+  const field = (key: keyof typeof guest, label: string, type?: string) => <TextInput label={label} type={type} max={key === "note" ? 300 : 100} value={guest[key]} set={(v) => setGuest({ ...guest, [key]: v })} />;
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => signUpGuest(eventId, guest, signNow ? waiver : null)); }}>
       <p className="font-medium">Open to the public. Register as a guest.</p>
@@ -54,19 +107,12 @@ export function GuestSignUp({ eventId, full, approval }: { eventId: number; full
       {field("lastName", "Last name")}
       {field("email", "Email", "email")}
       {field("note", "Note to the leader (optional)")}
-      {check(signNow, setSignNow, "Sign the trip waiver now")}
+      <Check checked={signNow} set={setSignNow} label="Sign the trip waiver now" />
       {signNow ? (
-        <fieldset className="space-y-3 rounded-lg bg-sunken p-3">
-          <legend className="sr-only">Trip waiver</legend>
-          <p className="font-bold">Trip waiver</p>
-          <ul className="list-disc space-y-1 pl-5 text-sm">{RELEASE_POINTS.map((point) => <li key={point}>{point}</li>)}</ul>
-          <p className="text-sm text-muted">Written for this demo. It isn&apos;t a legal document.</p>
-          {sign("emergencyName", "Emergency contact name")}
-          {sign("emergencyPhone", "Emergency contact phone", "tel")}
-          {check(waiver.agreed, (agreed) => setWaiver({ ...waiver, agreed }), "I'm 18 or older, and I've read this and agree to it.")}
-          {sign("signature", "Type your full name to sign")}
+        <>
+          <WaiverFields value={waiver} set={setWaiver} />
           <p className="text-sm text-muted">Under 18? Sign on paper with a parent or guardian.</p>
-        </fieldset>
+        </>
       ) : <p className="text-sm text-muted">Or sign it on paper at the meeting spot.</p>}
       <p className="text-sm text-muted">This is a demo, so use made-up details.</p>
       <button type="submit" disabled={pending} className="btn btn-primary w-full">{pending ? "Sending…" : approval ? "Ask to join" : full ? "Join the waitlist" : "Register"}</button>

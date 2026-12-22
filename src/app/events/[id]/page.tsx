@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import NotFound from "@/app/not-found";
-import { CancelEvent, GuestSignUp, PackingList, RequestButtons, ReviewEvent, Share, SignUp } from "@/components/event-actions";
+import { CancelEvent, GuestSignUp, MemberWaiver, PackingList, PaperWaiverButton, RequestButtons, ReviewEvent, Share, SignUp } from "@/components/event-actions";
 import { LevelPill } from "@/components/event-card";
 import { BackToResults } from "@/components/last-search";
 import { Person } from "@/components/person";
 import { ACTIVITIES, activitiesFor, GROUPS, KINDS, levelWarning } from "@/lib/activities";
 import { formatDay, formatLongDay, formatTime, pacificParts } from "@/lib/pacific";
-import { getEvent, getRoster } from "@/lib/queries";
+import { getEvent, getRoster, lastEmergencyContact } from "@/lib/queries";
+import { onPaper } from "@/lib/waiver";
 import { canLead, canManage, canReview, getViewer } from "@/lib/viewer";
 
 const ESSENTIALS = ["Water and extra food", "Warm and waterproof layers", "Map and compass", "Headlamp and spare batteries", "Sun protection", "First aid kit", "Fire starter", "Knife", "Whistle", "Emergency shelter"];
@@ -61,7 +62,9 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const going = roster.filter((r) => r.reg.status === "attending");
   const waiting = roster.filter((r) => r.reg.status === "waitlist");
   const requests = roster.filter((r) => r.reg.status === "requested");
-  const mine = roster.find((r) => r.member.id === me?.id)?.reg.status ?? null;
+  const myReg = roster.find((r) => r.member.id === me?.id)?.reg;
+  const mine = myReg?.status ?? null;
+  const contact = me ? await lastEmergencyContact(me.id) : null;
   const left = Math.max(0, e.capacity - going.length);
   const past = e.startsAt <= new Date().getTime();
   const warning = me && me.id !== leader.id ? levelWarning(e.activity, e.level, me.levels) : null;
@@ -103,7 +106,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                 {warning && (!mine || mine === "cancelled") && <p className="mb-3 rounded-lg bg-glow-soft p-3 text-glow-ink">{warning} You can still sign up, and the leader will see this note.</p>}
                 {e.mode === "approval" && !mine && <p className="mb-3 text-ink-soft">The leader approves each person for this trip.</p>}
                 <SignUp eventId={e.id} status={mine} full={left === 0} approval={e.mode === "approval"} />
-                {mine === "attending" && <p className="mt-3 text-sm text-ink-soft">You&apos;ll sign the trip waiver on paper at the meeting spot.</p>}
+                {contact && mine && mine !== "cancelled" && mine !== "declined" && <MemberWaiver key={`${me.id}:${e.id}`} eventId={e.id} signedOn={myReg?.waiver ? formatDay(myReg.waiver.signedAt) : null} paper={!!myReg?.waiver && onPaper(myReg.waiver)} minor={me.category === "junior"} contact={contact} />}
               </>
             )}
           </div>
@@ -132,7 +135,8 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
             <section className="mt-10" id="roster">
               <h2 className="text-2xl font-bold">Leader&apos;s roster</h2>
               <p className="mt-1 text-ink-soft">Only you and the group leader see this. Level notes are advice; the call is yours.</p>
-              {[["Requests", requests], ["Waitlist", waiting], ["Going", going]].map(([label, list]) => {
+              {going.length > 0 && <p className="mt-3 font-bold">{going.length} attending. Waivers: {going.filter((r) => r.reg.waiver).length} complete, {going.filter((r) => !r.reg.waiver).length} missing.</p>}
+              {[["Requests", requests], ["Waitlist", waiting], ["Going", [...going].sort((a, b) => Number(!!a.reg.waiver) - Number(!!b.reg.waiver))]].map(([label, list]) => {
                 const rows = list as typeof roster;
                 return rows.length > 0 && (
                   <div key={label as string} className="mt-5">
@@ -142,7 +146,8 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                         const flag = levelWarning(e.activity, e.level, member.levels);
                         return (
                           <li key={reg.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-                            <div className="min-w-0"><Person member={member} interests />{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}{reg.waiver ? <p className="text-sm font-medium">Waiver signed online {formatDay(reg.waiver.signedAt)}. Emergency contact: {reg.waiver.emergencyName}, {reg.waiver.emergencyPhone}</p> : <p className="text-sm text-muted">Waiver: sign on paper</p>}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
+                            <div className="min-w-0"><Person member={member} interests />{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}{!reg.waiver ? <p className="text-sm font-medium text-glow-ink">Waiver missing: sign on paper at the meeting spot</p> : onPaper(reg.waiver) ? <p className="text-sm font-medium">Waiver signed on paper, recorded {formatDay(reg.waiver.signedAt)}</p> : <p className="text-sm font-medium">Waiver signed online {formatDay(reg.waiver.signedAt)}. Emergency contact: {reg.waiver.emergencyName}, {reg.waiver.emergencyPhone}</p>}
+                              {me?.id === leader.id && e.status === "approved" && reg.status === "attending" && (!reg.waiver || onPaper(reg.waiver)) && <PaperWaiverButton id={reg.id} name={`${member.firstName} ${member.lastName}`} received={!!reg.waiver} />}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
                             <RequestButtons id={reg.id} name={`${member.firstName} ${member.lastName}`} status={reg.status} />
                           </li>
                         );

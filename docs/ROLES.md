@@ -25,7 +25,7 @@ The person who creates an event, or its group leader, answers two questions. Off
 
 Public registration needs public viewing. New events start as members only.
 
-Guests can sign the trip waiver online when they register, with an emergency contact and a typed signature, or sign on paper at the meeting spot. The event's leaders and its group leader see which. Members sign on paper for now.
+Members and guests can sign the trip waiver online, with an emergency contact and a typed signature, or sign on paper at the meeting spot. Members sign from the event page any time after signing up and before the start; guests sign as they register. The event's leaders and its group leader see who has signed. Only the person leading the trip can mark a paper waiver as received, or undo that mark. A waiver signed online can't be changed. Under 18s sign on paper.
 
 ## At a glance
 
@@ -62,6 +62,7 @@ Guests can sign the trip waiver online when they register, with an emergency con
 **Can**
 - Do everything a visitor can, and see members-only events.
 - Sign up, leave a note for the leader, and give up the spot. A full event puts you on its waitlist.
+- Sign the trip waiver online for an event they've signed up for.
 - Ask to join events that need the leader's approval.
 - See who's going and browse the directory.
 - Edit their introduction, interests, levels and whether they're listed.
@@ -81,6 +82,7 @@ A level warning never blocks a sign-up. The member sees it, and so does the lead
 - Edit, duplicate or cancel their own events.
 - Mark each of their events as open to the public or members only.
 - See their roster and approve, waitlist, decline or remove people.
+- Mark paper waivers as received on the trips they lead.
 
 **Cannot**
 - Post in an activity they don't lead, or post meetings.
@@ -118,6 +120,7 @@ A group leader can approve events they posted themselves.
 ## Gaps to know about
 
 - A guest who skips the online waiver can't come back to sign it, and the waiver wording is made up for the demo.
+- A paper check-off records who marked it and when, but undoing it leaves no history. There's no photo of the paper. Leaders don't sign for their own events yet.
 - Guests have no sign-in, so they can't cancel. The leader can remove them, and guest details are cleared after a day, the next time a guest registers.
 - Unlisted members are left out of the directory, but their names still show on the events they join.
 - Sent-back applications aren't returned to the applicant. There are no notifications yet.
