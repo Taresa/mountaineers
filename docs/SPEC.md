@@ -791,4 +791,4 @@ Read in detail or in part (visual preview, since the PDFs are not text-extractab
 
 Not read: Form 1 (membership application and release), Membership terms and conditions, Non-discrimination and anti-harassment policy, Forms 3 (2002), 6, 8a and 8b, the Reimbursement request form, the Leader and activity guide addendum 1 and its 2021 versions, and most of the Guide to the Spokane Mountaineers. Read Form 1 and the Membership terms before building the membership features (4.16), and the non-discrimination policy before the concern-reporting path.
 
-Other pages not yet reviewed: leadership, mission, history, logo gear and member benefits pages, profile pages, the New Event form, group management screens and contact-support.
+The leadership, mission, history, logo gear and member benefits pages were reviewed on 2026-12-22. Still not reviewed: profile pages, the New Event form, group management screens and contact-support.

@@ -14,6 +14,9 @@ There's no sign-in. A role switcher at the top of every page changes who you are
 - **Describe an outing in your own words,** like "easy snowshoe in January with spots left". It sets the ordinary filters, and lists any words it didn't use.
 - **Join a full event** as a member, then free up a spot as its leader. The person who has waited longest moves up.
 - **Post or duplicate an event** as a trip leader, then approve it or send it back as the group leader.
+- **Chat and share pictures** on an event or school page. Visitors can chat on events open to the public, and see the pictures added by whoever posted the event.
+- **Read the club's pages:** resources, leadership, member documents and five-year goals, where members can offer to help.
+- **Bring in partner events** as an officer. They link to the other organization and take no sign-ups here.
 - **Apply for membership** as a visitor, then review the application as an officer. Rules for each membership type, fees and guardian signatures are checked in the browser and again on the server.
 
 ## How the AI is used
@@ -54,10 +57,14 @@ Next.js, React, TypeScript, Tailwind, and Drizzle over SQLite: a local file in d
 | `src/lib/viewer.ts` | Who is looking and what they may do. Real sign-in would replace this file. |
 | `src/app/actions.ts` | Every change to the data, each with its own permission check |
 | `src/lib/membership.ts` | Membership types, fees and validation |
-| `src/lib/ai/` | The AI search and the rules that stand in for it |
+| `src/lib/ai/` | Both AI features, and the rules that stand in for search |
+| `src/app/community-actions.ts` | Chat, uploads, goal volunteers and partner events |
+| `src/lib/import/` | Reading partner organizations' calendars |
+| `src/content/` | Text for the resource, document, school and goal pages |
 
 ## Limits
 
 - It's a prototype. Anyone can switch to any role, so nothing entered is private. Use made-up details.
 - The membership form takes no payment, and its release text is sample wording, not a legal document.
-- Photographing paper waivers, notifications, schools and carpools are planned but not built.
+- Messages, files and pictures that people add are cleared after a day.
+- What's planned but not built, such as dues, school applications and carpools, is in [docs/ROADMAP.md](docs/ROADMAP.md).

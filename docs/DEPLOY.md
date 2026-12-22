@@ -67,6 +67,7 @@ On an iPhone, the site has to be added to the Home Screen before alerts work.
 
 ## Good to know
 
+- When `src/db/schema.ts` changes, run `npm run db:reset:live` **before** pushing to `main`, or the new code will look for columns the live database doesn't have.
 - Anyone with the link can switch roles and change the data. Run `npm run db:reset:live` to put it back.
 - After this, every push to `main` redeploys the site.
 - The site can be public while the repository stays private. `docs/` summarizes members-only club documents, so read the note in `HANDOFF.md` before making the repository public.

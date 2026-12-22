@@ -1,31 +1,47 @@
-# Handoff: Spokane Mountaineers replacement app (spec phase)
+# Handoff: Mountaineers (prototype built and live)
 
-Written 2026-12-21, updated the same day with the user's latest decisions (online waiver is the main route, AI extraction from waiver photos, import of past waiver records, activity group leaders edit scales, multiple instructors per school, group leader badge). Git worktree `C:\Users\tares\orca\workspaces\mountaineers\kelp`. `docs/` is committed on `main` and pushed to the private repo https://github.com/Taresa/mountaineers (`origin`).
+Updated 2026-12-22. Repo https://github.com/Taresa/mountaineers (private). Live: https://mountaineers.vercel.app/
 
-## 0. Build status (read this first)
+## 0. Start here
 
-**A working prototype exists** (built 2026-12-21). It is mainly a portfolio piece and may never become a real product. `README.md` covers what it does and how to run it. Sections 1 to 8 below are the earlier spec-phase notes; where they disagree with this section, this section wins.
+`README.md` says what the app does and how to run it. `docs/ROADMAP.md` has what's left, in five phases. `docs/AI.md` covers built and planned AI features. `docs/ROLES.md` says who can do what. `docs/DEPLOY.md` has hosting, the data reset and alerts. `docs/SPEC.md` is the full spec. Sections 1 to 8 below are **historical notes from the spec phase**; where they disagree with this section or those files, the newer ones win.
 
-**User's decisions for the prototype**
-- First version: member profiles, events, RSVP, filtering that persists on phones, and a membership form. Waivers come next.
-- A role selector at the top instead of sign-in. Google sign-in if it ever becomes a real product.
-- Seed data only, no import yet. Free tiers for hosting.
-- The header says when AI features are disabled and points people to the user's GitHub to ask for them (same idea as Save the Noms).
+Next.js in this repo differs from older versions: read `AGENTS.md` and `node_modules/next/dist/docs/` before writing Next code.
 
-**Choices made while building (the user can change them)**
-- The app is called **Mountaineers** (`src/lib/brand.ts`), the user's choice; it was first built as "Switchback". It has its own look and wording. The club's terms of use bar public access to site information (term 10) and use of its logo or content without written Board permission (term 17).
-- SQLite with Turso for deployment, not Supabase: there's no sign-in to handle, and it matches Save the Noms.
-- Dues, fees and membership types follow the club's Form 1 (rev. 3/03/2026). The release and terms text is original demo wording, not the club's.
-- Applications sent by visitors are removed after a day, the next time someone applies. Approving one adds the name to the member list, which stays until `npm run db:reset`.
-- Seeded events move forward by whole weeks when they fall into the past, so the demo never empties.
+**User's decisions**
+- A portfolio prototype that may never be a real product. Free tiers.
+- A role switcher instead of sign-in; Google sign-in if it becomes real. Sample data, invented people.
+- The app is called **Mountaineers** (`src/lib/brand.ts`), with its own wording and look.
+- The header says when AI is off and points to the user's GitHub.
+- OneSignal for alerts, with no account needed to try the demo.
+- Demo content that people add is cleared after a day. **A production version must keep pictures, files and chat.**
+- Whoever posts an activity can add pictures, and visitors see those (public events only). Visitors never upload. They chat only where the public can register.
 
-**Live:** https://mountaineers.vercel.app/ (Vercel, with its own Turso database, separate from Save the Noms). Every push to `main` redeploys it. `docs/DEPLOY.md` has the steps and the data reset.
+**What's built** (all on `main` and live)
+- Events with filters, sign-ups, waitlist, approval-only trips, public viewing and guest registration.
+- Trip waivers: online, leaders' own, and paper check-off. Co-leaders. Group leaders approve events; officers manage group leaders.
+- Open to go, in-app notices and optional OneSignal.
+- Resources, leadership and member documents pages; five-year goals with volunteering; school pages.
+- Chat, pictures and files on events and schools.
+- Partner organizations' events, published by officers, linking to their sites.
+- Membership application and officer review.
 
-**Not done**
-- The real AI path has never been run, because no API key was available. Only the rules version has been used.
-- Not in the prototype: trip waivers, notifications, schools, availability matching, gear swap, carpools, plus-ones, feedback, saved filters, leader endorsements, group-specific difficulty scales.
+**Never tested**
+- The real AI (no API key has been available): plain-language search and partner page reading.
+- OneSignal (no keys set).
+- The phone layout of the newer pages.
+- "Events from partners" on the live site. It worked against the real feeds locally. A database reset removes what was published.
 
-**Before making the repo public:** `docs/SPEC.md` and this file summarize members-only club documents. Remove them, including from git history, or get the Board's permission.
+**How work ships**
+- Commit or push only when the user asks. "Commit and push" has meant: commit on the working branch, push it, fast-forward `main` from the main checkout (`C:/Users/tares/orca/projects/mountaineers`, use `git -C`), push `main`, then check the live site.
+- **If `src/db/schema.ts` changed, don't push `main` until the live database has been reset.** The user runs `npm run db:reset:live` and types `RESET`; it erases live demo data. Check the new columns exist (read-only, never print `.env.turso` values) before merging.
+- `npm test`, `npx tsc --noEmit`, `npm run lint` and `npm run build` all passed at the last code change (45 tests).
+
+**Content rules**
+- The club's terms of use bar publishing site information (term 10) and using its content without written Board permission (term 17). Some app pages are rewritten from members-only pages. The user has been told and chose to publish.
+- **Do not copy real member names, messages or the member-only discount code into the repo.** Don't download files without permission, and work read-only on the club site.
+- Before making the repo public: `docs/SPEC.md` and this file summarize members-only documents. Remove them, including from git history, or get the Board's permission.
+- The club's own site links "Washington Environmental Council" to a Connecticut group (`wec-ct.org`). The app uses `wecprotects.org`, which is unverified.
 
 ## 1. Goal
 The user wants an AI-enabled app to replace the club's current member site (https://www.spokanemountaineers.org/s/, a Salesforce Experience Cloud site). The work so far is **requirements gathering and a written spec**. (Since then a prototype has been built; see section 0.)
@@ -180,6 +196,8 @@ Documents **still not read**: Form 1 (`069i7000003cX2xAAE`), Membership terms an
 - Pages and groups visited are listed in `docs/SPEC.md` Appendix A, B and D.
 
 ## 8. Suggested next steps
+(Done or replaced. See `docs/ROADMAP.md`.)
+
 1. Apply all items in section 3 to `docs/SPEC.md` (new sections for school requirements, membership and bylaws, sharing, feedback, carpool and parking, plus-ones, interest icons; fix the waiver and scale-edit statements; update open questions).
 2. Read Form 1 and the Membership terms, then add a membership model section.
 3. Ask the user the open questions in section 6.
