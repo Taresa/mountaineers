@@ -1,6 +1,10 @@
-# Handoff: Mountaineers (prototype built and live)
+# Handoff: Spokane Mountaineers (separate app, live)
 
-Updated 2026-12-22. Repo https://github.com/Taresa/mountaineers (private). Live: https://mountaineers.vercel.app/
+Updated 2026-12-22. Repo https://github.com/Taresa/spokane-mountaineers (**public** when checked on 2026-12-22; see the content rules below). Live: https://spokane-mountaineers.vercel.app/, with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
+
+This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, also public, live at https://mountaineers.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
+
+The live site runs the code from `8ce8865`, and its database was loaded from that commit on 2026-12-22.
 
 ## 0. Start here
 
@@ -17,7 +21,7 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 - Demo content that people add is cleared after a day. **A production version must keep pictures, files and chat.**
 - Whoever posts an activity can add pictures, and visitors see those (public events only). Visitors never upload. They chat only where the public can register.
 
-**What's built** (all on `main` and live)
+**What's built** (on `main` at `8ce8865` and live)
 - Events with filters, sign-ups, waitlist, approval-only trips, public viewing and guest registration.
 - Trip waivers: online, leaders' own, and paper check-off. Co-leaders. Group leaders approve events; officers manage group leaders.
 - Open to go, in-app notices and optional OneSignal.
@@ -33,7 +37,7 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 - "Events from partners" on the live site. It worked against the real feeds locally. A database reset removes what was published.
 
 **How work ships**
-- Commit or push only when the user asks. "Commit and push" has meant: commit on the working branch, push it, fast-forward `main` from the main checkout (`C:/Users/tares/orca/projects/mountaineers`, use `git -C`), push `main`, then check the live site.
+- Commit or push only when the user asks. "Commit and push" has meant: commit on the working branch, push it, fast-forward `main` from the main checkout (`C:/Users/tares/orca/projects/spokane-mountaineers`, use `git -C`), push `main`, then check the live site.
 - **If `src/db/schema.ts` changed, don't push `main` until the live database has been reset.** The user runs `npm run db:reset:live` and types `RESET`; it erases live demo data. Check the new columns exist (read-only, never print `.env.turso` values) before merging.
 - `npm test`, `npx tsc --noEmit`, `npm run lint` and `npm run build` all passed at the last code change (45 tests).
 
