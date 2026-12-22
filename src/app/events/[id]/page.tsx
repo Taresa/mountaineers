@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import NotFound from "@/app/not-found";
-import { CancelEvent, PackingList, RequestButtons, ReviewEvent, Share, SignUp } from "@/components/event-actions";
+import { CancelEvent, GuestSignUp, PackingList, RequestButtons, ReviewEvent, Share, SignUp } from "@/components/event-actions";
 import { LevelPill } from "@/components/event-card";
 import { BackToResults } from "@/components/last-search";
 import { Person } from "@/components/person";
-import { ACTIVITIES, GROUPS, KINDS, levelWarning } from "@/lib/activities";
+import { ACTIVITIES, activitiesFor, GROUPS, KINDS, levelWarning } from "@/lib/activities";
 import { formatDay, formatLongDay, formatTime, pacificParts } from "@/lib/pacific";
 import { getEvent, getRoster } from "@/lib/queries";
 import { canLead, canManage, canReview, getViewer } from "@/lib/viewer";
@@ -88,7 +88,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
         <LevelPill activity={e.activity} level={e.level} />
         <span className="pill bg-sunken text-ink-soft">{activity.label}</span>
         <span className="pill bg-sunken text-ink-soft">{KINDS[e.kind]}</span>
-        {!e.isPublic && <span className="pill bg-sunken text-ink-soft">Members only</span>}
+        <span className="pill bg-sunken text-ink-soft">{e.openSignup ? "Open to the public" : e.isPublic ? "Public can view, members register" : "Members only"}</span>
       </div>
       <p className="mt-4">Led by <Person member={leader} /></p>
       {/* The sign-up box comes first so it is near the top on a phone. */}
@@ -96,7 +96,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
         <aside className="space-y-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:self-start">
           <div className="card p-5">
             {e.status === "approved" && <p className={`mb-3 font-display text-2xl font-bold ${left ? "" : "text-glow-ink"}`}>{left ? `${left} of ${e.capacity} spots left` : "Full"}</p>}
-            {past ? <p>This event has started.</p> : e.status !== "approved" ? <p>Sign-ups open once it&apos;s approved{e.status === "cancelled" && ", and this one is cancelled"}.</p> : !me ? (
+            {past ? <p>This event has started.</p> : e.status !== "approved" ? <p>Sign-ups open once it&apos;s approved{e.status === "cancelled" && ", and this one is cancelled"}.</p> : !me && e.openSignup ? <GuestSignUp eventId={e.id} full={left === 0} approval={e.mode === "approval"} /> : !me ? (
               <><p>Members can sign up here. You&apos;re welcome to apply first.</p><Link href="/join" className="btn btn-primary mt-3 w-full">Apply for membership</Link></>
             ) : me.id === leader.id ? <p className="font-medium">You&apos;re leading this one.{requests.length > 0 && <> <a href="#roster" className="text-brand-strong underline">{requests.length} waiting for your answer</a>.</>}</p> : (
               <>
@@ -110,7 +110,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           <div className="flex flex-wrap items-center gap-2">
             {e.status === "approved" && <Share title={e.title} path={path} />}
             {manage && canLead(viewer) && e.status !== "cancelled" && <Link href={`${path}/edit`} className="btn btn-outline">Edit</Link>}
-            {manage && canLead(viewer) && me?.leads.includes(e.activity) && <Link href={`/events/new?from=${e.id}`} className="btn btn-outline">Duplicate</Link>}
+            {manage && me && activitiesFor(me).includes(e.activity) && <Link href={`/events/new?from=${e.id}`} className="btn btn-outline">Duplicate</Link>}
             {manage && !past && e.status !== "cancelled" && <CancelEvent eventId={e.id} />}
           </div>
           {e.status === "pending" && canReview(viewer, e) && <div className="card p-5"><h2 className="font-bold">Review this event</h2><ReviewEvent eventId={e.id} /></div>}
@@ -142,7 +142,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                         const flag = levelWarning(e.activity, e.level, member.levels);
                         return (
                           <li key={reg.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-                            <div className="min-w-0"><Person member={member} interests />{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
+                            <div className="min-w-0"><Person member={member} interests />{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
                             <RequestButtons id={reg.id} name={`${member.firstName} ${member.lastName}`} status={reg.status} />
                           </li>
                         );

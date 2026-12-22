@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { db, schema } from "@/db";
-import { ACTIVITIES } from "./activities";
+import { ACTIVITIES, activitiesFor } from "./activities";
 import { isRole, ROLES, type Role } from "./roles";
 import type { ClubEvent, Member } from "@/db/schema";
 
@@ -23,7 +23,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
 
 type Owned = Pick<ClubEvent, "leaderId" | "activity">;
 export const canReview = (v: Viewer, e: Owned) => !!v.member?.headsGroups.includes(ACTIVITIES[e.activity].group);
-/** Leaders run their own events. Whoever heads the activity group can step in on any event in it. */
-export const canManage = (v: Viewer, e: Owned) => !!v.member && (v.member.id === e.leaderId || canReview(v, e));
+/** Leaders run their own events. Whoever heads the activity group can step in, and officers can on any meeting. */
+export const canManage = (v: Viewer, e: Owned) => !!v.member && (v.member.id === e.leaderId || canReview(v, e) || (e.activity === "meetings" && !!v.member.officerTitle));
 export const isOfficer = (v: Viewer) => !!v.member?.officerTitle;
-export const canLead = (v: Viewer) => !!v.member?.leads.length;
+export const canLead = (v: Viewer) => !!v.member && activitiesFor(v.member).length > 0;

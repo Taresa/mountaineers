@@ -1,0 +1,124 @@
+# User roles
+
+What each role in the prototype can and can't do, as the code enforces it today.
+
+There's no sign-in. The role switcher at the top of each page sets who you are, and each role is one made-up person. Anyone can switch to any role, so these rules show how the app would behave but don't protect anything.
+
+| Role | Person | Leads | Heads | Menu |
+|---|---|---|---|---|
+| 👋 Visitor | not a member | | | Events, Join |
+| 🥾 Member | Robin Vale | | | Events, Members, Profile |
+| 🧭 Trip leader | Marisol Quint | Hiking, snowshoeing, backpacking | | adds My trips |
+| 🛡️ Group leader | Theo Lindqvist | Hiking, scrambling | Hiking group (hiking, backpacking, snowshoeing, scrambling) | adds My trips, Review |
+| 🎖️ Officer | June Okafor, Secretary | Meetings, social, service | Clubwide group (social, service, meetings) | adds My trips, Review, Applications |
+
+Trip leaders and the group leader can also host social and service events.
+
+## Who can view and register
+
+The person who creates an event, or its group leader, answers two questions. Officers can also change any meeting.
+
+| Question | Members only | The public |
+|---|---|---|
+| Who can view it? | Visitors see just the title, date and area | Visitors see the details |
+| Who can register for it? | Members | Visitors too, as guests, with a name and email |
+
+Public registration needs public viewing. New events start as members only.
+
+## At a glance
+
+| Action | Visitor | Member | Trip leader | Group leader | Officer |
+|---|---|---|---|---|---|
+| See public events, filter and search | Yes | Yes | Yes | Yes | Yes |
+| See members-only events | Title, date and area, by direct link | Yes | Yes | Yes | Yes |
+| See who's going | No, only spots left | Yes | Yes | Yes | Yes |
+| Sign up or join a waitlist | As a guest, if the public can register | Yes | Yes | Yes | Yes |
+| Cancel own spot | No | Yes | Yes | Yes | Yes |
+| Member directory and own profile | No | Yes | Yes | Yes | Yes |
+| Post or duplicate events | No | No | Own activities, social, service | Own activities, social, service | Social, service, meetings |
+| Edit or cancel events | No | No | Events they lead | Events they lead, and any in their group | Any social, service or meeting |
+| See rosters and answer requests | No | No | Events they lead | Events they lead, and any in their group | Any social, service or meeting |
+| Approve or send back new events | No | No | No | Hiking group | Clubwide group |
+| Review membership applications | No | No | No | No | Yes |
+| Apply for membership | Yes | Yes | Yes | Yes | Yes |
+
+## 👋 Visitor
+
+**Can**
+- Browse, filter and search public events, and see how many spots are left.
+- Open a public event's details and packing list, and share it.
+- Register as a guest where the public can register.
+- Apply for membership.
+
+**Cannot**
+- Sign up for members-only registration, or cancel a guest spot themselves.
+- See attendee names or the member directory.
+- See the details of a members-only event.
+
+## 🥾 Member
+
+**Can**
+- Do everything a visitor can, and see members-only events.
+- Sign up, leave a note for the leader, and give up the spot. A full event puts you on its waitlist.
+- Ask to join events that need the leader's approval.
+- See who's going and browse the directory.
+- Edit their introduction, interests, levels and whether they're listed.
+
+**Cannot**
+- Post, edit, cancel or review events.
+- Sign up again after a leader has declined them for that event.
+- Sign up for an event that has started or isn't approved.
+
+A level warning never blocks a sign-up. The member sees it, and so does the leader.
+
+## 🧭 Trip leader
+
+**Can**
+- Do everything a member can.
+- Post events in the activities they lead, plus social and service events. Each one waits for the group leader's approval.
+- Edit, duplicate or cancel their own events.
+- Mark each of their events as open to the public or members only.
+- See their roster and approve, waitlist, decline or remove people.
+
+**Cannot**
+- Post in an activity they don't lead, or post meetings.
+- Manage another leader's event.
+- Approve their own new event.
+- Add someone to a full event without first raising the limit.
+
+Editing an approved event keeps it approved, unless the change moves it to another group.
+
+## 🛡️ Group leader
+
+**Can**
+- Do everything a trip leader can, for hiking and scrambling.
+- Approve new events in the hiking group, or send them back with a note.
+- Edit, cancel and manage the roster of any event in the hiking group, including whether it's open to the public.
+
+**Cannot**
+- Review or manage events in other groups.
+- Duplicate an event in an activity they don't lead, even within their group.
+- Review membership applications.
+
+A group leader can approve events they posted themselves.
+
+## 🎖️ Officer
+
+**Can**
+- Do everything a member can.
+- Post social, service and meeting events.
+- Approve, edit, cancel and manage any social, service or meeting event.
+- Read membership applications, then approve them or send them back with a note. Approving adds the person to the member list.
+
+**Cannot**
+- Post, manage or review trips in other groups.
+
+## Gaps to know about
+
+- Guests have no sign-in, so they can't cancel. The leader can remove them, and guest details are cleared after a day, the next time a guest registers.
+- Unlisted members are left out of the directory, but their names still show on the events they join.
+- Sent-back applications aren't returned to the applicant. There are no notifications yet.
+
+## Where the rules live
+
+`src/lib/roles.ts` (the five roles), `src/lib/viewer.ts` (permission checks) and `src/app/actions.ts` (every change to the data checks permission again on the server).

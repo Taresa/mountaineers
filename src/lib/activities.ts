@@ -32,6 +32,15 @@ export type ActivityKey = keyof typeof ACTIVITIES;
 export const ACTIVITY_KEYS = Object.keys(ACTIVITIES) as ActivityKey[];
 export const isActivity = (v: unknown): v is ActivityKey => typeof v === "string" && Object.hasOwn(ACTIVITIES, v);
 
+/** What someone may post. Meetings are for officers; social and service for anyone who leads trips, and officers. */
+export function activitiesFor(m: { leads: ActivityKey[]; officerTitle: string | null }): ActivityKey[] {
+  return ACTIVITY_KEYS.filter((k) => {
+    if (k === "meetings") return !!m.officerTitle;
+    if (k === "social" || k === "service") return m.leads.length > 0 || !!m.officerTitle;
+    return m.leads.includes(k);
+  });
+}
+
 export type Level = 1 | 2 | 3;
 export const LEVEL_LABELS: Record<Level, string> = { 1: "Easy / beginner", 2: "Moderate / intermediate", 3: "Strenuous / advanced" };
 

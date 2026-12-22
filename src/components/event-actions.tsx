@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { cancelEvent, cancelSignUp, decideApplication, decideRequest, reviewEvent, signUp } from "@/app/actions";
+import { cancelEvent, cancelSignUp, decideApplication, decideRequest, reviewEvent, signUp, signUpGuest } from "@/app/actions";
 import type { Registration } from "@/lib/activities";
 import { Decide, useAction } from "./action-form";
 
@@ -25,6 +25,28 @@ export function SignUp({ eventId, status, full, approval }: { eventId: number; s
         <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} className="field mt-1" />
       </label>
       <button type="submit" disabled={pending} className="btn btn-primary mt-3 w-full">{pending ? "Sending…" : approval ? "Ask to join" : full ? "Join the waitlist" : "Sign me up"}</button>
+      {message}
+    </form>
+  );
+}
+
+export function GuestSignUp({ eventId, full, approval }: { eventId: number; full: boolean; approval: boolean }) {
+  const { pending, run, message } = useAction();
+  const [guest, setGuest] = useState({ firstName: "", lastName: "", email: "", note: "" });
+  const field = (key: keyof typeof guest, label: string, type = "text") => (
+    <label className="block text-sm font-medium">{label}
+      <input type={type} value={guest[key]} onChange={(e) => setGuest({ ...guest, [key]: e.target.value })} maxLength={key === "note" ? 300 : 100} className="field mt-1" />
+    </label>
+  );
+  return (
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => signUpGuest(eventId, guest)); }}>
+      <p className="font-medium">Open to the public. Register as a guest.</p>
+      {field("firstName", "First name")}
+      {field("lastName", "Last name")}
+      {field("email", "Email", "email")}
+      {field("note", "Note to the leader (optional)")}
+      <p className="text-sm text-muted">This is a demo, so use made-up details.</p>
+      <button type="submit" disabled={pending} className="btn btn-primary w-full">{pending ? "Sending…" : approval ? "Ask to join" : full ? "Join the waitlist" : "Register"}</button>
       {message}
     </form>
   );

@@ -8,7 +8,7 @@ import { db, schema } from "@/db";
 import { ACTIVITIES, ACTIVITY_KEYS } from "@/lib/activities";
 import { APP_NAME } from "@/lib/brand";
 import { pendingEvents } from "@/lib/queries";
-import { getViewer, isOfficer } from "@/lib/viewer";
+import { canLead, getViewer, isOfficer } from "@/lib/viewer";
 import { eq } from "drizzle-orm";
 import "./globals.css";
 
@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const m = viewer.member;
   const links: { href: string; label: string; count?: number }[] = [];
   if (m) links.push({ href: "/members", label: "Members" });
-  if (m?.leads.length) links.push({ href: "/lead", label: "My trips" });
+  if (canLead(viewer)) links.push({ href: "/lead", label: "My trips" });
   if (m?.headsGroups.length) links.push({ href: "/review", label: "Review", count: (await pendingEvents(ACTIVITY_KEYS.filter((k) => m.headsGroups.includes(ACTIVITIES[k].group)))).length });
   if (isOfficer(viewer)) links.push({ href: "/applications", label: "Applications", count: await db.$count(schema.applications, eq(schema.applications.status, "submitted")) });
   links.push(m ? { href: "/profile", label: "Profile" } : { href: "/join", label: "Join" });

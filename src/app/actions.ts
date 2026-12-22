@@ -1,12 +1,12 @@
 "use server";
 
-import { and, asc, eq, gte, lt } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, lt } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { ACTIVITIES, ACTIVITY_KEYS, KINDS, signUpStatus, type ActivityKey, type KindKey, type Levels } from "@/lib/activities";
+import { ACTIVITIES, ACTIVITY_KEYS, activitiesFor, KINDS, signUpStatus, type ActivityKey, type KindKey, type Levels } from "@/lib/activities";
 import { readWithRules } from "@/lib/ai/search-rules";
 import { readWithModel } from "@/lib/ai/search";
 import { sampleModeForced } from "@/lib/ai/sample-mode";
@@ -60,6 +60,49 @@ export async function signUp(eventId: number, note: string): Promise<Result> {
     if (mine) await tx.update(registrations).set(values).where(eq(registrations.id, mine.id));
     else await tx.insert(registrations).values({ eventId, memberId: member.id, ...values });
     return { ok: true };
+  });
+  refresh();
+  return result;
+}
+
+const Guest = z.object({
+  firstName: z.string().trim().min(1, "Enter your first name.").max(60),
+  lastName: z.string().trim().min(1, "Enter your last name.").max(60),
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter an email address, like name@example.com.")),
+  note: z.string().trim().max(300),
+});
+
+/** A non-member registering for an event that is open to the public. */
+export async function signUpGuest(eventId: number, input: { firstName: string; lastName: string; email: string; note: string }): Promise<Result> {
+  if ((await getViewer()).member) return fail("You're a member, so use the member sign-up.");
+  if (!id.safeParse(eventId).success) return fail("That event can't be found.");
+  const parsed = Guest.safeParse(input);
+  if (!parsed.success) return fail(parsed.error.issues[0].message);
+  const g = parsed.data;
+  const result = await db.transaction(async (tx): Promise<Result> => {
+    // This is a public demo with no sign-in, so what visitors type is cleared out a day later.
+    const stale = await tx.select({ reg: registrations.id, member: members.id, eventId: events.id, capacity: events.capacity }).from(registrations)
+      .innerJoin(members, eq(members.id, registrations.memberId)).innerJoin(events, eq(events.id, registrations.eventId))
+      .where(and(isNotNull(members.guestContact), lt(registrations.signedUpAt, Date.now() - 86_400_000)));
+    if (stale.length) {
+      await tx.delete(registrations).where(inArray(registrations.id, stale.map((r) => r.reg)));
+      await tx.delete(members).where(inArray(members.id, stale.map((r) => r.member)));
+      for (const r of stale) await fillFromWaitlist(tx, r.eventId, r.capacity);
+    }
+    const [e] = await tx.select().from(events).where(eq(events.id, eventId));
+    if (!e || e.status !== "approved" || !e.isPublic || !e.openSignup) return fail("This event isn't open to the public.");
+    if (e.startsAt <= Date.now()) return fail("This event has already started.");
+    const [already] = await tx.select({ id: registrations.id }).from(registrations).innerJoin(members, eq(members.id, registrations.memberId))
+      .where(and(eq(registrations.eventId, eventId), eq(members.guestContact, g.email)));
+    if (already) return fail("That email is already registered for this event.");
+    const status = signUpStatus({ mode: e.mode, capacity: e.capacity, attending: await countAttending(tx, eventId) });
+    const [guest] = await tx.insert(members).values({
+      firstName: g.firstName, lastName: g.lastName, category: "regular", joinedOn: today(), renewsOn: today(), hidden: true,
+      interests: [], levels: {}, headsGroups: [], leads: [], guestContact: g.email,
+    }).returning({ id: members.id });
+    await tx.insert(registrations).values({ eventId, memberId: guest.id, status, note: g.note, signedUpAt: Date.now() });
+    const message = { attending: "You're registered. Sign the trip waiver on paper at the meeting spot.", requested: "Your request is with the leader.", waitlist: "You're on the waitlist.", declined: "", cancelled: "" }[status];
+    return { ok: true, message };
   });
   refresh();
   return result;
@@ -125,7 +168,7 @@ export type EventFormState = { errors: Record<string, string>; message?: string 
 export async function saveEvent(_: EventFormState, form: FormData): Promise<EventFormState> {
   const viewer = await getViewer();
   const me = viewer.member;
-  if (!me || !canLead(viewer)) return { errors: {}, message: "Only trip leaders can post events." };
+  if (!me || !canLead(viewer)) return { errors: {}, message: "Only event leaders can post events." };
 
   const parsed = EventForm.safeParse(Object.fromEntries(form));
   const errors: Record<string, string> = {};
@@ -139,13 +182,14 @@ export async function saveEvent(_: EventFormState, form: FormData): Promise<Even
   else if (startsAt && endsAt <= startsAt) errors.endTime = "The end has to be after the start.";
   const rated = parsed.success && ACTIVITIES[parsed.data.activity].levels;
   if (rated && !parsed.data.level) errors.level = "Choose a difficulty.";
+  if (form.get("signup") === "public" && form.get("view") !== "public") errors.signup = "If the public can register, they need to be able to view it too.";
   if (!parsed.success || Object.keys(errors).length || !startsAt || !endsAt) return { errors, message: "Check the highlighted fields." };
 
   const d = parsed.data;
   const values = {
     title: d.title, activity: d.activity, kind: d.kind, level: rated ? Number(d.level) : null, startsAt, endsAt, area: d.area, location: d.location,
     miles: d.miles === null ? null : Math.round(d.miles * 10), gainFt: d.gainFt === null ? null : Math.round(d.gainFt), capacity: d.capacity, mode: d.mode,
-    isPublic: form.has("isPublic"), description: d.description, parking: d.parking, permit: d.permit, essentials: form.has("essentials"),
+    isPublic: form.get("view") === "public", openSignup: form.get("signup") === "public", description: d.description, parking: d.parking, permit: d.permit, essentials: form.has("essentials"),
     gear: d.gear.split("\n").map((s) => s.trim().slice(0, 100)).filter(Boolean).slice(0, 20),
   };
 
@@ -157,7 +201,7 @@ export async function saveEvent(_: EventFormState, form: FormData): Promise<Even
     if (current.event.status === "cancelled") return { errors: {}, message: "This event was cancelled. Duplicate it instead." };
     // Changing the activity moves it to another group, so that group has to look at it again.
     const moved = ACTIVITIES[d.activity].group !== ACTIVITIES[current.event.activity].group;
-    if (d.activity !== current.event.activity && !me.leads.includes(d.activity)) return { errors: { activity: "You don't lead this activity." }, message: "Check the highlighted fields." };
+    if (d.activity !== current.event.activity && !activitiesFor(me).includes(d.activity)) return { errors: { activity: "You can't post this kind of event." }, message: "Check the highlighted fields." };
     const status = moved || current.event.status === "returned" ? "pending" : current.event.status;
     await db.transaction(async (tx) => {
       await tx.update(events).set({ ...values, status }).where(eq(events.id, editing));
@@ -165,7 +209,7 @@ export async function saveEvent(_: EventFormState, form: FormData): Promise<Even
     });
     eventId = editing;
   } else {
-    if (!me.leads.includes(d.activity)) return { errors: { activity: "You don't lead this activity." }, message: "Check the highlighted fields." };
+    if (!activitiesFor(me).includes(d.activity)) return { errors: { activity: "You can't post this kind of event." }, message: "Check the highlighted fields." };
     const from = Number(form.get("duplicatedFrom")) || null;
     const [row] = await db.insert(events).values({ ...values, leaderId: me.id, status: "pending", duplicatedFrom: from }).returning({ id: events.id });
     eventId = row.id;

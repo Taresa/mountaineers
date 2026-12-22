@@ -7,7 +7,7 @@ import { rememberOpened } from "./last-search";
 
 export type EventDraft = {
   id?: number; duplicatedFrom?: number; title: string; activity: ActivityKey; kind: string; level: string; startDate: string; startTime: string; endDate: string; endTime: string;
-  area: string; location: string; miles: string; gainFt: string; capacity: string; mode: "open" | "approval"; isPublic: boolean; description: string; parking: string; permit: string; essentials: boolean; gear: string;
+  area: string; location: string; miles: string; gainFt: string; capacity: string; mode: "open" | "approval"; isPublic: boolean; openSignup: boolean; description: string; parking: string; permit: string; essentials: boolean; gear: string;
 };
 
 export function EventForm({ draft: d, activities, submitLabel }: { draft: EventDraft; activities: ActivityKey[]; submitLabel: string }) {
@@ -17,7 +17,7 @@ export function EventForm({ draft: d, activities, submitLabel }: { draft: EventD
   const levels = ACTIVITIES[activity].levels;
   // "Back to events" from the saved event should go to the results, not back into this form.
   useEffect(() => rememberOpened(null), []);
-  useEffect(() => { if (Object.keys(state.errors).length) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); }, [state]);
+  useEffect(() => { if (Object.keys(state.errors).length) form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid] input')?.focus(); }, [state]);
 
   const field = (name: string, label: string, control: (p: { id: string; name: string; className: string; "aria-invalid": boolean; "aria-describedby"?: string }) => ReactNode, hint?: string) => {
     const error = state.errors[name];
@@ -27,6 +27,20 @@ export function EventForm({ draft: d, activities, submitLabel }: { draft: EventD
         {control({ id: name, name, className: "field", "aria-invalid": !!error, "aria-describedby": error || hint ? `${name}-help` : undefined })}
         {(error || hint) && <p id={`${name}-help`} className={`mt-1 text-sm ${error ? "font-medium text-[#b3261e]" : "text-muted"}`}>{error ?? hint}</p>}
       </div>
+    );
+  };
+  const audience = (name: string, label: string, open: boolean, hint: string) => {
+    const error = state.errors[name];
+    return (
+      <fieldset data-invalid={error ? true : undefined}>
+        <legend className="mb-1 font-semibold">{label}</legend>
+        <div className="flex flex-wrap gap-x-6">
+          {[["members", "Members only"], ["public", "The public"]].map(([value, text]) => (
+            <label key={value} className="flex min-h-11 items-center gap-2.5"><input type="radio" name={name} value={value} defaultChecked={(value === "public") === open} className="size-5 accent-brand" />{text}</label>
+          ))}
+        </div>
+        <p className={`text-sm ${error ? "font-medium text-[#b3261e]" : "text-muted"}`}>{error ?? hint}</p>
+      </fieldset>
     );
   };
   const section = "card space-y-5 p-5 sm:p-6";
@@ -68,7 +82,8 @@ export function EventForm({ draft: d, activities, submitLabel }: { draft: EventD
           {field("capacity", "Spots", (p) => <input {...p} type="number" min={1} max={200} defaultValue={d.capacity} />, "Not counting you")}
           {field("mode", "Who can sign up", (p) => <select {...p} defaultValue={d.mode}><option value="open">Any member, until it&apos;s full</option><option value="approval">I approve each person</option></select>)}
         </div>
-        <label className="flex items-start gap-2.5"><input type="checkbox" name="isPublic" defaultChecked={d.isPublic} className="mt-0.5 size-5 accent-brand" /><span><b>Show the details to visitors</b><br /><span className="text-muted">Otherwise they see only the title, date and area.</span></span></label>
+        {audience("view", "Who can view it?", d.isPublic, "Members only: visitors see just the title, date and area.")}
+        {audience("signup", "Who can register for it?", d.openSignup, "The public: visitors can register as guests with a name and email.")}
       </section>
       <section className={section}>
         <h2 className="text-xl font-bold">What to bring</h2>

@@ -23,6 +23,8 @@ export const members = sqliteTable("members", {
   headsGroups: json<GroupKey[]>("heads_groups").notNull(),
   /** Activities this person leads trips for. */
   leads: json<ActivityKey[]>("leads").notNull(),
+  /** Set only for guests: a non-member who registered for a public event. */
+  guestContact: text("guest_contact"),
 });
 
 export type EventStatus = "pending" | "approved" | "returned" | "cancelled";
@@ -43,7 +45,10 @@ export const events = sqliteTable(
     gainFt: integer("gain_ft"),
     capacity: integer("capacity").notNull(),
     mode: text("mode").$type<"open" | "approval">().notNull(),
+    /** Visitors can see the details. */
     isPublic: bool("is_public").notNull(),
+    /** Visitors can register as guests. Only ever true when isPublic is. */
+    openSignup: bool("open_signup").notNull().default(false),
     description: text("description").notNull(),
     parking: text("parking").notNull().default(""),
     permit: text("permit").notNull().default(""),

@@ -20,7 +20,7 @@ const members: NewMember[] = [
   m(1, "Robin", "Vale", { interests: ["hiking", "snowshoe", "paddling"], levels: { hiking: 2, snowshoe: 1, paddling: 1 }, bio: "New to snow, happy on any trail with a view." }),
   m(2, "Marisol", "Quint", { interests: ["hiking", "snowshoe", "backpacking"], levels: { hiking: 3, snowshoe: 3, backpacking: 3 }, leads: ["hiking", "snowshoe", "backpacking"], bio: "Leads slow starts and strong finishes. Brings cocoa." }),
   m(3, "Theo", "Lindqvist", { interests: ["hiking", "scrambling", "skiing"], levels: { hiking: 3, scrambling: 3, skiing: 2 }, headsGroups: ["hike"], leads: ["hiking", "scrambling"], bio: "Looks after the hiking group's calendar." }),
-  m(4, "June", "Okafor", { interests: ["climbing", "social", "service", "meetings"], levels: { climbing: 2, hiking: 2 }, officerTitle: "Secretary", bio: "Keeps the records straight." }),
+  m(4, "June", "Okafor", { interests: ["climbing", "social", "service", "meetings"], levels: { climbing: 2, hiking: 2 }, officerTitle: "Secretary", headsGroups: ["club"], bio: "Keeps the records straight." }),
   m(5, "Dana", "Whitlock", { interests: ["climbing", "scrambling"], levels: { climbing: 3, scrambling: 3, hiking: 3 }, headsGroups: ["climb"], leads: ["climbing"] }),
   m(6, "Ellis", "Moreau", { interests: ["biking", "mtb"], levels: { biking: 3, mtb: 2 }, headsGroups: ["bike"], leads: ["biking", "mtb"] }),
   m(7, "Priya", "Sandoval", { interests: ["paddling", "hiking"], levels: { paddling: 3, hiking: 2 }, headsGroups: ["paddle"], leads: ["paddling"] }),
@@ -110,6 +110,10 @@ const applications = [
   app({ firstName: "Tess", lastName: "Kowalski", email: "tess@example.com", category: "junior", birthDate: addDays(today, -365 * 16 - 90), adultConfirmed: false, guardianName: "Joan Kowalski", guardianSignature: "Joan Kowalski", interests: ["Rock climbing"] }),
   app({ firstName: "Arlo", lastName: "Fenn", email: "arlo@example.com", category: "associate", city: "Missoula", state: "MT", zip: "59801", proofConfirmed: true, isNew: false, interests: ["Backpacking", "Schools and clinics"] }),
 ];
+
+// Visitors can register for these as guests.
+const OPEN_TO_PUBLIC = ["Tuesday river walk", "New member welcome hike", "Trail work party: brush and drains", "Trivia night"];
+for (const ev of events) if (OPEN_TO_PUBLIC.includes(ev.title)) ev.openSignup = ev.isPublic = true;
 
 async function seed() {
   for (const t of [schema.aiCalls, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
