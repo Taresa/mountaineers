@@ -1,0 +1,63 @@
+export const GROUPS = {
+  hike: "Hiking",
+  climb: "Climbing",
+  bike: "Biking",
+  paddle: "Paddling",
+  ski: "Skiing",
+  club: "Clubwide",
+} as const;
+export type GroupKey = keyof typeof GROUPS;
+
+type ActivityInfo = { label: string; emoji: string; group: GroupKey; levels: readonly [string, string, string] | null };
+
+const FOOT = ["Easy", "Moderate", "Strenuous"] as const;
+const SKILL = ["Beginner", "Intermediate", "Advanced"] as const;
+
+export const ACTIVITIES = {
+  hiking: { label: "Hiking", emoji: "🥾", group: "hike", levels: FOOT },
+  backpacking: { label: "Backpacking", emoji: "🎒", group: "hike", levels: FOOT },
+  snowshoe: { label: "Snowshoeing", emoji: "❄️", group: "hike", levels: FOOT },
+  scrambling: { label: "Scrambling", emoji: "⛰️", group: "hike", levels: FOOT },
+  climbing: { label: "Climbing", emoji: "🧗", group: "climb", levels: SKILL },
+  biking: { label: "Road and gravel", emoji: "🚲", group: "bike", levels: SKILL },
+  mtb: { label: "Mountain biking", emoji: "🚵", group: "bike", levels: SKILL },
+  paddling: { label: "Paddling", emoji: "🛶", group: "paddle", levels: SKILL },
+  skiing: { label: "Skiing", emoji: "⛷️", group: "ski", levels: SKILL },
+  social: { label: "Social and service", emoji: "🔥", group: "club", levels: null },
+} as const satisfies Record<string, ActivityInfo>;
+
+export type ActivityKey = keyof typeof ACTIVITIES;
+export const ACTIVITY_KEYS = Object.keys(ACTIVITIES) as ActivityKey[];
+export const isActivity = (v: unknown): v is ActivityKey => typeof v === "string" && Object.hasOwn(ACTIVITIES, v);
+
+export type Level = 1 | 2 | 3;
+export const LEVEL_LABELS: Record<Level, string> = { 1: "Easy / beginner", 2: "Moderate / intermediate", 3: "Strenuous / advanced" };
+
+export function levelLabel(activity: ActivityKey, level: number | null): string | null {
+  const names = ACTIVITIES[activity].levels;
+  return names && level ? (names[level - 1] ?? null) : null;
+}
+
+export const KINDS = { day: "Day trip", overnight: "Overnight", evening: "Evening", clinic: "Clinic" } as const;
+export type KindKey = keyof typeof KINDS;
+
+export type Levels = Partial<Record<ActivityKey, number>>;
+
+/** Advice only: nothing in the app blocks a sign-up because of this. Null means no warning. */
+export function levelWarning(activity: ActivityKey, eventLevel: number | null, levels: Levels): string | null {
+  const needed = levelLabel(activity, eventLevel);
+  if (!needed || !eventLevel) return null;
+  const mine = levels[activity];
+  const what = ACTIVITIES[activity].label.toLowerCase();
+  if (!mine) return eventLevel === 1 ? null : `This is rated ${needed}, and your profile has no level for ${what} yet.`;
+  if (mine >= eventLevel) return null;
+  return `This is rated ${needed}. Your profile says ${levelLabel(activity, mine)} for ${what}.`;
+}
+
+export type Registration = "requested" | "attending" | "waitlist" | "declined" | "cancelled";
+
+/** What a new sign-up becomes. Only people marked attending take a spot. */
+export function signUpStatus(e: { mode: "open" | "approval"; capacity: number; attending: number }): Registration {
+  if (e.mode === "approval") return "requested";
+  return e.attending < e.capacity ? "attending" : "waitlist";
+}

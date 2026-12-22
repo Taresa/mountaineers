@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { ACTIVITIES, KINDS, levelLabel, type KindKey } from "@/lib/activities";
+import type { EventRow } from "@/lib/filters";
+import { formatDay, formatTime } from "@/lib/pacific";
+
+const LEVEL_STYLE = ["", "bg-brand-soft text-brand-strong", "bg-ice text-ice-ink", "bg-glow-soft text-glow-ink"];
+
+export function LevelPill({ activity, level }: Pick<EventRow, "activity" | "level">) {
+  const label = levelLabel(activity, level);
+  return label && level ? <span className={`pill ${LEVEL_STYLE[level]}`}>{label}</span> : null;
+}
+
+export const STATUS_LABEL: Record<string, string> = { attending: "You're going", requested: "Request sent", waitlist: "On the waitlist", leading: "You're leading" };
+
+export function EventCard({ event: e, status }: { event: EventRow; status?: string }) {
+  const [weekday, date] = formatDay(e.startsAt).split(", ");
+  const [month, day] = date.split(" ");
+  const left = e.capacity - e.attending;
+  return (
+    <li className="card relative flex gap-4 p-4 transition-colors hover:border-brand has-[:focus-visible]:border-brand sm:gap-5 sm:p-5">
+      <div className="w-14 shrink-0 text-center leading-tight sm:w-16">
+        <div className="text-sm font-semibold text-muted">{weekday}</div>
+        <div className="font-display text-3xl font-bold">{day}</div>
+        <div className="text-sm font-semibold text-muted">{month}</div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-lg leading-snug font-bold">
+          <Link href={`/events/${e.id}`} className="after:absolute after:inset-0 after:rounded-card">
+            <span aria-hidden>{ACTIVITIES[e.activity].emoji}</span> {e.title}
+          </Link>
+        </h3>
+        <p className="mt-0.5 text-ink-soft">
+          {formatTime(e.startsAt)}, {e.area}. Led by {e.leaderName}.
+        </p>
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <LevelPill activity={e.activity} level={e.level} />
+          {e.kind !== "day" && <span className="pill bg-sunken text-ink-soft">{KINDS[e.kind as KindKey]}</span>}
+          {e.mode === "approval" && <span className="pill bg-sunken text-ink-soft">Leader approves</span>}
+          <span className={`text-sm font-medium ${left > 0 ? "text-muted" : "text-glow-ink"}`}>{left > 0 ? `${left} of ${e.capacity} spots left` : "Full, waitlist open"}</span>
+          {status && <span className="pill bg-spruce text-white">{STATUS_LABEL[status]}</span>}
+        </div>
+      </div>
+    </li>
+  );
+}

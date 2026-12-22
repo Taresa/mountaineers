@@ -2,8 +2,32 @@
 
 Written 2026-12-21, updated the same day with the user's latest decisions (online waiver is the main route, AI extraction from waiver photos, import of past waiver records, activity group leaders edit scales, multiple instructors per school, group leader badge). Git worktree `C:\Users\tares\orca\workspaces\mountaineers\kelp`. `docs/` is committed on `main` and pushed to the private repo https://github.com/Taresa/mountaineers (`origin`).
 
+## 0. Build status (read this first)
+
+**A working prototype exists** (built 2026-12-21). It is mainly a portfolio piece and may never become a real product. `README.md` covers what it does and how to run it. Sections 1 to 8 below are the earlier spec-phase notes; where they disagree with this section, this section wins.
+
+**User's decisions for the prototype**
+- First version: member profiles, events, RSVP, filtering that persists on phones, and a membership form. Waivers come next.
+- A role selector at the top instead of sign-in. Google sign-in if it ever becomes a real product.
+- Seed data only, no import yet. Free tiers for hosting.
+- The header says when AI features are disabled and points people to the user's GitHub to ask for them (same idea as Save the Noms).
+
+**Choices made while building (the user can change them)**
+- The app is called **Switchback** (`src/lib/brand.ts`), with its own look and wording. The club's terms of use bar public access to site information (term 10) and use of its logo or content without written Board permission (term 17).
+- SQLite with Turso for deployment, not Supabase: there's no sign-in to handle, and it matches Save the Noms.
+- Dues, fees and membership types follow the club's Form 1 (rev. 3/03/2026). The release and terms text is original demo wording, not the club's.
+- Applications sent by visitors are removed after a day, the next time someone applies. Approving one adds the name to the member list, which stays until `npm run db:reset`.
+- Seeded events move forward by whole weeks when they fall into the past, so the demo never empties.
+
+**Not done**
+- The real AI path has never been run, because no API key was available. Only the rules version has been used.
+- Not deployed yet. Steps are in `docs/DEPLOY.md` (its own Turso database and Vercel project, separate from Save the Noms).
+- Not in the prototype: trip waivers, notifications, schools, availability matching, gear swap, carpools, plus-ones, feedback, saved filters, leader endorsements, group-specific difficulty scales.
+
+**Before making the repo public:** `docs/SPEC.md` and this file summarize members-only club documents. Remove them, including from git history, or get the Board's permission.
+
 ## 1. Goal
-The user wants an AI-enabled app to replace the club's current member site (https://www.spokanemountaineers.org/s/, a Salesforce Experience Cloud site). The work so far is **requirements gathering and a written spec**. No application code exists yet.
+The user wants an AI-enabled app to replace the club's current member site (https://www.spokanemountaineers.org/s/, a Salesforce Experience Cloud site). The work so far is **requirements gathering and a written spec**. (Since then a prototype has been built; see section 0.)
 
 ## 2. Current state of `docs/SPEC.md` (v0.3)
 Covers: carried-over features, consistent filtering (with the phone defects), event duplication, approval-only attendance, gear lists (13 Essentials), activity types and self-ratings, qualifications (warn-only), waivers and leader roster, availability matching, OneSignal notifications and "Notify me when..." rules, schools, gear swap marketplace, AI features, leader pipeline and directory, role badges, a list of further improvements (4.15), data model draft, phasing, open questions, and appendices (site inventory, schools table, rating scales with sources, documents reviewed).

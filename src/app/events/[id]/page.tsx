@@ -1,0 +1,160 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import NotFound from "@/app/not-found";
+import { CancelEvent, PackingList, RequestButtons, ReviewEvent, Share, SignUp } from "@/components/event-actions";
+import { LevelPill } from "@/components/event-card";
+import { BackToResults } from "@/components/last-search";
+import { Person } from "@/components/person";
+import { ACTIVITIES, GROUPS, KINDS, levelWarning } from "@/lib/activities";
+import { formatDay, formatLongDay, formatTime, pacificParts } from "@/lib/pacific";
+import { getEvent, getRoster } from "@/lib/queries";
+import { canLead, canManage, canReview, getViewer } from "@/lib/viewer";
+
+const ESSENTIALS = ["Water and extra food", "Warm and waterproof layers", "Map and compass", "Headlamp and spare batteries", "Sun protection", "First aid kit", "Fire starter", "Knife", "Whistle", "Emergency shelter"];
+
+/** Only the event's own page for people allowed to see it; anything not published looks like it doesn't exist. */
+async function load(params: Promise<{ id: string }>) {
+  const [row, viewer] = await Promise.all([getEvent(Number((await params).id)), getViewer()]);
+  if (!row) return "missing";
+  const manage = canManage(viewer, row.event);
+  if ((row.event.status === "pending" || row.event.status === "returned") && !manage) return "hidden";
+  return { ...row, viewer, manage };
+}
+
+export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
+  const row = await load(params);
+  if (typeof row === "string") return { title: "Event not found" };
+  const { event: e } = row;
+  // Link previews reach people outside the club, so they carry only title, date and area.
+  const description = `${formatDay(e.startsAt)} in ${e.area}`;
+  return { title: e.title, description, openGraph: { title: e.title, description, type: "website" } };
+}
+
+export default async function EventPage({ params }: PageProps<"/events/[id]">) {
+  const row = await load(params);
+  if (row === "missing") notFound();
+  // Not notFound(): Next keeps that screen up after a role switch, even for a role that can see the event.
+  if (row === "hidden") return <NotFound />;
+  const { event: e, leader, viewer, manage } = row;
+  const me = viewer.member;
+  const activity = ACTIVITIES[e.activity];
+  const path = `/events/${e.id}`;
+  const sameDay = pacificParts(e.startsAt).date === pacificParts(e.endsAt).date;
+
+  if (!me && !e.isPublic) {
+    return (
+      <>
+        <BackToResults path={path} />
+        <section className="card mt-4 max-w-2xl p-6">
+          <h1 className="text-3xl font-bold"><span aria-hidden>{activity.emoji}</span> {e.title}</h1>
+          <p className="mt-2 text-lg text-ink-soft">{formatLongDay(e.startsAt)}, {e.area}</p>
+          <p className="mt-4">This trip is for members. Join the club to see the details and sign up.</p>
+          <Link href="/join" className="btn btn-primary mt-4">Apply for membership</Link>
+        </section>
+      </>
+    );
+  }
+
+  // Names go only to members, so visitors get counts and nothing else.
+  const roster = await getRoster(e.id);
+  const going = roster.filter((r) => r.reg.status === "attending");
+  const waiting = roster.filter((r) => r.reg.status === "waitlist");
+  const requests = roster.filter((r) => r.reg.status === "requested");
+  const mine = roster.find((r) => r.member.id === me?.id)?.reg.status ?? null;
+  const left = Math.max(0, e.capacity - going.length);
+  const past = e.startsAt <= new Date().getTime();
+  const warning = me && me.id !== leader.id ? levelWarning(e.activity, e.level, me.levels) : null;
+  const facts = [
+    ["When", sameDay ? `${formatLongDay(e.startsAt)}, ${formatTime(e.startsAt)} to ${formatTime(e.endsAt)}` : `${formatDay(e.startsAt)}, ${formatTime(e.startsAt)} to ${formatDay(e.endsAt)}, ${formatTime(e.endsAt)}`],
+    ["Meet at", `${e.location}, ${e.area}`],
+    e.miles || e.gainFt ? ["Route", [e.miles && `${e.miles / 10} miles`, e.gainFt && `${e.gainFt.toLocaleString("en-US")} ft of climbing`].filter(Boolean).join(", ")] : null,
+    e.parking ? ["Parking", e.parking] : null,
+    e.permit ? ["Permit", e.permit] : null,
+  ].filter((f) => f !== null);
+  const gear = [e.gear.length ? { name: "For this event", items: e.gear } : null, e.essentials ? { name: "The essentials", items: ESSENTIALS } : null].filter((g) => g !== null);
+
+  return (
+    <>
+      <BackToResults path={path} />
+      {e.status !== "approved" && (
+        <div role="status" className="card mt-3 border-glow bg-glow-soft p-4 text-glow-ink">
+          <p className="font-bold">{{ pending: `Waiting for the ${GROUPS[activity.group]} group leader to review`, returned: "Sent back for changes", cancelled: "This event was cancelled" }[e.status]}</p>
+          {e.status === "returned" && <p>{e.reviewNote} Edit it to send it in again.</p>}
+        </div>
+      )}
+      <h1 className="mt-3 text-3xl leading-tight font-bold sm:text-4xl"><span aria-hidden>{activity.emoji}</span> {e.title}</h1>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <LevelPill activity={e.activity} level={e.level} />
+        <span className="pill bg-sunken text-ink-soft">{activity.label}</span>
+        <span className="pill bg-sunken text-ink-soft">{KINDS[e.kind]}</span>
+        {!e.isPublic && <span className="pill bg-sunken text-ink-soft">Members only</span>}
+      </div>
+      <p className="mt-4">Led by <Person member={leader} /></p>
+      {/* The sign-up box comes first so it is near the top on a phone. */}
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <aside className="space-y-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:self-start">
+          <div className="card p-5">
+            {e.status === "approved" && <p className={`mb-3 font-display text-2xl font-bold ${left ? "" : "text-glow-ink"}`}>{left ? `${left} of ${e.capacity} spots left` : "Full"}</p>}
+            {past ? <p>This event has started.</p> : e.status !== "approved" ? <p>Sign-ups open once it&apos;s approved{e.status === "cancelled" && ", and this one is cancelled"}.</p> : !me ? (
+              <><p>Members can sign up here. You&apos;re welcome to apply first.</p><Link href="/join" className="btn btn-primary mt-3 w-full">Apply for membership</Link></>
+            ) : me.id === leader.id ? <p className="font-medium">You&apos;re leading this one.{requests.length > 0 && <> <a href="#roster" className="text-brand-strong underline">{requests.length} waiting for your answer</a>.</>}</p> : (
+              <>
+                {warning && (!mine || mine === "cancelled") && <p className="mb-3 rounded-lg bg-glow-soft p-3 text-glow-ink">{warning} You can still sign up, and the leader will see this note.</p>}
+                {e.mode === "approval" && !mine && <p className="mb-3 text-ink-soft">The leader approves each person for this trip.</p>}
+                <SignUp eventId={e.id} status={mine} full={left === 0} approval={e.mode === "approval"} />
+                {mine === "attending" && <p className="mt-3 text-sm text-ink-soft">You&apos;ll sign the trip waiver on paper at the meeting spot.</p>}
+              </>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {e.status === "approved" && <Share title={e.title} path={path} />}
+            {manage && canLead(viewer) && e.status !== "cancelled" && <Link href={`${path}/edit`} className="btn btn-outline">Edit</Link>}
+            {manage && canLead(viewer) && me?.leads.includes(e.activity) && <Link href={`/events/new?from=${e.id}`} className="btn btn-outline">Duplicate</Link>}
+            {manage && !past && e.status !== "cancelled" && <CancelEvent eventId={e.id} />}
+          </div>
+          {e.status === "pending" && canReview(viewer, e) && <div className="card p-5"><h2 className="font-bold">Review this event</h2><ReviewEvent eventId={e.id} /></div>}
+        </aside>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <p className="max-w-prose text-lg leading-relaxed whitespace-pre-line">{e.description}</p>
+          <dl className="mt-6 divide-y divide-line border-y border-line">
+            {facts.map(([k, v]) => <div key={k} className="grid gap-x-4 py-3 sm:grid-cols-[6rem_1fr]"><dt className="font-bold">{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          {gear.length > 0 && <section className="mt-8"><h2 className="text-2xl font-bold">What to bring</h2><div className="mt-2"><PackingList eventId={e.id} groups={gear} /></div></section>}
+          {me && (
+            <section className="mt-8">
+              <h2 className="text-2xl font-bold">Who&apos;s going ({going.length})</h2>
+              {going.length === 0 ? <p className="mt-2 text-ink-soft">No one yet. Be the first.</p> : <ul className="mt-3 flex flex-wrap gap-2">{going.map((r) => <li key={r.reg.id} className="card px-3 py-1.5"><Person member={r.member} interests /></li>)}</ul>}
+              {waiting.length > 0 && <p className="mt-3 text-ink-soft">{waiting.length} on the waitlist.</p>}
+            </section>
+          )}
+          {manage && roster.some((r) => r.reg.status !== "cancelled") && (
+            <section className="mt-10" id="roster">
+              <h2 className="text-2xl font-bold">Leader&apos;s roster</h2>
+              <p className="mt-1 text-ink-soft">Only you and the group leader see this. Level notes are advice; the call is yours.</p>
+              {[["Requests", requests], ["Waitlist", waiting], ["Going", going]].map(([label, list]) => {
+                const rows = list as typeof roster;
+                return rows.length > 0 && (
+                  <div key={label as string} className="mt-5">
+                    <h3 className="text-lg font-bold">{label as string} ({rows.length})</h3>
+                    <ul className="mt-2 space-y-2">
+                      {rows.map(({ reg, member }) => {
+                        const flag = levelWarning(e.activity, e.level, member.levels);
+                        return (
+                          <li key={reg.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
+                            <div className="min-w-0"><Person member={member} interests />{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
+                            <RequestButtons id={reg.id} name={`${member.firstName} ${member.lastName}`} status={reg.status} />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </section>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

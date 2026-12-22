@@ -2,6 +2,8 @@
 
 Status: draft. Based on a read-only review of the current member site (spokanemountaineers.org/s/) on 2026-12-20/21, including all 17 school and seminar pages, plus web research on difficulty rating systems and OneSignal.
 
+**Prototype:** a small part of this spec is built (events, sign-ups, filtering, profiles, membership form). See section 0 of `HANDOFF.md`.
+
 Purpose: define an AI-enabled replacement for the current Salesforce Experience Cloud site, plus new capabilities: **consistent search and filtering, event duplication, activity-type ratings and qualifications, waivers with a leader roster, availability matching, OneSignal notifications, and a gear swap marketplace.**
 
 Changes from v0.1: qualification checks are **warn-only** (decided); waiver workflow, roster view, duplicate event, filtering, OneSignal, gear swap and per-activity rating scales added; all school pages reviewed.
