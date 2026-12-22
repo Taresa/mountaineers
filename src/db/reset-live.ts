@@ -43,6 +43,7 @@ async function main() {
   if (answer !== "RESET") stop("Cancelled. Nothing was changed.");
 
   // Child processes inherit the Turso settings loaded above, so they act on the live database.
+  execSync("npx tsx src/db/drop.ts", { stdio: "inherit" });
   execSync("npx drizzle-kit push --force", { stdio: "inherit" });
   execSync("npx tsx src/db/seed.ts", { stdio: "inherit" });
   console.log(`\nDone. ${host} now has fresh sample data.`);

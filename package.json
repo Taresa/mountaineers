@@ -11,7 +11,7 @@
     "test": "tsx --test src/lib/*.test.ts src/lib/ai/*.test.ts src/lib/import/*.test.ts src/db/*.test.ts",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/db/seed.ts",
-    "db:reset": "drizzle-kit push --force && tsx src/db/seed.ts",
+    "db:reset": "tsx src/db/drop.ts && drizzle-kit push --force && tsx src/db/seed.ts",
     "db:reset:live": "tsx src/db/reset-live.ts"
   },
   "dependencies": {
