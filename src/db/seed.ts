@@ -20,12 +20,12 @@ const members: NewMember[] = [
   m(1, "Robin", "Vale", { interests: ["hiking", "snowshoe", "paddling"], levels: { hiking: 2, snowshoe: 1, paddling: 1 }, bio: "New to snow, happy on any trail with a view." }),
   m(2, "Marisol", "Quint", { interests: ["hiking", "snowshoe", "backpacking"], levels: { hiking: 3, snowshoe: 3, backpacking: 3 }, leads: ["hiking", "snowshoe", "backpacking"], bio: "Leads slow starts and strong finishes. Brings cocoa." }),
   m(3, "Theo", "Lindqvist", { interests: ["hiking", "scrambling", "skiing"], levels: { hiking: 3, scrambling: 3, skiing: 2 }, headsGroups: ["hike"], leads: ["hiking", "scrambling"], bio: "Looks after the hiking group's calendar." }),
-  m(4, "June", "Okafor", { interests: ["climbing", "social"], levels: { climbing: 2, hiking: 2 }, officerTitle: "Secretary", bio: "Keeps the records straight." }),
+  m(4, "June", "Okafor", { interests: ["climbing", "social", "service", "meetings"], levels: { climbing: 2, hiking: 2 }, officerTitle: "Secretary", bio: "Keeps the records straight." }),
   m(5, "Dana", "Whitlock", { interests: ["climbing", "scrambling"], levels: { climbing: 3, scrambling: 3, hiking: 3 }, headsGroups: ["climb"], leads: ["climbing"] }),
   m(6, "Ellis", "Moreau", { interests: ["biking", "mtb"], levels: { biking: 3, mtb: 2 }, headsGroups: ["bike"], leads: ["biking", "mtb"] }),
   m(7, "Priya", "Sandoval", { interests: ["paddling", "hiking"], levels: { paddling: 3, hiking: 2 }, headsGroups: ["paddle"], leads: ["paddling"] }),
   m(8, "Casey", "Brandt", { interests: ["skiing", "snowshoe"], levels: { skiing: 3, snowshoe: 3 }, headsGroups: ["ski"], leads: ["skiing", "snowshoe"] }),
-  m(9, "Noor", "Haddad", { interests: ["social", "hiking"], levels: { hiking: 1 }, officerTitle: "President", headsGroups: ["club"], leads: ["social"] }),
+  m(9, "Noor", "Haddad", { interests: ["social", "hiking"], levels: { hiking: 1 }, officerTitle: "President", headsGroups: ["club"], leads: ["social", "service", "meetings"] }),
   m(10, "Wes", "Tanaka", { interests: ["hiking", "backpacking"], levels: { hiking: 2, backpacking: 1 } }),
   m(11, "Imani", "Fletcher", { interests: ["snowshoe", "skiing", "hiking", "social"], levels: { snowshoe: 2, skiing: 1, hiking: 2 }, category: "student" }),
   m(12, "Gus", "Petrakis", { interests: ["hiking"], levels: { hiking: 1 }, category: "senior" }),
@@ -64,7 +64,7 @@ const events: NewEvent[] = [
   e("Deep Creek canyon exploration", "hiking", 2, 3, 6, "09:30", "14:00", "Riverside State Park", "Deep Creek overlook", 12, 2, "Lava walls and a dry canyon floor, with some rock hopping.", { miles: 60, gainFt: 900, ...DISCOVER }),
   e("Lead climbing refresher", "climbing", 2, 3, 2, "18:00", "20:30", "Spokane", "Climbing gym, downtown", 6, 5, "Clipping, falling and catching practice for people who already lead.", { kind: "clinic", mode: "approval", essentials: false, gear: ["Harness", "Belay device"] }),
   e("Three-lookout traverse", "hiking", 3, 3, 5, "07:30", "16:30", "Mount Spokane", "Bald Knob", 8, 3, "A long ridge day with real climbing. Turnaround time is firm.", { mode: "approval", miles: 135, gainFt: 3300, gear: ["Traction devices", "Headlamp"], ...SNO }),
-  e("Trail work party: brush and drains", "social", null, 4, 5, "09:00", "13:00", "Dishman Hills", "Camp Caro", 25, 9, "Clear drains and cut back brush. Tools and doughnuts provided.", { isPublic: true, gear: ["Work gloves", "Eye protection"] }),
+  e("Trail work party: brush and drains", "service", null, 4, 5, "09:00", "13:00", "Dishman Hills", "Camp Caro", 25, 9, "Clear drains and cut back brush. Tools and doughnuts provided.", { isPublic: true, gear: ["Work gloves", "Eye protection"] }),
   e("Beginner snowshoe and map reading", "snowshoe", 1, 4, 6, "10:00", "14:00", "Mount Spokane", "Selkirk Lodge", 10, 2, "Short walk, many stops. We practice finding ourselves on a paper map.", { kind: "clinic", miles: 30, gainFt: 400, isPublic: true, gear: ["Snowshoes", "Compass if you have one"], ...SNO }),
   e("Snow camping overnight", "backpacking", 3, 4, 5, "09:00", "14:00", "Mount Spokane", "Selkirk Lodge", 6, 2, "One night out in winter tents. We meet the week before to check gear.", { kind: "overnight", nights: 1, mode: "approval", miles: 60, gainFt: 1100, gear: ["Winter sleeping bag", "Insulated pad", "Stove (shared)"], ...SNO }),
   e("Pool session: wet exits and braces", "paddling", 1, 4, 3, "19:00", "21:00", "Spokane", "Community pool", 8, 7, "Practice tipping over somewhere warm. Boats provided.", { kind: "evening", isPublic: true, essentials: false, gear: ["Swimsuit", "Towel", "Nose plug"] }),
@@ -77,6 +77,15 @@ const events: NewEvent[] = [
   // Waiting for the hiking group leader to review.
   e("Kit Carson summit snowshoe", "snowshoe", 3, 5, 5, "08:00", "15:30", "Mount Spokane", "Lower loop road", 8, 2, "Two summits if the weather holds. Steep in places.", { status: "pending", mode: "approval", miles: 90, gainFt: 2400, gear: ["Snowshoes with heel lifts", "Poles"], ...SNO }),
   e("Hike and sketch", "hiking", 1, 4, 2, "13:00", "15:30", "Spokane", "Finch Arboretum", 12, 2, "Short walk with long stops to draw. No talent needed.", { status: "pending", miles: 15, gainFt: 100, isPublic: true, essentials: false, gear: ["Sketchbook", "Something to sit on"] }),
+  // Added after the ones above so their ids, which the sign-ups below use, don't change.
+  e("Trivia night", "social", null, 3, 3, "18:30", "20:30", "Spokane", "Taproom, north side", 30, 9, "Teams of five. Outdoor questions, mostly.", { kind: "evening", isPublic: true, essentials: false }),
+  e("Gear library repair evening", "service", null, 2, 2, "18:00", "20:30", "Spokane", "Community hall", 12, 9, "Patch tents, check straps and label snowshoes. No experience needed.", { kind: "evening", isPublic: true, essentials: false }),
+  e("Scramble basics clinic", "scrambling", 1, 3, 6, "10:00", "13:00", "Dishman Hills", "Camp Caro", 8, 3, "Footing, handholds and downclimbing on small rock.", { kind: "clinic", miles: 20, gainFt: 300, isPublic: true, gear: ["Helmet", "Sturdy boots"] }),
+  e("Pack and camp skills evening", "backpacking", 1, 3, 3, "18:30", "20:30", "Spokane", "Community hall", 20, 2, "What to carry, how to pack it and how to stay warm overnight.", { kind: "clinic", isPublic: true, essentials: false, gear: ["Your backpack, if you have one"] }),
+  e("Centennial Trail spin", "biking", 1, 6, 6, "10:00", "12:30", "Spokane", "Mirabeau trailhead", 15, 6, "Flat paved miles at an easy pace.", { miles: 180, gainFt: 300, isPublic: true, gear: ["Helmet", "Spare tube"] }),
+  e("Mountain bike skills session", "mtb", 1, 6, 3, "16:00", "18:00", "Beacon Hill", "Camp Sekani", 8, 6, "Braking, body position and small features.", { kind: "clinic", miles: 30, gainFt: 300, isPublic: true, gear: ["Helmet", "Gloves"] }),
+  e("Monthly board meeting", "meetings", null, 2, 2, "18:00", "19:30", "Spokane", "Community hall", 30, 9, "Budget, trip reports and new business. Any member can sit in.", { kind: "evening", essentials: false }),
+  e("Annual meeting and elections", "meetings", null, 5, 3, "18:30", "20:30", "Spokane", "Community hall", 80, 9, "The year in review, then a vote for new officers.", { kind: "evening", essentials: false }),
 ];
 
 const reg = (eventId: number, memberId: number, status: Registration = "attending", note = "") => ({ eventId, memberId, status, note, signedUpAt: Date.now() - (30 - memberId) * 3_600_000 });
@@ -89,7 +98,7 @@ const registrations = [
   reg(11, 13), reg(12, 11), reg(12, 14), reg(14, 14), reg(14, 10, "requested", "Longest I've done is 10 miles, but I've been training."),
   // Requests on Marisol's overnight, for the Leader role to answer.
   reg(17, 14), reg(17, 10, "requested", "First winter trip. I have a 0 degree bag."), reg(17, 16, "requested"), reg(17, 11, "requested", "Can I share a tent?"),
-  reg(16, 12), reg(16, 11), reg(24, 12), reg(24, 13), reg(24, 11),
+  reg(15, 4), reg(15, 10), reg(15, 11), reg(16, 12), reg(16, 11), reg(24, 12), reg(24, 13), reg(24, 11),
 ];
 
 const app = (o: Partial<Application>): Application => ({

@@ -27,3 +27,11 @@ test("reads month names", () => {
 test("a bike ride means either kind of biking", () => assert.deepEqual(read("bike rides"), ["activity=biking,mtb", ""]));
 
 test("says what it didn't use", () => assert.deepEqual(read("dog friendly hikes"), ["activity=hiking", "dog friendly"]));
+
+test("finds meetings", () => assert.deepEqual(read("board meeting"), ["activity=meetings", "board"]));
+
+test("tells social and service events apart", () => {
+  assert.deepEqual(read("potluck or party"), ["activity=social", ""]);
+  assert.deepEqual(read("work party"), ["activity=service", ""]);
+  assert.deepEqual(read("volunteer trail work"), ["activity=service", ""]);
+});

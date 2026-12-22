@@ -104,7 +104,7 @@ export function PackingList({ eventId, groups }: { eventId: number; groups: { na
         {groups.map((g) => (
           <fieldset key={g.name}>
             <legend className="mb-1 font-bold">{g.name}</legend>
-            {g.items.map((item) => <label key={item} className="flex min-h-9 cursor-pointer items-center gap-2.5"><input type="checkbox" checked={packed.includes(item)} onChange={() => toggle(item)} className="size-5 shrink-0 accent-brand" /><span className={packed.includes(item) ? "text-muted line-through" : ""}>{item}</span></label>)}
+            {g.items.map((item) => <label key={item} className="flex min-h-9 cursor-pointer items-center gap-2.5"><input type="checkbox" autoComplete="off" checked={packed.includes(item)} onChange={() => toggle(item)} className="size-5 shrink-0 accent-brand" /><span className={packed.includes(item) ? "text-muted line-through" : ""}>{item}</span></label>)}
           </fieldset>
         ))}
       </div>

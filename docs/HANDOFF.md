@@ -19,9 +19,10 @@ Written 2026-12-21, updated the same day with the user's latest decisions (onlin
 - Applications sent by visitors are removed after a day, the next time someone applies. Approving one adds the name to the member list, which stays until `npm run db:reset`.
 - Seeded events move forward by whole weeks when they fall into the past, so the demo never empties.
 
+**Live:** https://mountaineers.vercel.app/ (Vercel, with its own Turso database, separate from Save the Noms). Every push to `main` redeploys it. `docs/DEPLOY.md` has the steps and the data reset.
+
 **Not done**
 - The real AI path has never been run, because no API key was available. Only the rules version has been used.
-- Not deployed yet. Steps are in `docs/DEPLOY.md` (its own Turso database and Vercel project, separate from Save the Noms).
 - Not in the prototype: trip waivers, notifications, schools, availability matching, gear swap, carpools, plus-ones, feedback, saved filters, leader endorsements, group-specific difficulty scales.
 
 **Before making the repo public:** `docs/SPEC.md` and this file summarize members-only club documents. Remove them, including from git history, or get the Board's permission.

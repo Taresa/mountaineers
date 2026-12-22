@@ -15,7 +15,9 @@ const ACTIVITY_WORDS: Record<ActivityKey, RegExp> = {
   mtb: /\bmountain bik(e|es|ing)\b|\bmtb\b/,
   paddling: /\b(paddl(e|es|ing)|kayak(s|ing)?|canoe(s|ing)?)\b/,
   skiing: /\bski(s|ing)?\b/,
-  social: /\b(socials?|potlucks?|part(y|ies)|work party|trail work|volunteer(ing)?)\b/,
+  social: /\b(socials?|potlucks?|part(y|ies))\b/,
+  service: /\b(service|work part(y|ies)|trail work|volunteer(ing)?|clean ?ups?)\b/,
+  meetings: /\b(meetings?)\b/,
 };
 const LEVEL_WORDS: [Level, RegExp][] = [
   [1, /\b(easy|beginner|gentle|mellow)\b/],
@@ -47,8 +49,9 @@ export function readWithRules(text: string, today: string, areas: readonly strin
     rest = rest.replace(area.toLowerCase(), " ");
   }
 
-  // "mountain biking" has to be read before "biking", so specific patterns go first.
-  const order: ActivityKey[] = ["mtb", "biking", ...ACTIVITY_KEYS.filter((k) => k !== "mtb" && k !== "biking")];
+  // "mountain biking" has to be read before "biking", and "work party" before "party", so specific patterns go first.
+  const first: ActivityKey[] = ["mtb", "biking", "service"];
+  const order = [...first, ...ACTIVITY_KEYS.filter((k) => !first.includes(k))];
   const found = order.filter((k) => take(ACTIVITY_WORDS[k]));
   if (take(/\b(bik(e|es|ing)|rides?)\b/) && !found.includes("mtb") && !found.includes("biking")) found.push("biking", "mtb");
   f.activities = ACTIVITY_KEYS.filter((k) => found.includes(k));

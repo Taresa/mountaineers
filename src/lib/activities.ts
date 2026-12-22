@@ -23,7 +23,9 @@ export const ACTIVITIES = {
   mtb: { label: "Mountain biking", emoji: "🚵", group: "bike", levels: SKILL },
   paddling: { label: "Paddling", emoji: "🛶", group: "paddle", levels: SKILL },
   skiing: { label: "Skiing", emoji: "⛷️", group: "ski", levels: SKILL },
-  social: { label: "Social and service", emoji: "🔥", group: "club", levels: null },
+  social: { label: "Social", emoji: "🔥", group: "club", levels: null },
+  service: { label: "Service", emoji: "🛠️", group: "club", levels: null },
+  meetings: { label: "Meetings", emoji: "📋", group: "club", levels: null },
 } as const satisfies Record<string, ActivityInfo>;
 
 export type ActivityKey = keyof typeof ACTIVITIES;

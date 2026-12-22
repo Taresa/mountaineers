@@ -6,6 +6,8 @@ A trips, sign-ups and membership app for an outdoor club, built as a portfolio d
 
 There's no sign-in. A role switcher at the top of every page changes who you are: visitor, member, trip leader, group leader or officer.
 
+**Live demo: [mountaineers.vercel.app](https://mountaineers.vercel.app/).** Anyone can use it, so earlier visitors may have changed the sample data.
+
 ## What to try
 
 - **Filter events, open one, then go back.** The filters, sort and scroll position are still there, on a phone too. They live in the URL, so a filtered list can also be reloaded or shared.
