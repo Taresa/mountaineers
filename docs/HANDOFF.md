@@ -20,6 +20,8 @@ This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, 
 
 Also updated: two help articles, the gap file and this file. No schema change, so shipping it needs no database reset.
 
+**Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md).
+
 **Stage files by name.** Folders from other work (`salesforce/`, `terraform-provider-googleworkspace/`, `infrastructure/`) appeared in this folder during this session and were gone at the last check. None came from this work; don't commit them if they come back.
 
 **GitHub issues:** #80 and #81 are closed with notes. #34 is open (no sitemap, by the user's choice). #83 is open, asking Jason to confirm. #43, #46, #52, #55 and #59 are untouched; they were written for the Go and Salesforce rebuild, so ask before commenting or closing.
@@ -64,7 +66,7 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 **How work ships**
 - Commit or push only when the user asks. A push to `main` deploys through Vercel.
 - **If `src/db/schema.ts` changed, don't push `main` until the live database has been reset.** The user runs `npm run db:reset:live` and types `RESET`; it erases live demo data. Check the new columns exist (read-only, never print `.env.turso` values) before merging.
-- `npm test` (71 tests), `npm run typecheck`, `npm run lint` and `npm run build` passed on 2026-12-22.
+- `npm test` (73 tests), `npm run typecheck`, `npm run lint` and `npm run build` passed on 2026-12-22.
 
 **Content rules**
 - The club's terms of use bar publishing site information (term 10) and using its content without written Board permission (term 17). Some app pages are rewritten from members-only pages. The user has been told and chose to publish.

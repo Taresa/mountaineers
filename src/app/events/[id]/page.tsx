@@ -11,7 +11,7 @@ import { Space } from "@/components/space";
 import { FollowButton } from "@/components/follow-buttons";
 import { followers } from "@/lib/notify";
 import { ACTIVITIES, activitiesFor, essentialsFor, GROUPS, isLeading, KINDS, levelWarning } from "@/lib/activities";
-import { formatDay, formatLongDay, formatTime, pacificParts } from "@/lib/pacific";
+import { formatDay, formatLongDay, formatTime, pacificParts, startTime } from "@/lib/pacific";
 import { getEvent, getRoster, lastEmergencyContact, listMembers } from "@/lib/queries";
 import { spaceAccess } from "@/lib/spaces";
 import { onPaper, type Waiver } from "@/lib/waiver";
@@ -62,7 +62,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
         <BackToResults path={path} />
         <section className="card mt-4 max-w-2xl p-6">
           <h1 className="text-3xl font-bold"><span aria-hidden>{activity.emoji}</span> {e.title}</h1>
-          <p className="mt-2 text-lg text-ink-soft">{formatLongDay(e.startsAt)}, {formatTime(e.startsAt)}{e.area && `, ${e.area}`}</p>
+          <p className="mt-2 text-lg text-ink-soft">{formatLongDay(e.startsAt)}, {startTime(e)}{e.area && `, ${e.area}`}</p>
           <p className="mt-3 font-medium">Run by {e.sourceName}, not by this club.</p>
           {e.description && <p className="mt-3">{e.description}</p>}
           <p className="mt-3 text-sm text-muted">There are no sign-ups here. Check the date and details on their page.</p>

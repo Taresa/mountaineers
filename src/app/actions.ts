@@ -56,7 +56,7 @@ export async function moveOnWaitlist(registrationId: number, direction: "up" | "
   return result;
 }
 
-/** Gives free spots to the people who have waited longest. */
+/** Gives free spots to the people next on the waitlist. */
 async function fillFromWaitlist(tx: Tx, eventId: number, capacity: number, skipId?: number) {
   const free = capacity - (await countAttending(tx, eventId));
   if (free <= 0) return [];

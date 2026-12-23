@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ACTIVITIES, GROUPS, KINDS, levelLabel, type KindKey } from "@/lib/activities";
 import type { EventRow } from "@/lib/filters";
 import { GROUP_COLORS } from "@/lib/group-colors";
-import { formatDay, formatTime } from "@/lib/pacific";
+import { formatDay, startTime } from "@/lib/pacific";
 
 const LEVEL_STYLE = ["", "bg-brand-soft text-brand-strong", "bg-ice text-ice-ink", "bg-glow-soft text-glow-ink"];
 
@@ -31,7 +31,7 @@ export function EventCard({ event: e, status }: { event: EventRow; status?: stri
           </Link>
         </h3>
         <p className="mt-0.5 text-ink-soft">
-          {formatTime(e.startsAt)}{e.area && `, ${e.area}`}. {e.externalUrl ? "Listed by" : "Led by"} {e.leaderName}.
+          {startTime(e)}{e.area && `, ${e.area}`}. {e.externalUrl ? "Listed by" : "Led by"} {e.leaderName}.
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           <span className={`pill ${GROUP_COLORS[ACTIVITIES[e.activity].group].tint}`}>{GROUPS[ACTIVITIES[e.activity].group]}</span>

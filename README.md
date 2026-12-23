@@ -12,7 +12,7 @@ There's no sign-in. A role switcher at the top of every page changes who you are
 
 - **Filter events, open one, then go back.** The filters, sort and scroll position are still there, on a phone too. They live in the URL, so a filtered list can also be reloaded or shared.
 - **Describe an outing in your own words,** like "easy snowshoe in January with spots left". It sets the ordinary filters, and lists any words it didn't use.
-- **Join a full event** as a member, then free up a spot as its leader. The person who has waited longest moves up.
+- **Join a full event** as a member, then free up a spot as its leader. The next person on the waitlist moves up.
 - **Post or duplicate an event** as a trip leader, then approve it or send it back as the group leader.
 - **Chat and share pictures** on an event or school page. Visitors can chat on events open to the public, and see the pictures added by whoever posted the event.
 - **Read the club's pages:** resources, leadership, member documents and five-year goals, where members can offer to help.

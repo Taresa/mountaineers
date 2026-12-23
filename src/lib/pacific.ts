@@ -70,6 +70,10 @@ const timeFmt = fmt({ hour: "numeric", minute: "2-digit" });
 export const formatDay = (ms: number) => dayFmt.format(ms);
 export const formatLongDay = (ms: number) => longFmt.format(ms);
 export const formatTime = (ms: number) => timeFmt.format(ms);
+
+/** A listing from another organization with no time on their page is stored as midnight. */
+export const hasNoTime = (e: { startsAt: number; externalUrl?: string | null }) => !!e.externalUrl && pacificParts(e.startsAt).time === "00:00";
+export const startTime = (e: { startsAt: number; externalUrl?: string | null }) => (hasNoTime(e) ? "Time not listed" : formatTime(e.startsAt));
 /** "Sun, Dec 27" for a plain date. */
 export const formatDate = (date: string) => formatDay(Date.parse(`${date}T20:00:00Z`));
 

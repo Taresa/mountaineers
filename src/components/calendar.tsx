@@ -3,7 +3,7 @@ import { ACTIVITIES, GROUPS } from "@/lib/activities";
 import { eventsByDay, weekOf, type CalendarSpan } from "@/lib/calendar";
 import { eventsHref, type EventFilter, type EventRow } from "@/lib/filters";
 import { GROUP_COLORS } from "@/lib/group-colors";
-import { addDays, formatDate, formatTime, pacificParts, weekday } from "@/lib/pacific";
+import { addDays, formatDate, formatTime, hasNoTime, pacificParts, startTime, weekday } from "@/lib/pacific";
 import { GroupLegend } from "./group-legend";
 
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -35,9 +35,9 @@ export function Calendar({ events, filter, today }: { events: EventRow[]; filter
     const color = GROUP_COLORS[group];
     return (
       <Link key={e.id} href={`/events/${e.id}`} className={`block rounded-md border-l-4 px-2 py-1 text-sm leading-snug font-medium hover:underline ${color.tint} ${color.edge}`}>
-        <span aria-hidden>{ACTIVITIES[e.activity].emoji}</span> {formatTime(e.startsAt)} {e.title}
+        <span aria-hidden>{ACTIVITIES[e.activity].emoji}</span> {!hasNoTime(e) && formatTime(e.startsAt)} {e.title}
         <span className="sr-only">, {GROUPS[group]} group</span>
-        {detail && <span className="block font-normal">{ACTIVITIES[e.activity].label}{e.location && ` at ${e.location}`}. Ends {pacificParts(e.endsAt).date === pacificParts(e.startsAt).date ? "" : `${formatDate(pacificParts(e.endsAt).date)}, `}{formatTime(e.endsAt)}. {e.externalUrl ? "Listed by" : "Led by"} {e.leaderName}.</span>}
+        {detail && <span className="block font-normal">{ACTIVITIES[e.activity].label}{e.location && ` at ${e.location}`}. {hasNoTime(e) ? `${startTime(e)}.` : `Ends ${pacificParts(e.endsAt).date === pacificParts(e.startsAt).date ? "" : `${formatDate(pacificParts(e.endsAt).date)}, `}${formatTime(e.endsAt)}.`} {e.externalUrl ? "Listed by" : "Led by"} {e.leaderName}.</span>}
       </Link>
     );
   };
