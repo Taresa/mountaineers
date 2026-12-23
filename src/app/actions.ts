@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, schema } from "@/db";
+import { moveInLine, nextFromWaitlist } from "@/lib/waitlist";
 import { ACTIVITIES, ACTIVITY_KEYS, activitiesFor, GROUPS, isLeading, KINDS, signUpStatus, type ActivityKey, type GroupKey, type KindKey, type Levels } from "@/lib/activities";
 import { readWithRules } from "@/lib/ai/search-rules";
 import { readWithModel } from "@/lib/ai/search";
@@ -38,12 +39,30 @@ export async function setRole(role: string) {
 
 const countAttending = (tx: Tx, eventId: number) => tx.$count(registrations, and(eq(registrations.eventId, eventId), eq(registrations.status, "attending")));
 
+/** Lets the event's leaders change who is next in line. */
+export async function moveOnWaitlist(registrationId: number, direction: "up" | "down"): Promise<Result> {
+  const viewer = await getViewer();
+  if (!id.safeParse(registrationId).success || !["up", "down"].includes(direction)) return fail("That request can't be found.");
+  const result = await db.transaction(async (tx): Promise<Result> => {
+    const [row] = await tx.select({ reg: registrations, event: events }).from(registrations).innerJoin(events, eq(events.id, registrations.eventId)).where(eq(registrations.id, registrationId));
+    if (!row || !canManage(viewer, row.event)) return fail("Only this event's leaders can do that.");
+    if (row.reg.status !== "waitlist") return fail("They're no longer on the waitlist.");
+    const line = await tx.select({ id: registrations.id, signedUpAt: registrations.signedUpAt }).from(registrations)
+      .where(and(eq(registrations.eventId, row.event.id), eq(registrations.status, "waitlist"))).orderBy(asc(registrations.signedUpAt), asc(registrations.id));
+    for (const r of moveInLine(line, registrationId, direction)) await tx.update(registrations).set({ signedUpAt: r.signedUpAt }).where(eq(registrations.id, r.id));
+    return { ok: true };
+  });
+  refresh();
+  return result;
+}
+
 /** Gives free spots to the people who have waited longest. */
-async function fillFromWaitlist(tx: Tx, eventId: number, capacity: number) {
+async function fillFromWaitlist(tx: Tx, eventId: number, capacity: number, skipId?: number) {
   const free = capacity - (await countAttending(tx, eventId));
   if (free <= 0) return [];
-  const next = await tx.select({ id: registrations.id, memberId: registrations.memberId }).from(registrations)
-    .where(and(eq(registrations.eventId, eventId), eq(registrations.status, "waitlist"))).orderBy(asc(registrations.signedUpAt), asc(registrations.id)).limit(free);
+  const waiting = await tx.select({ id: registrations.id, memberId: registrations.memberId }).from(registrations)
+    .where(and(eq(registrations.eventId, eventId), eq(registrations.status, "waitlist"))).orderBy(asc(registrations.signedUpAt), asc(registrations.id));
+  const next = nextFromWaitlist(waiting, free, skipId);
   for (const r of next) await tx.update(registrations).set({ status: "attending" }).where(eq(registrations.id, r.id));
   return next.map((r) => r.memberId);
 }
@@ -217,6 +236,8 @@ export async function decideRequest(registrationId: number, decision: "attending
   const viewer = await getViewer();
   if (!id.safeParse(registrationId).success || !["attending", "waitlist", "declined"].includes(decision)) return fail("That request can't be found.");
   let told: { memberId: number; eventId: number; title: string } | null = null;
+  let promoted: number[] = [];
+  let eventId = 0;
   const result = await db.transaction(async (tx): Promise<Result> => {
     const [row] = await tx.select({ reg: registrations, event: events }).from(registrations).innerJoin(events, eq(events.id, registrations.eventId)).where(eq(registrations.id, registrationId));
     if (!row || !canManage(viewer, row.event)) return fail("Only this event's leaders can do that.");
@@ -227,6 +248,10 @@ export async function decideRequest(registrationId: number, decision: "attending
     }
     await tx.update(registrations).set({ status: decision }).where(eq(registrations.id, registrationId));
     if (row.reg.status !== decision) told = { memberId: row.reg.memberId, eventId: row.event.id, title: row.event.title };
+    if (row.reg.status === "attending" && decision !== "attending") {
+      eventId = row.event.id;
+      promoted = await fillFromWaitlist(tx, eventId, row.event.capacity, registrationId);
+    }
     return { ok: true };
   });
   if (told) {
@@ -234,6 +259,7 @@ export async function decideRequest(registrationId: number, decision: "attending
     const what = { attending: "You're going to", waitlist: "You're on the waitlist for", declined: "The leader couldn't fit you on" }[decision];
     await notify([t.memberId], viewer.member?.id, `${what} ${t.title}.`, `/events/${t.eventId}`);
   }
+  await tellPromoted(eventId, promoted);
   refresh();
   return result;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { cancelEvent, cancelSignUp, decideApplication, decideRequest, recordPaperWaiver, reviewEvent, signUp, signUpGuest, signWaiver } from "@/app/actions";
+import { cancelEvent, cancelSignUp, decideApplication, decideRequest, moveOnWaitlist, recordPaperWaiver, reviewEvent, signUp, signUpGuest, signWaiver } from "@/app/actions";
 import type { Registration } from "@/lib/activities";
 import { RELEASE_POINTS } from "@/lib/membership";
 import type { WaiverInput } from "@/lib/waiver";
@@ -156,6 +156,14 @@ export function RequestButtons({ id, name, status }: { id: number; name: string;
       {message}
     </div>
   );
+}
+
+export function WaitlistOrder({ id, name, first, last }: { id: number; name: string; first: boolean; last: boolean }) {
+  const { pending, run, message } = useAction();
+  const move = (direction: "up" | "down", disabled: boolean) => (
+    <button type="button" disabled={pending || disabled} onClick={() => run(() => moveOnWaitlist(id, direction))} className="btn btn-outline">Move {direction}<span className="sr-only"> {name}</span></button>
+  );
+  return <div className="flex flex-wrap gap-2">{move("up", first)}{move("down", last)}{message}</div>;
 }
 
 export function CancelEvent({ eventId }: { eventId: number }) {

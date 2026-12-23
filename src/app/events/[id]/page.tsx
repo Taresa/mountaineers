@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import NotFound from "@/app/not-found";
-import { CancelEvent, GuestSignUp, MemberWaiver, PackingList, PaperWaiverButton, RequestButtons, ReviewEvent, Share, SignUp } from "@/components/event-actions";
+import { CancelEvent, GuestSignUp, MemberWaiver, PackingList, PaperWaiverButton, RequestButtons, WaitlistOrder, ReviewEvent, Share, SignUp } from "@/components/event-actions";
 import { LevelPill } from "@/components/event-card";
 import { BackToResults } from "@/components/last-search";
 import { AddPerson, CoLeaderRemove } from "@/components/leader-actions";
@@ -203,12 +203,13 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                   <div key={label as string} className="mt-5">
                     <h3 className="text-lg font-bold">{label as string} ({rows.length})</h3>
                     <ul className="mt-2 space-y-2">
-                      {rows.map(({ reg, member }) => {
+                      {rows.map(({ reg, member }, place) => {
                         const flag = levelWarning(e.activity, e.level, member.levels);
                         return (
                           <li key={reg.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
                             <div className="min-w-0"><Person member={member} interests />{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}<WaiverStatus waiver={reg.waiver} />
                               {leading && e.status === "approved" && reg.status === "attending" && (!reg.waiver || onPaper(reg.waiver)) && <PaperWaiverButton eventId={e.id} memberId={member.id} name={`${member.firstName} ${member.lastName}`} received={!!reg.waiver} />}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
+                            {reg.status === "waitlist" && rows.length > 1 && <><p className="font-bold">Number {place + 1} in line</p><WaitlistOrder id={reg.id} name={`${member.firstName} ${member.lastName}`} first={place === 0} last={place === rows.length - 1} /></>}
                             <RequestButtons id={reg.id} name={`${member.firstName} ${member.lastName}`} status={reg.status} />
                           </li>
                         );

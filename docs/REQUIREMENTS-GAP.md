@@ -2,7 +2,7 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-22. Trip and event requests, and hiding members-only events from visitors, added.
+**Last updated:** 2026-12-22. Trip and event requests, and hiding members-only events from visitors, added. Waitlist ordering added.
 
 **Target:** January 20, 2027, as a branded version tested with made-up member data. See the [roadmap](ROADMAP.md).
 
@@ -49,7 +49,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Members submit trip and event requests | ✅ | Members ask on Open to go (activity, date, time, place, difficulty, note); the group leader passes it to the activity's leaders, who post the event. Meetings can't be requested. |
 | Nine approval routes, and the leader can see the status | ✅ | All nine exist. The role switcher can act as group leader only for Hiking and Clubwide. |
 | Approval publishes the event and notifies subscribers | ✅ | In the app. Phone alerts need OneSignal keys. No email. |
-| Event page with leader, participants and sign-up | ✅ | |
+| Event page with leader, participants and sign-up | ✅ | A full event has a waitlist. Its leaders can change the order, and a freed spot goes to the next in line. |
 | Leader is added as a participant and told of each sign-up | 🟡 | Leaders are told. They're named as leaders, not listed under "Who's going". |
 | Discussion, trip reports and photos on each event | 🟡 ➡️ | Chat and pictures, cleared after a day. No trip reports (phase 5). |
 | Participants follow an event's updates | ✅ | Messages, time or place changes and cancellations |

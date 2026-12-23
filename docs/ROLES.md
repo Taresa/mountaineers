@@ -106,7 +106,7 @@ A level warning never blocks a sign-up. The member sees it, and so does the lead
 - Post events in the activities they lead, plus social and service events. Each one waits for the group leader's approval.
 - Edit, duplicate or cancel their own events.
 - Mark each of their events as open to the public or members only.
-- See their roster and approve, waitlist, decline or remove people.
+- See their roster and approve, waitlist, decline or remove people, and change the order of the waitlist. A spot that opens goes to the next person in line.
 - Mark paper waivers as received on the trips they lead.
 - Sign the trip waiver for their own trips.
 
