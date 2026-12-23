@@ -9,7 +9,7 @@ import { pacificParts } from "@/lib/pacific";
 import { membersOnlyCount, myRegistrations, upcomingEvents } from "@/lib/queries";
 import { canLead, getViewer, isOfficer } from "@/lib/viewer";
 
-export const metadata: Metadata = { title: "Events" };
+export const metadata: Metadata = { title: "Events", description: "Upcoming club trips, classes and socials that are open to the public." };
 
 export default async function EventsPage({ searchParams }: PageProps<"/events">) {
   const viewer = await getViewer();

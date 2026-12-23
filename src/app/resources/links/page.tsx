@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { OnlineResources } from "@/components/sections";
 import { LINK_GROUPS } from "@/content/links";
 
-export const metadata: Metadata = { title: "Online resources" };
+export const metadata: Metadata = { title: "Online resources", description: "Outside sites for trip conditions, safety and conservation." };
 
 export default function Links() {
   return (

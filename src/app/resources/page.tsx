@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Resources" };
+export const metadata: Metadata = { title: "Resources", description: "About the club: its mission, the Chalet, leadership and useful links." };
 
 const ITEMS: [string, string, string][] = [
   ["/resources/leadership", "Club leadership", "Officers, the Board, committees and group leaders."],

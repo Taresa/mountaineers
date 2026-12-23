@@ -2,7 +2,7 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-22. Trip and event requests, and hiding members-only events from visitors, added. Waitlist ordering added.
+**Last updated:** 2026-12-22. Trip and event requests, and hiding members-only events from visitors, added. Waitlist ordering, and page titles added.
 
 **Target:** January 20, 2027, as a branded version tested with made-up member data. See the [roadmap](ROADMAP.md).
 
@@ -27,7 +27,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | School pages built from records, with sections, apply link, active status | 🟡 | Officers can edit fields and sections. No apply link or active/inactive setting. |
 | Leadership page built from the live roster | ❌ ➡️ | A fixed, invented list |
 | Public events showing only approved public fields | ✅ | A members-only event shows visitors nothing about it, including in link previews |
-| Search titles and descriptions for every page | ⏸️ | Some pages have them. No sitemap. |
+| Search titles and descriptions for every page | 🟡 | Public pages have their own, and member pages are marked not to be listed. No sitemap yet. |
 | Old `/s/...` addresses redirect | ❌ ➡️ | Needed when this replaces the real site, after Jan 20 |
 
 ## Accounts and sign-in

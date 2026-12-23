@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { JoinForm } from "@/components/join-form";
 import { pacificParts } from "@/lib/pacific";
 
-export const metadata: Metadata = { title: "Join the club" };
+export const metadata: Metadata = { title: "Join the club", description: "How to apply for membership, and the membership types." };
 
 export default function Join() {
   return (

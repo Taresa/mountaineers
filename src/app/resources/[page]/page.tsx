@@ -11,7 +11,7 @@ const find = async (params: Promise<{ page: string }>) => getPage((await params)
 export async function generateMetadata({ params }: PageProps<"/resources/[page]">): Promise<Metadata> {
   const page = await find(params);
   // A members-only page's introduction stays out of search results and link previews.
-  return page ? { title: page.title, ...(page.membersOnly ? {} : { description: page.intro }) } : { title: "Not found" };
+  return page ? { title: page.title, ...(page.membersOnly ? { robots: { index: false } } : { description: page.intro }) } : { title: "Not found" };
 }
 
 export default async function ResourcePage({ params }: PageProps<"/resources/[page]">) {

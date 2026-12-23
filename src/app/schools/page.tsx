@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listSchools } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Schools and clinics" };
+export const metadata: Metadata = { title: "Schools and clinics", description: "The club's schools and clinics for climbing, backpacking, paddling and more." };
 
 export default async function Schools() {
   const schools = await listSchools();

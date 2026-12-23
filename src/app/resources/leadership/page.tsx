@@ -4,7 +4,7 @@ import { GROUPS, type GroupKey } from "@/lib/activities";
 import { BOARD, BOARD_EMAIL, COMMITTEES, OFFICERS, PATH } from "@/content/leadership";
 import { listMembers } from "@/lib/queries";
 
-export const metadata: Metadata = { title: "Club leadership" };
+export const metadata: Metadata = { title: "Club leadership", description: "Who runs the club: officers, board and committees." };
 
 export default async function Leadership() {
   const members = await listMembers();

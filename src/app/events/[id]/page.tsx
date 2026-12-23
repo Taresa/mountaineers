@@ -40,10 +40,11 @@ export async function generateMetadata({ params }: PageProps<"/events/[id]">): P
   if (typeof row === "string") return { title: "Event not found" };
   const { event: e } = row;
   // A members-only event tells outsiders nothing, including in a link preview.
-  if (!row.viewer.member && !e.isPublic) return { title: "Members-only event" };
+  if (!row.viewer.member && !e.isPublic) return { title: "Members-only event", robots: { index: false } };
   // Link previews reach people outside the club, so they carry only title, date and area.
-  const description = `${formatDay(e.startsAt)} in ${e.area}`;
-  return { title: e.title, description, openGraph: { title: e.title, description, type: "website" } };
+  const description = `${e.title}, ${formatDay(e.startsAt)} in ${e.area}`;
+  // The date keeps the titles of a repeating event apart in search results.
+  return { title: `${e.title}, ${formatDay(e.startsAt)}`, description, openGraph: { title: e.title, description, type: "website" }, ...(e.isPublic ? {} : { robots: { index: false } }) };
 }
 
 export default async function EventPage({ params }: PageProps<"/events/[id]">) {
