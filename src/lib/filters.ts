@@ -1,3 +1,4 @@
+import type { CalendarSpan } from "./calendar";
 import { isLeading } from "./activities";
 import { ACTIVITIES, ACTIVITY_KEYS, isActivity, LEVEL_LABELS, type ActivityKey, type Level, type Levels } from "./activities";
 import { formatDate, pacificParts, weekday } from "./pacific";
@@ -20,6 +21,9 @@ export type EventFilter = {
   sort: SortKey;
   view: "list" | "calendar";
   month: string;
+  /** How much of the calendar shows, and the day it is opened to in week and day views. */
+  span: CalendarSpan;
+  date: string;
 };
 
 export const SORTS = { soonest: "Soonest first", easiest: "Easiest first", hardest: "Hardest first", spots: "Most spots left" } as const;
@@ -27,7 +31,7 @@ export type SortKey = keyof typeof SORTS;
 
 export const EMPTY_FILTER: EventFilter = {
   q: "", activities: [], levels: [], fits: false, from: "", to: "", days: "", leader: null, open: false, mine: false,
-  sort: "soonest", view: "list", month: "",
+  sort: "soonest", view: "list", month: "", span: "month", date: "",
 };
 
 export type EventRow = {
@@ -85,6 +89,8 @@ export function parseFilter(params: Params): EventFilter {
     sort: Object.hasOwn(SORTS, sort) ? (sort as SortKey) : "soonest",
     view: one("view") === "calendar" ? "calendar" : "list",
     month: /^\d{4}-(0[1-9]|1[0-2])$/.test(one("month")) ? one("month") : "",
+    span: one("span") === "week" || one("span") === "day" ? (one("span") as CalendarSpan) : "month",
+    date: date("date"),
   };
 }
 
@@ -103,7 +109,11 @@ export function toQuery(f: EventFilter): string {
   if (f.mine) p.set("mine", "1");
   if (f.sort !== "soonest") p.set("sort", f.sort);
   if (f.view !== "list") p.set("view", f.view);
-  if (f.view === "calendar" && f.month) p.set("month", f.month);
+  if (f.view === "calendar") {
+    if (f.span !== "month") p.set("span", f.span);
+    if (f.month) p.set("month", f.month);
+    if (f.date) p.set("date", f.date);
+  }
   return p.toString().replaceAll("%2C", ",");
 }
 
@@ -172,6 +182,6 @@ export function chips(f: EventFilter, leaderName: (id: number) => string | undef
 }
 
 /** Clears what is being searched for but keeps how it is shown. Only the Clear button calls this. */
-export const cleared = (f: EventFilter): EventFilter => ({ ...EMPTY_FILTER, sort: f.sort, view: f.view, month: f.month });
+export const cleared = (f: EventFilter): EventFilter => ({ ...EMPTY_FILTER, sort: f.sort, view: f.view, month: f.month, span: f.span, date: f.date });
 
 export { isActivity };

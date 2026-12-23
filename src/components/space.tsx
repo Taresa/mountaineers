@@ -9,7 +9,7 @@ import { MessageBody } from "./message-body";
 import { PostForm, Remove, UploadForm } from "./space-forms";
 
 /** Pictures, files and chat for one event or school. */
-export async function Space({ space, viewer, access, chatTitle = "Chat" }: { space: string; viewer: Viewer; access: SpaceAccess; chatTitle?: string }) {
+export async function Space({ space, viewer, access, chatTitle = "Chat", fileQuery }: { space: string; viewer: Viewer; access: SpaceAccess; chatTitle?: string; fileQuery?: string }) {
   const me = viewer.member;
   const { posts, uploads, members } = schema;
   const since = new Date().getTime() - 86_400_000;
@@ -19,15 +19,23 @@ export async function Space({ space, viewer, access, chatTitle = "Chat" }: { spa
   ]);
   const people = access.chat ? await taggable() : [];
   const files = access.allFiles ? shared : shared.filter((f) => f.memberId === access.posterId && IMAGE_TYPES.includes(f.type));
-  const pictures = files.filter((f) => IMAGE_TYPES.includes(f.type));
-  const others = files.filter((f) => !IMAGE_TYPES.includes(f.type));
+  // A file space that asks for search passes a query, empty until something is typed.
+  const searchable = fileQuery !== undefined;
+  const found = fileQuery ? files.filter((f) => f.name.toLowerCase().includes(fileQuery.toLowerCase())) : files;
+  const pictures = found.filter((f) => IMAGE_TYPES.includes(f.type));
+  const others = found.filter((f) => !IMAGE_TYPES.includes(f.type));
   // Member names go only to members. Visitors see who leads, and each other.
   const author = ({ p, first, last }: (typeof messages)[number]) => (p.guestName ? `${p.guestName} (visitor)` : me || access.leaderIds?.includes(p.memberId!) ? `${first} ${last}` : "A member");
   const mayRemove = (owner: number | null) => !!me && (access.moderator || owner === me.id);
   return (
     <>
-      {(access.upload || files.length > 0) && <section className="mt-8">
-        <h2 className="text-2xl font-bold">{access.allFiles ? "Pictures and files" : "Pictures"}</h2>
+      {(access.upload || files.length > 0) && <section id="files" className="mt-8">
+        <h2 className="text-2xl font-bold">{searchable ? "Files" : access.allFiles ? "Pictures and files" : "Pictures"}</h2>
+        {searchable && <form action="#files" role="search" className="mt-3 flex flex-wrap items-end gap-2">
+          <label className="min-w-0 flex-1 font-semibold">Search files by name<input type="search" name="q" key={fileQuery} defaultValue={fileQuery} maxLength={60} className="field mt-1" /></label>
+          <button type="submit" className="btn btn-outline">Search</button>
+        </form>}
+        {fileQuery && <p role="status" className="mt-2 text-ink-soft">{found.length} of {files.length} match “{fileQuery}”.</p>}
         {files.length === 0 && <p className="mt-2 text-ink-soft">Nothing shared yet.</p>}
         {pictures.length > 0 && (
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">

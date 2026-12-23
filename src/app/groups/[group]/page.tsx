@@ -6,6 +6,7 @@ import { FollowButton, JoinButton } from "@/components/follow-buttons";
 import { NotForYou } from "@/components/not-for-you";
 import { Person } from "@/components/person";
 import { Space } from "@/components/space";
+import { GROUP_ABOUT } from "@/content/groups";
 import { db, schema } from "@/db";
 import { ACTIVITIES, GROUPS } from "@/lib/activities";
 import { activitiesIn, inGroup, isAutomatic, isGroup } from "@/lib/groups";
@@ -19,9 +20,10 @@ export async function generateMetadata({ params }: PageProps<"/groups/[group]">)
   return { title: isGroup(group) ? `${GROUPS[group]} group` : "Not found" };
 }
 
-export default async function GroupPage({ params }: PageProps<"/groups/[group]">) {
+export default async function GroupPage({ params, searchParams }: PageProps<"/groups/[group]">) {
   const { group } = await params;
   if (!isGroup(group)) notFound();
+  const fileQuery = String((await searchParams).q ?? "").trim().slice(0, 60);
   const viewer = await getViewer();
   const me = viewer.member;
   if (!me) return <NotForYou who="Members" what="see activity groups" />;
@@ -46,6 +48,8 @@ export default async function GroupPage({ params }: PageProps<"/groups/[group]">
         <h1 className="text-3xl font-bold">{GROUPS[group]} group</h1>
         {!isAutomatic(group) && <JoinButton group={group} joined={joined.includes(group)} name={GROUPS[group]} />}
       </div>
+      <p className="mt-3 max-w-prose text-lg">{GROUP_ABOUT[group]}</p>
+      {group === "chalet" && <p className="mt-2"><Link href="/resources/chalet" className="font-semibold text-brand-strong underline">About the chalet and staying there</Link></p>}
       <p className="mt-2 text-ink-soft">{heads.length ? "Led by " : "No group leader yet."}{heads.map((m, i) => <span key={m.id}>{i > 0 && ", "}<Person member={m} /></span>)}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {activities.map((a) => <FollowButton key={a} kind="activity" target={a} on={followed.has(a)} label={ACTIVITIES[a].label.toLowerCase()} />)}
@@ -57,7 +61,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[group]">
         {coming.length === 0 ? <p className="mt-2 text-ink-soft">Nothing on the calendar.</p> : <ul className="mt-3 space-y-1">{coming.map((e) => <li key={e.id}><Link href={`/events/${e.id}`} className="font-semibold text-brand-strong underline">{e.title}</Link> <span className="text-ink-soft">{formatDay(e.startsAt)}, {formatTime(e.startsAt)}</span></li>)}</ul>}
       </section>
 
-      {access ? <Space space={`group:${group}`} viewer={viewer} access={access} chatTitle="Discussion" /> : <p className="mt-8 text-ink-soft">{inGroup(group, joined) ? "" : "Join the group to see its discussion and files."}</p>}
+      {access ? <Space space={`group:${group}`} viewer={viewer} access={access} chatTitle="Discussion" fileQuery={fileQuery} /> : <p className="mt-8 text-ink-soft">{inGroup(group, joined) ? "" : "Join the group to see its discussion and files."}</p>}
 
       <section className="mt-8">
         <h2 className="text-2xl font-bold">Members ({members.length})</h2>

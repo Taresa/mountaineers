@@ -184,8 +184,9 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           {space && <Space space={`event:${e.id}`} viewer={viewer} access={space} />}
           {me && (
             <section className="mt-8">
-              <h2 className="text-2xl font-bold">Who&apos;s going ({going.length})</h2>
-              {going.length === 0 ? <p className="mt-2 text-ink-soft">No one yet. Be the first.</p> : <ul className="mt-3 flex flex-wrap gap-2">{going.map((r) => <li key={r.reg.id} className="card px-3 py-1.5"><Person member={r.member} interests /></li>)}</ul>}
+              <h2 className="text-2xl font-bold">Who&apos;s going ({leaders.length + going.length})</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">{leaders.map(({ member }) => <li key={member.id} className="card flex items-center gap-2 px-3 py-1.5"><Person member={member} interests /><span className="pill bg-spruce text-white">{member.id === e.leaderId ? "Leader" : "Co-leader"}</span></li>)}{going.map((r) => <li key={r.reg.id} className="card px-3 py-1.5"><Person member={r.member} interests /></li>)}</ul>
+              {going.length === 0 && <p className="mt-2 text-ink-soft">No one else has signed up yet.</p>}
               {waiting.length > 0 && <p className="mt-3 text-ink-soft">{waiting.length} on the waitlist.</p>}
             </section>
           )}

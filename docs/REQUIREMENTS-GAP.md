@@ -2,7 +2,7 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-22. Trip and event requests, and hiding members-only events from visitors, added. Waitlist ordering, and page titles added.
+**Last updated:** 2026-12-22. Day, week and month calendar with group colors, group descriptions, file search, leaders under "Who's going", and membership status with a renew link added.
 
 **Target:** January 20, 2027, as a branded version tested with made-up member data. See the [roadmap](ROADMAP.md).
 
@@ -15,8 +15,8 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Topic | Requirements | App today |
 |---|---|---|
 | System of record | Salesforce keeps members, memberships, events, schools, approvals and cases. Only the website is replaced. | Its own database with sample data. **Open decision.** |
-| Payment | DonorBox | None |
-| Content and look | The club's real content and its Alpine Field Guide look | Invented content. The club's name and a Green Ring look, not Alpine Field Guide. No club logo yet. Board approval to use the name, logo, wording and photos is still needed. |
+| Payment | DonorBox | None in the app. The profile links to the club's real DonorBox renewal page. |
+| Content and look | The club's real content and its Alpine Field Guide look | Mostly invented content. Group descriptions are rewritten from the club's public Activity Groups page. The club's name and a Green Ring look, not Alpine Field Guide. No club logo yet. Board approval to use the name, logo, wording and photos is still needed. |
 | Sign-in | Real accounts | A role switcher. Google, Microsoft and emailed-link sign-in planned before Jan 20. |
 
 ## Public pages
@@ -45,12 +45,12 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 
 | Requirement | Status | Difference |
 |---|---|---|
-| Calendar filterable by activity | ✅ | |
+| Calendar filterable by activity | ✅ | Day, week and month views, color coded by activity group. Shows upcoming events only. |
 | Members submit trip and event requests | ✅ | Members ask on Open to go (activity, date, time, place, difficulty, note); the group leader passes it to the activity's leaders, who post the event. Meetings can't be requested. |
 | Nine approval routes, and the leader can see the status | ✅ | All nine exist. The role switcher can act as group leader only for Hiking and Clubwide. |
 | Approval publishes the event and notifies subscribers | ✅ | In the app. Phone alerts need OneSignal keys. No email. |
 | Event page with leader, participants and sign-up | ✅ | A full event has a waitlist. Its leaders can change the order, and a freed spot goes to the next in line. |
-| Leader is added as a participant and told of each sign-up | 🟡 | Leaders are told. They're named as leaders, not listed under "Who's going". |
+| Leader is added as a participant and told of each sign-up | ✅ | Leaders and co-leaders are listed first under "Who's going". |
 | Discussion, trip reports and photos on each event | 🟡 ➡️ | Chat and pictures, cleared after a day. No trip reports (phase 5). |
 | Participants follow an event's updates | ✅ | Messages, time or place changes and cancellations |
 
@@ -58,7 +58,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 
 | Requirement | Status | Difference |
 |---|---|---|
-| A page per group with feed, member list and files | 🟡 | All nine. Messages and files are cleared after a day. No polls or likes. |
+| A page per group with feed, member list and files | 🟡 | All nine, each with a description. Files can be searched by name. Messages and files are cleared after a day. No polls or likes. |
 | Join and leave; Conservation stays automatic | ✅ | |
 | Existing discussions and files carry over | ❌ ➡️ | Needs an export from Salesforce |
 
@@ -67,7 +67,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Requirement | Status | Difference |
 |---|---|---|
 | Update contact details and profile | 🟡 ➡️ | Profile and emergency contact. No email, phone or address. |
-| Membership status, expiry and a renew link | 🟡 ➡️ | Type and renewal date. No status or renew link. |
+| Membership status, expiry and a renew link | ✅ | Current or lapsed, the date, and a link to the club's DonorBox page. A renewal there doesn't update the app. |
 | Member documents, resources, discounts | ✅ | Sample text |
 | Activity feed and notifications | 🟡 | A notifications list. No combined feed. |
 

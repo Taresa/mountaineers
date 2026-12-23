@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ageOn, EMPTY_APPLICATION, STEP_OF, toCents, totalCents, validateApplication, type Application } from "./membership";
+import { ageOn, EMPTY_APPLICATION, STEP_OF, toCents, totalCents, validateApplication, type Application, membershipStatus } from "./membership";
 
 const today = "2026-12-21";
 const good: Application = {
@@ -49,4 +49,9 @@ test("money", () => {
   assert.equal(totalCents(good), 5500);
   assert.equal(totalCents({ ...good, isNew: false, category: "household", conservation: "5", other: "10.25" }), 4025);
   assert.deepEqual(errs({ conservation: "4", learning: "lots" }), ["conservation", "learning"]);
+});
+
+test("membership is current through its renewal date", () => {
+  assert.equal(membershipStatus("2027-01-31", "2027-01-31"), "current");
+  assert.equal(membershipStatus("2027-01-31", "2027-02-01"), "lapsed");
 });

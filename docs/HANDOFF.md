@@ -1,14 +1,38 @@
 # Handoff: Spokane Mountaineers (separate app, live)
 
-Updated 2026-12-22. Repo https://github.com/Taresa/spokane-mountaineers (**private** when checked on 2026-12-22; see the content rules below). Live: https://spokane-mountaineers.vercel.app/, with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
+Updated 2026-12-22, evening. Repo https://github.com/Taresa/spokane-mountaineers (**private** when checked on 2026-12-22; see the content rules below). Live: https://spokane-mountaineers.vercel.app/, with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
 
 This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, also public, live at https://mountaineers.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
 
-The live site runs `8ce8865`, and its database was loaded from that commit on 2026-12-22.
-
 ## 0. Start here
 
-`README.md` says what the app does and how to run it. `docs/ROADMAP.md` has what's left, in five phases. `docs/AI.md` covers built and planned AI features. `docs/ROLES.md` says who can do what. `docs/DEPLOY.md` has hosting, the data reset and alerts. `docs/SPEC.md` is the full spec. Sections 1 to 8 below are **historical notes from the spec phase**; where they disagree with this section or those files, the newer ones win.
+**Next: the working session with Jason Adams, Wednesday December 23 at 11:00.** Take [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md) and [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md). The open choice is to rebuild in Go and Datastar on Salesforce, or keep this app and have Jason re-create the issues in the club's GitHub organization.
+
+**Latest changes** (committed on `main` and pushed 2026-12-22 evening)
+
+| Issue | What changed | Main files |
+|---|---|---|
+| #43 | Day, week and month calendar, colored by activity group; event cards use the same colors | `src/components/calendar.tsx`, `src/lib/calendar.ts`, `src/lib/group-colors.ts`, `src/lib/filters.ts` |
+| #52 | Group descriptions, rewritten from the club's public Activity Groups page | `src/content/groups.ts`, `src/app/groups/` |
+| #55 | Group files can be searched by name | `src/components/space.tsx` |
+| #46 | Leaders and co-leaders listed first under "Who's going" | `src/app/events/[id]/page.tsx` |
+| #59 | Current or lapsed status and a renew link on Profile | `src/app/profile/page.tsx`, `src/lib/membership.ts` |
+
+Also updated: two help articles, the gap file and this file. No schema change, so shipping it needs no database reset.
+
+**Stage files by name.** Folders from other work (`salesforce/`, `terraform-provider-googleworkspace/`, `infrastructure/`) appeared in this folder during this session and were gone at the last check. None came from this work; don't commit them if they come back.
+
+**GitHub issues:** #80 and #81 are closed with notes. #34 is open (no sitemap, by the user's choice). #83 is open, asking Jason to confirm. #43, #46, #52, #55 and #59 are untouched; they were written for the Go and Salesforce rebuild, so ask before commenting or closing.
+
+**Before shipping, know that**
+- The renew link opens the club's **real** DonorBox page, which takes real money. The page says so.
+- Group descriptions add club text to the app before Board approval (see the content rules). Pages for individual groups on the club site need sign-in and were not read.
+- The calendar shows upcoming events only, so past days are empty.
+- The lapsed membership state has a unit test but was not seen in a browser.
+
+`README.md` says what the app does and how to run it. `docs/ROADMAP.md` has what's left, in five phases. `docs/REQUIREMENTS-GAP.md` tracks the member site requirements; keep it current (see `AGENTS.md`). `docs/AI.md` covers built and planned AI features. `docs/ROLES.md` says who can do what. `docs/DEPLOY.md` has hosting, the data reset and alerts. `docs/SPEC.md` is the full spec. Sections 1 to 8 below are **historical notes from the spec phase**; where they disagree with this section or those files, the newer ones win.
+
+Another agent session has also edited, committed and pushed in this folder. Run `git status` and `git log` before editing or committing.
 
 Next.js in this repo differs from older versions: read `AGENTS.md` and `node_modules/next/dist/docs/` before writing Next code.
 
@@ -21,31 +45,26 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 - Demo content that people add is cleared after a day. **A production version must keep pictures, files and chat.**
 - Whoever posts an activity can add pictures, and visitors see those (public events only). Visitors never upload. They chat only where the public can register.
 
-**What's built** (on `main` at `8ce8865` and live)
-- Events with filters, sign-ups, waitlist, approval-only trips, public viewing and guest registration.
+**What's built** (on `main`, including the changes above)
+- Events with filters, sign-ups, waitlist that leaders can reorder, approval-only trips, public viewing and guest registration. Members-only events are hidden from visitors.
 - Trip waivers: online, leaders' own, and paper check-off. Co-leaders. Group leaders approve events; officers manage group leaders.
-- Open to go, in-app notices and optional OneSignal.
+- Trip and event requests through Open to go, in-app notices and optional OneSignal.
+- Nine activity groups with pages, following and notifications.
+- Help center with AI answers, and an officer page editor with version history.
 - Resources, leadership and member documents pages; five-year goals with volunteering; school pages.
-- Chat, pictures and files on events and schools.
-- Partner organizations' events, published by officers, linking to their sites.
-- Membership application and officer review.
-
-**Added 2026-12-22, merged to `main` after the live database was reset**
-- Nine activity groups with pages, following and in-app notifications, a help center with AI answers, and an officer page editor with version history.
-- `docs/REQUIREMENTS-GAP.md` tracks the member site requirements. Keep it current (see `AGENTS.md`).
-- The schema gained tables and the groups changed, so **reset the live database right before pushing** (`npm run db:reset:live`), and run `npm run db:reset` locally. Loading the new sample data while the old code is still deployed crashes `/events` and some event pages (the old code doesn't know the Conservation and Chalet activities).
-- To go back to the old data after that, the `8ce8865` reset script stops on the four new tables (`follows`, `group_members`, `notifications`, `page_versions`); they have to be dropped first.
+- Chat (with tagging), pictures and files on events, schools and groups.
+- Partner organizations' events, membership application and officer review.
+- Checks run on pull requests and pushes to `main`. Member pages are marked not to be listed by search engines.
 
 **Never tested**
 - The real AI (no API key has been available): plain-language search and partner page reading.
 - OneSignal (no keys set).
-- The phone layout of the newer pages.
 - "Events from partners" on the live site. It worked against the real feeds locally. A database reset removes what was published.
 
 **How work ships**
-- Commit or push only when the user asks. "Commit and push" has meant: commit on the working branch, push it, fast-forward `main` from the main checkout (`C:/Users/tares/orca/projects/spokane-mountaineers`, use `git -C`), push `main`, then check the live site.
+- Commit or push only when the user asks. A push to `main` deploys through Vercel.
 - **If `src/db/schema.ts` changed, don't push `main` until the live database has been reset.** The user runs `npm run db:reset:live` and types `RESET`; it erases live demo data. Check the new columns exist (read-only, never print `.env.turso` values) before merging.
-- `npm test`, `npx tsc --noEmit`, `npm run lint` and `npm run build` all passed at the last code change (45 tests).
+- `npm test` (71 tests), `npm run typecheck`, `npm run lint` and `npm run build` passed on 2026-12-22.
 
 **Content rules**
 - The club's terms of use bar publishing site information (term 10) and using its content without written Board permission (term 17). Some app pages are rewritten from members-only pages. The user has been told and chose to publish.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GROUP_ABOUT } from "@/content/groups";
 import Link from "next/link";
 import { JoinButton } from "@/components/follow-buttons";
 import { NotForYou } from "@/components/not-for-you";
@@ -24,7 +25,8 @@ export default async function Groups() {
           <li key={g} className="card flex flex-col gap-3 p-5">
             <div>
               <h2 className="text-lg font-bold"><Link href={`/groups/${g}`} className="text-brand-strong underline">{GROUPS[g]}</Link></h2>
-              <p className="mt-1 text-ink-soft">{activitiesIn(g).map((a) => ACTIVITIES[a].label).join(", ")}</p>
+              <p className="mt-1 text-ink-soft">{GROUP_ABOUT[g]}</p>
+              <p className="mt-2 text-sm text-muted">{activitiesIn(g).map((a) => ACTIVITIES[a].label).join(", ")}</p>
             </div>
             <div className="mt-auto flex flex-wrap items-center gap-2">
               {inGroup(g, joined) && <span className="pill bg-brand-soft text-brand-strong">You&apos;re in</span>}

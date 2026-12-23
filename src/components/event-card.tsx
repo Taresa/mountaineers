@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ACTIVITIES, KINDS, levelLabel, type KindKey } from "@/lib/activities";
+import { ACTIVITIES, GROUPS, KINDS, levelLabel, type KindKey } from "@/lib/activities";
 import type { EventRow } from "@/lib/filters";
+import { GROUP_COLORS } from "@/lib/group-colors";
 import { formatDay, formatTime } from "@/lib/pacific";
 
 const LEVEL_STYLE = ["", "bg-brand-soft text-brand-strong", "bg-ice text-ice-ink", "bg-glow-soft text-glow-ink"];
@@ -17,7 +18,7 @@ export function EventCard({ event: e, status }: { event: EventRow; status?: stri
   const [month, day] = date.split(" ");
   const left = e.capacity - e.attending;
   return (
-    <li className="card relative flex gap-4 p-4 transition-colors hover:border-brand has-[:focus-visible]:border-brand sm:gap-5 sm:p-5">
+    <li className={`card relative flex gap-4 border-l-8 ${GROUP_COLORS[ACTIVITIES[e.activity].group].edge} p-4 transition-colors hover:border-brand has-[:focus-visible]:border-brand sm:gap-5 sm:p-5`}>
       <div className="w-14 shrink-0 text-center leading-tight sm:w-16">
         <div className="text-sm font-semibold text-muted">{weekday}</div>
         <div className="font-display text-3xl font-bold">{day}</div>
@@ -33,6 +34,7 @@ export function EventCard({ event: e, status }: { event: EventRow; status?: stri
           {formatTime(e.startsAt)}{e.area && `, ${e.area}`}. {e.externalUrl ? "Listed by" : "Led by"} {e.leaderName}.
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span className={`pill ${GROUP_COLORS[ACTIVITIES[e.activity].group].tint}`}>{GROUPS[ACTIVITIES[e.activity].group]}</span>
           <LevelPill activity={e.activity} level={e.level} />
           {e.kind !== "day" && <span className="pill bg-sunken text-ink-soft">{KINDS[e.kind as KindKey]}</span>}
           {e.mode === "approval" && <span className="pill bg-sunken text-ink-soft">Leader approves</span>}

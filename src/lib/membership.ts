@@ -144,3 +144,9 @@ export function validateApplication(a: Application, today: string): Errors {
   }
   return e;
 }
+
+/** The club's public renewal page. Payments happen there, not in this app. */
+export const RENEW_URL = "https://donorbox.org/spokane-mountaineers-membership";
+
+/** Membership runs through its renewal date. Both dates are "2027-01-31" in Pacific time. */
+export const membershipStatus = (renewsOn: string, today: string): "current" | "lapsed" => (renewsOn >= today ? "current" : "lapsed");

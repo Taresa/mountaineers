@@ -22,7 +22,7 @@ const parse = (q: string) => parseFilter(Object.fromEntries(new URLSearchParams(
 test("a filter survives the trip through the URL", () => {
   const f: EventFilter = {
     q: "mount spokane", activities: ["hiking", "snowshoe"], levels: [1, 3], fits: true, from: "2027-01-01", to: "2027-01-31", days: "weekend",
-    leader: 2, open: true, mine: true, sort: "hardest", view: "calendar", month: "2027-01",
+    leader: 2, open: true, mine: true, sort: "hardest", view: "calendar", month: "2027-01", span: "week", date: "2027-01-08",
   };
   assert.deepEqual(parse(toQuery(f)), f);
   assert.equal(toQuery(EMPTY_FILTER), "");
