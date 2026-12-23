@@ -30,7 +30,7 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 - Partner organizations' events, published by officers, linking to their sites.
 - Membership application and officer review.
 
-**Added 2026-12-22, on branch `feature/requirements-gap`, not merged to `main` or deployed**
+**Added 2026-12-22, merged to `main` after the live database was reset**
 - Nine activity groups with pages, following and in-app notifications, a help center with AI answers, and an officer page editor with version history.
 - `docs/REQUIREMENTS-GAP.md` tracks the member site requirements. Keep it current (see `AGENTS.md`).
 - The schema gained tables and the groups changed, so **reset the live database right before pushing** (`npm run db:reset:live`), and run `npm run db:reset` locally. Loading the new sample data while the old code is still deployed crashes `/events` and some event pages (the old code doesn't know the Conservation and Chalet activities).

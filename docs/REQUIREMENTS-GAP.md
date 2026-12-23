@@ -2,7 +2,7 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-22. The club decisions below were added. Groups, notifications, help and page editing are tested locally but not yet on the live site.
+**Last updated:** 2026-12-22. The club decisions below were added. Groups, notifications, help and page editing are on the live site.
 
 **Target:** January 20, 2027, as a branded version tested with made-up member data. See the [roadmap](ROADMAP.md).
 
