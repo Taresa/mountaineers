@@ -1,7 +1,8 @@
 import type { Member } from "@/db/schema";
 import { ACTIVITIES, GROUPS } from "@/lib/activities";
+import { Avatar } from "./avatar";
 
-type Named = Pick<Member, "firstName" | "lastName" | "officerTitle" | "headsGroups" | "leads" | "interests"> & { guestContact?: string | null };
+type Named = Pick<Member, "firstName" | "lastName" | "officerTitle" | "headsGroups" | "leads" | "interests"> & { id?: number; guestContact?: string | null };
 
 /** Every role someone holds, most senior first. Badges come from the club's records, never from the profile form. */
 export function rolesOf(m: Named) {
@@ -20,6 +21,7 @@ export function Person({ member, interests = false, className = "" }: { member: 
   const extra = member.interests.length - MAX_ICONS;
   return (
     <span className={`inline-flex flex-wrap items-center gap-x-1.5 ${className}`}>
+      {member.id !== undefined && !member.guestContact && <Avatar id={member.id} first={member.firstName} last={member.lastName} />}
       <span className="font-semibold">{member.firstName} {member.lastName}</span>
       {member.guestContact && <span className="text-sm text-muted">(guest)</span>}
       {roles[0] && (

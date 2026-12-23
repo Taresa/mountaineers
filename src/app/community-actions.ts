@@ -5,7 +5,8 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { GOALS } from "@/content/goals";
 import { db, schema } from "@/db";
-import { fileType, MAX_FILE, safeName } from "@/lib/files";
+import { fileType, IMAGE_TYPES, MAX_FILE, safeName } from "@/lib/files";
+import { AVATAR_SPACE, MAX_AVATAR } from "@/lib/avatars";
 import { activityOf, kindOf } from "@/lib/import/parse";
 import { readSources, type SourceReport } from "@/lib/import/run";
 import { pacificParts } from "@/lib/pacific";
@@ -65,6 +66,35 @@ export async function addUpload(space: string, form: FormData): Promise<Result> 
   const [{ total }] = await db.select({ total: sum(uploads.size) }).from(uploads);
   if (Number(total ?? 0) + data.length > MAX_STORED) return fail("The demo's file space is full. It empties within a day.");
   await db.insert(uploads).values({ space, memberId: viewer.member.id, name: safeName(file.name), type, size: data.length, data, createdAt: Date.now() });
+  refresh();
+  return { ok: true };
+}
+
+export async function setAvatar(form: FormData): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member) return fail("Only members have a profile.");
+  const file = form.get("file");
+  if (!(file instanceof File) || !file.size) return fail("Choose a picture.");
+  if (file.size > MAX_AVATAR) return fail("That picture is too large.");
+  const data = Buffer.from(await file.arrayBuffer());
+  const type = fileType(file.name, data);
+  if (!type || !IMAGE_TYPES.includes(type)) return fail("Choose a JPEG, PNG or WebP picture.");
+  await clearOld();
+  const [{ total }] = await db.select({ total: sum(uploads.size) }).from(uploads);
+  if (Number(total ?? 0) + data.length > MAX_STORED) return fail("The demo's file space is full. It empties within a day.");
+  const space = `${AVATAR_SPACE}${member.id}`;
+  await db.transaction(async (tx) => {
+    await tx.delete(uploads).where(eq(uploads.space, space));
+    await tx.insert(uploads).values({ space, memberId: member.id, name: "profile", type, size: data.length, data, createdAt: Date.now() });
+  });
+  refresh();
+  return { ok: true, message: "Picture saved." };
+}
+
+export async function removeAvatar(): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member) return fail("Only members have a profile.");
+  await db.delete(uploads).where(eq(uploads.space, `${AVATAR_SPACE}${member.id}`));
   refresh();
   return { ok: true };
 }

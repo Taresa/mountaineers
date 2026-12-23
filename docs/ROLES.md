@@ -39,6 +39,10 @@ Members and guests can sign the trip waiver online, with an emergency contact an
 
 Whoever leads a trip signs a waiver for it too, from the same event page, and can check off their own paper one.
 
+## Profile pictures
+
+Members add one on Profile. It shows beside their name, with initials when there is none, and only to members. In this demo it clears after a day.
+
 ## Tagging in chats
 
 Members can type @ and a name in any event, school or group chat. The tagged person gets a notification and can read that message, even if the rest of the chat isn't open to them. People hidden from the directory and visitors can't be tagged, and visitors can't tag.

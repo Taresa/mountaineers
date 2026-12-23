@@ -2,7 +2,7 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-22. Day, week and month calendar with group colors, group descriptions, file search, leaders under "Who's going", and membership status with a renew link added.
+**Last updated:** 2026-12-22. Day, week and month calendar with group colors, group descriptions, file search, leaders under "Who's going", and membership status with a renew link added. Profile pictures added.
 
 **Target:** January 20, 2027, as a branded version tested with made-up member data. See the [roadmap](ROADMAP.md).
 
@@ -66,7 +66,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 
 | Requirement | Status | Difference |
 |---|---|---|
-| Update contact details and profile | 🟡 ➡️ | Profile and emergency contact. No email, phone or address. |
+| Update contact details and profile | 🟡 ➡️ | Profile and emergency contact. No email, phone or address.  Profile picture added. |
 | Membership status, expiry and a renew link | ✅ | Current or lapsed, the date, and a link to the club's DonorBox page. A renewal there doesn't update the app. |
 | Member documents, resources, discounts | ✅ | Sample text |
 | Activity feed and notifications | 🟡 | A notifications list. No combined feed. |
