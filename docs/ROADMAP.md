@@ -49,6 +49,7 @@
 
 ### Week 4: club testing
 - A short test script for officers, leaders and members.
+- Security check: follow up with Robert Hule on the Oracle Slack (AI-build-ship channel). He offered an external attack surface scan (a check of what outsiders can reach and probe) at no cost, and can offer deep scanning and penetration testing (a simulated attack) if needed.
 - Accessibility check and phone check.
 - Record what testers report, and fix what blocks them.
 
