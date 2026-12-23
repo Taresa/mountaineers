@@ -35,7 +35,7 @@ export function AskBar({ examples = false }: { examples?: boolean }) {
       </form>
       {examples && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {EXAMPLES.map((x) => <button key={x} type="button" disabled={pending} onClick={() => ask(x)} className="min-h-9 cursor-pointer rounded-full border border-white/35 px-3 text-sm font-medium text-white hover:bg-white/10">{x}</button>)}
+          {EXAMPLES.map((x) => <button key={x} type="button" disabled={pending} onClick={() => ask(x)} className="min-h-9 cursor-pointer rounded-full border border-spruce/35 bg-white px-3 text-sm font-medium text-spruce-deep hover:border-spruce">{x}</button>)}
         </div>
       )}
       <div role="status" className="text-sm">

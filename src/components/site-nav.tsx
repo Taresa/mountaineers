@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { setRole } from "@/app/actions";
 import { ROLE_KEYS, ROLES, type Role } from "@/lib/roles";
 import { EventsLink } from "./last-search";
@@ -39,16 +39,27 @@ export function RoleSwitcher({ role }: { role: Role }) {
 export function MainNav({ links }: { links: { href: string; label: string; count?: number }[] }) {
   const path = usePathname();
   const under = (href: string) => path === href || path.startsWith(`${href}/`);
-  const cls = (on: boolean) => `inline-flex min-h-11 items-center gap-1.5 border-b-3 px-1 font-semibold ${on ? "border-glow text-white" : "border-transparent text-white/80 hover:text-white"}`;
+  const cls = (on: boolean) => `inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 font-bold ${on ? "bg-glow text-ink" : "text-white/85 hover:bg-white/10 hover:text-white"}`;
+  // On a phone the links sit behind a Menu button. Remembering which page it was opened on closes it on the next one.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === path;
+  const waiting = links.reduce((sum, l) => sum + (l.count ?? 0), 0);
   return (
-    <nav aria-label="Main" className="flex flex-wrap gap-x-5">
+    <>
+    <button type="button" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpenOn(open ? null : path)}
+      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-white/40 px-3 font-bold md:hidden">
+      {open ? "Close" : "Menu"}
+      {!open && waiting > 0 && <span className="rounded-full bg-white px-1.5 text-sm text-spruce-deep">{waiting}<span className="sr-only"> waiting</span></span>}
+    </button>
+    <nav id="main-nav" aria-label="Main" onClick={() => setOpenOn(null)} className={`${open ? "grid w-full grid-cols-2" : "hidden"} gap-1 md:flex md:w-auto md:flex-wrap`}>
       <EventsLink className={cls(path.startsWith("/events"))} aria-current={path === "/events" ? "page" : undefined}>Events</EventsLink>
       {links.map((l) => (
         <Link key={l.href} href={l.href} className={cls(under(l.href))} aria-current={path === l.href ? "page" : undefined}>
           {l.label}
-          {!!l.count && <span className="rounded-full bg-glow px-1.5 text-sm text-spruce-deep">{l.count}<span className="sr-only"> waiting</span></span>}
+          {!!l.count && <span className="rounded-full bg-white px-1.5 text-sm text-spruce-deep">{l.count}<span className="sr-only"> waiting</span></span>}
         </Link>
       ))}
     </nav>
+    </>
   );
 }

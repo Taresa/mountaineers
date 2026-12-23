@@ -12,9 +12,10 @@ export default async function Home() {
   const shown = (going.length ? going : events).slice(0, 4);
   return (
     <>
-      <section className="topo -mx-4 -mt-8 px-4 py-12 text-white sm:-mx-6 sm:rounded-b-3xl sm:px-10 sm:py-16">
-        <h1 className="max-w-2xl text-4xl leading-tight font-bold sm:text-5xl">{member ? `Where to next, ${member.firstName}?` : "Find your people outside."}</h1>
-        <p className="mt-3 mb-6 max-w-xl text-lg text-white/85">{member ? "Say what you're in the mood for and we'll set the filters." : "A volunteer-run club for hiking, climbing, skiing, biking and paddling. Come along on a public trip, then join."}</p>
+      <section className="peaks -mx-4 -mt-8 px-4 pt-10 pb-40 text-spruce-deep sm:-mx-6 sm:px-10 sm:pt-12">
+        <h1 className="max-w-2xl text-4xl leading-tight font-bold sm:text-5xl">{member ? `Where to next, ${member.firstName}?` : "Let's go explore"}</h1>
+        {!member && <p className="mt-1 text-lg font-bold">Adventure, Education, Conservation</p>}
+        <p className="mt-3 mb-6 max-w-xl text-lg">{member ? "Say what you're in the mood for and we'll set the filters." : "A volunteer-run club for hiking, climbing, skiing, biking and paddling. Come along on a public trip, then join."}</p>
         <div className="max-w-2xl"><AskBar examples /></div>
       </section>
       <div className="mt-10 flex flex-wrap items-baseline justify-between gap-2">

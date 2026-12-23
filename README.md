@@ -2,7 +2,7 @@
 
 A trips, sign-ups and membership app for an outdoor club, built as a portfolio demo. Members find events that suit them and sign up, trip leaders run their rosters, group leaders approve new events, and officers review membership applications.
 
-> **Not affiliated with any club.** The workflow is modeled on a volunteer-run outdoor club in Spokane. The design and wording are original, and the people, events and distances are invented. Don't plan a real trip from it.
+> **A test version, not yet the club's official site.** The workflow is modeled on a volunteer-run outdoor club in Spokane. The design and wording are original, and the people, events and distances are invented. Don't plan a real trip from it.
 
 There's no sign-in. A role switcher at the top of every page changes who you are: visitor, member, trip leader, group leader or officer.
 

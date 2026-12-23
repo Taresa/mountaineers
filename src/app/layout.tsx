@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { Lato } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AiStatus } from "@/components/ai-status";
@@ -15,12 +15,11 @@ import { canLead, getViewer, isOfficer } from "@/lib/viewer";
 import { eq } from "drizzle-orm";
 import "./globals.css";
 
-const head = Bricolage_Grotesque({ variable: "--font-head", subsets: ["latin"] });
-const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin"] });
+const lato = Lato({ variable: "--font-lato", subsets: ["latin"], weight: ["400", "700", "900"] });
 
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
-  description: "Trips, sign-ups and membership for an outdoor club. A portfolio demo with made-up people and events.",
+  description: "Trips, sign-ups and membership for the Spokane Mountaineers. A test version with made-up people and events.",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -38,15 +37,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   links.push({ href: "/resources", label: "Resources" });
   links.push(m ? { href: "/profile", label: "Profile" } : { href: "/join", label: "Join" });
   return (
-    <html lang="en" className={`${head.variable} ${body.variable} h-full antialiased`}>
+    <html lang="en" className={`${lato.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:p-3">Skip to content</a>
         <header>
           <RoleSwitcher role={viewer.role} />
-          <div className="topo text-white">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 py-2.5 sm:px-6">
-              <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-2xl font-bold tracking-tight">
-                <svg viewBox="4 4 24 25" aria-hidden className="h-8 w-7"><path d="M7 26h16l-13-7h12l-8-6h6l-4-6" fill="none" stroke="var(--color-glow)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <div className="bg-spruce text-white">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 md:gap-x-8 md:gap-y-1 sm:px-6">
+              <Link href="/" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 font-display text-lg leading-tight font-black tracking-tight sm:text-2xl md:flex-none">
+                {/* Stands in for the club badge until we have the logo file. */}
+                <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full border-4 border-glow bg-white text-[0.625rem] font-bold tracking-normal text-spruce">logo</span>
                 {APP_NAME}
               </Link>
               <MainNav links={links} />
@@ -57,7 +57,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </header>
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
         <footer className="border-t border-line bg-surface">
-          <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">Portfolio demo, not affiliated with any club. The people, events, distances and conditions are made up, so don&apos;t use them to plan a real trip.</p>
+          <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">A test version, not yet the club&apos;s official site. The people, events, distances and conditions are made up, so don&apos;t use them to plan a real trip.</p>
         </footer>
       </body>
     </html>
