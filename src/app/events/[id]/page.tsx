@@ -8,14 +8,12 @@ import { BackToResults } from "@/components/last-search";
 import { AddPerson, CoLeaderRemove } from "@/components/leader-actions";
 import { Person } from "@/components/person";
 import { Space } from "@/components/space";
-import { ACTIVITIES, activitiesFor, GROUPS, isLeading, KINDS, levelWarning } from "@/lib/activities";
+import { ACTIVITIES, activitiesFor, essentialsFor, GROUPS, isLeading, KINDS, levelWarning } from "@/lib/activities";
 import { formatDay, formatLongDay, formatTime, pacificParts } from "@/lib/pacific";
 import { getEvent, getRoster, lastEmergencyContact, listMembers } from "@/lib/queries";
 import { spaceAccess } from "@/lib/spaces";
 import { onPaper, type Waiver } from "@/lib/waiver";
 import { canAddLeaders, canManage, canReview, getViewer } from "@/lib/viewer";
-
-const ESSENTIALS = ["Water and extra food", "Warm and waterproof layers", "Map and compass", "Headlamp and spare batteries", "Sun protection", "First aid kit", "Fire starter", "Knife", "Whistle", "Emergency shelter"];
 
 function WaiverStatus({ waiver }: { waiver: Waiver | null }) {
   if (!waiver) return <p className="text-sm font-medium text-glow-ink">Waiver missing: sign on paper at the meeting spot</p>;
@@ -113,7 +111,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
     e.parking ? ["Parking", e.parking] : null,
     e.permit ? ["Permit", e.permit] : null,
   ].filter((f) => f !== null);
-  const gear = [e.gear.length ? { name: "For this event", items: e.gear } : null, e.essentials ? { name: "The essentials", items: ESSENTIALS } : null].filter((g) => g !== null);
+  const gear = [e.gear.length ? { name: "For this event", items: e.gear } : null, e.essentials ? essentialsFor(e.activity) : null].filter((g) => g !== null);
 
   return (
     <>
