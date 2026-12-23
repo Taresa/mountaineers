@@ -113,6 +113,10 @@ async function rollDemoOpenings(today: string) {
 }
 
 /** Every upcoming "open to go" request: who's in, whether leaders were called, and any trip that already covers it. */
+// This is a public demo, so what someone typed stops showing after a day.
+const details = (o: typeof openings.$inferSelect) =>
+  o.detailsAt && o.detailsAt > Date.now() - 86_400_000 ? { place: o.place, level: o.level, note: o.note } : { place: "", level: 0, note: "" };
+
 export const openSlots = cache(async () => {
   const today = pacificParts(Date.now()).date;
   await rollDemoOpenings(today);
@@ -122,13 +126,13 @@ export const openSlots = cache(async () => {
     db.select().from(events).where(and(inArray(events.status, ["approved", "pending"]), isNull(events.externalUrl), gt(events.startsAt, Date.now()))).orderBy(asc(events.startsAt)),
   ]);
   const called = new Map(calls.map((c) => [slotKey(c), c]));
-  return groupOpenings(rows.map(({ o, m }) => ({ activity: o.activity, date: o.date, slot: o.slot, memberId: m.id, name: `${m.firstName} ${m.lastName}`, hidden: m.hidden }))).map((g) => {
+  return groupOpenings(rows.map(({ o, m }) => ({ activity: o.activity, date: o.date, slot: o.slot, memberId: m.id, name: `${m.firstName} ${m.lastName}`, hidden: m.hidden, ...details(o) }))).map((g) => {
     const call = called.get(slotKey(g));
     const event = planned.find((e) => {
       const start = pacificParts(e.startsAt);
       return e.activity === g.activity && start.date === g.date && inSlot(g.slot, start.time);
     });
-    return { ...g, calledAt: call?.sentAt ?? null, calledBy: call?.sentBy ?? null, event: event ?? null };
+    return { ...g, asked: g.rows.some((r) => r.place || r.level || r.note), calledAt: call?.sentAt ?? null, calledBy: call?.sentBy ?? null, event: event ?? null };
   });
 });
 

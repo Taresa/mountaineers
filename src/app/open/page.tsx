@@ -3,7 +3,7 @@ import Link from "next/link";
 import { NotForYou } from "@/components/not-for-you";
 import { CallButton, NameToggle, OpeningForm } from "@/components/opening-actions";
 import { ACTIVITIES, GROUPS } from "@/lib/activities";
-import { canCall, leadersFor, SLOTS, slotKey, THRESHOLD } from "@/lib/openings";
+import { canCall, describe, leadersFor, SLOTS, slotKey, THRESHOLD } from "@/lib/openings";
 import { addDays, formatDate, formatDay, pacificParts } from "@/lib/pacific";
 import { allMembers, openSlots } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";
@@ -18,7 +18,7 @@ export default async function OpenToGo() {
   return (
     <>
       <h1 className="text-3xl font-bold">Open to go</h1>
-      <p className="mt-2 max-w-prose text-ink-soft">Say when you&apos;d be up for something, or add your name to someone else&apos;s. At {THRESHOLD} people, the group leader can ask the activity&apos;s leaders to take you out.</p>
+      <p className="mt-2 max-w-prose text-ink-soft">Ask for a trip or event, or add your name to someone else&apos;s. The group leader can ask the activity&apos;s leaders once a request says what you want, or once {THRESHOLD} people are in.</p>
       <OpeningForm today={today} last={addDays(today, 90)} />
       {slots.length === 0 && <p className="mt-6 text-ink-soft">Nobody has posted a date yet. Be the first.</p>}
       <ul className="mt-6 space-y-3">
@@ -37,11 +37,18 @@ export default async function OpenToGo() {
                 <span className={`pill ${count >= THRESHOLD ? "bg-glow-soft text-glow-ink" : "bg-sunken"}`}>{count >= THRESHOLD ? `${count} people` : `${count} of ${THRESHOLD}`}</span>
               </div>
               <p className="mt-2 text-ink-soft">{s.rows.map((r) => (r.memberId === me.id ? "You" : r.hidden ? "A member not in the directory" : r.name)).join(", ")}</p>
+              {s.asked && (
+                <ul className="mt-2 space-y-1">
+                  {s.rows.filter((r) => r.place || r.level || r.note).map((r) => (
+                    <li key={r.memberId} className="break-words"><span className="font-semibold">{r.memberId === me.id ? "You" : r.hidden ? "A member" : r.name}:</span> {describe(activity, r)}</li>
+                  ))}
+                </ul>
+              )}
               {s.event && <p className="mt-2 font-medium">{s.event.status === "approved" ? "On the calendar:" : "A leader has posted this, waiting for review:"} <Link href={`/events/${s.event.id}`} className="text-brand-strong underline">{s.event.title}</Link></p>}
               {s.calledAt && <p className="mt-2 font-medium text-brand-strong">{GROUPS[activity.group]} leaders were asked on {formatDay(s.calledAt)}.</p>}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <NameToggle slot={{ activity: s.activity, date: s.date, slot: s.slot }} mine={s.rows.some((r) => r.memberId === me.id)} what={what} />
-                {leaders.length > 0 && canCall(me, { activity: s.activity, count, called: !!s.calledAt, covered: !!s.event }) && (
+                {leaders.length > 0 && canCall(me, { activity: s.activity, count, asked: s.asked, called: !!s.calledAt, covered: !!s.event }) && (
                   <CallButton slot={{ activity: s.activity, date: s.date, slot: s.slot }} label={`Notify ${leaders.length} ${activity.label.toLowerCase()} ${leaders.length === 1 ? "leader" : "leaders"}`} what={what} />
                 )}
               </div>

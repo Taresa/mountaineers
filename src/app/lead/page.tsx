@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { NotForYou } from "@/components/not-for-you";
 import { ACTIVITIES, activitiesFor } from "@/lib/activities";
-import { SLOTS, slotKey } from "@/lib/openings";
+import { describe, SLOTS, slotKey } from "@/lib/openings";
 import { formatDate, formatDay, formatTime } from "@/lib/pacific";
 import { allMembers, callsFor, eventsLedBy } from "@/lib/queries";
 import { canLead, getViewer } from "@/lib/viewer";
@@ -28,7 +28,10 @@ export default async function Lead() {
               const sender = people.find((p) => p.id === c.calledBy);
               return (
                 <li key={slotKey(c)} className="card flex flex-wrap items-center justify-between gap-4 bg-glow-soft p-5">
-                  <p className="min-w-0 font-medium">{sender?.firstName} {sender?.lastName}: {c.rows.length} {c.rows.length === 1 ? "person wants" : "people want"} to go {ACTIVITIES[c.activity].label.toLowerCase()} on {formatDate(c.date)}, {SLOTS[c.slot].label.toLowerCase()}. Can you take a group out?</p>
+                  <div className="min-w-0 font-medium">
+                    <p>{sender?.firstName} {sender?.lastName}: {c.rows.length} {c.rows.length === 1 ? "person wants" : "people want"} {ACTIVITIES[c.activity].label.toLowerCase()} on {formatDate(c.date)}, {SLOTS[c.slot].label.toLowerCase()}. Can you lead it?</p>
+                    {c.rows.filter((r) => r.place || r.level || r.note).map((r) => <p key={r.memberId} className="mt-1 font-normal break-words">{describe(ACTIVITIES[c.activity], r)}</p>)}
+                  </div>
                   <Link href={`/events/new?activity=${c.activity}&date=${c.date}&slot=${c.slot}`} className="btn btn-primary">Post this trip<span className="sr-only">: {ACTIVITIES[c.activity].label}, {formatDate(c.date)}</span></Link>
                 </li>
               );

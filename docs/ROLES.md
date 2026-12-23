@@ -30,7 +30,7 @@ The person who creates an event, or its group leader, answers two questions. Off
 
 | Question | Members only | The public |
 |---|---|---|
-| Who can view it? | Visitors see just the title, date and area | Visitors see the details |
+| Who can view it? | Visitors see only that it's members-only | Visitors see the details |
 | Who can register for it? | Members | Visitors too, as guests, with a name and email |
 
 Public registration needs public viewing. New events start as members only.
@@ -41,16 +41,18 @@ Whoever leads a trip signs a waiver for it too, from the same event page, and ca
 
 ## Open to go
 
-Members say which activity they're up for, on what date, and whether morning, afternoon, evening or all day. Other members see the names and can add their own. People hidden from the directory appear as "A member not in the directory". Names with the same activity, date and time frame count together.
+Members say which activity they're up for (trips, social or service events), on what date, and whether morning, afternoon, evening or all day. Other members see the names and can add their own. People hidden from the directory appear as "A member not in the directory". Names with the same activity, date and time frame count together.
 
-At five names, the head of that activity group gets a button that notifies everyone else who leads the activity. It works once per request, and not if a trip of that activity is already posted for that date and time. Those leaders see it under "Leaders wanted" on My trips, with a shortcut to post the trip. No email is sent. If OneSignal is set up (see DEPLOY.md), those leaders also get a phone or desktop alert, as does a new co-leader.
+A member can add where, how hard and what they have in mind. That makes it a request: the group head is told and doesn't have to wait for five names. What was typed stops showing after a day.
+
+For a request, or at five names, the head of that activity group gets a button that notifies everyone else who leads the activity. It works once per request, and not if a trip of that activity is already posted for that date and time. Those leaders see it under "Leaders wanted" on My trips, with a shortcut to post the trip. No email is sent. If OneSignal is set up (see DEPLOY.md), those leaders also get a phone or desktop alert, as does a new co-leader.
 
 ## At a glance
 
 | Action | Visitor | Member | Trip leader | Group leader | Officer |
 |---|---|---|---|---|---|
 | See public events, filter and search | Yes | Yes | Yes | Yes | Yes |
-| See members-only events | Title, date and area, by direct link | Yes | Yes | Yes | Yes |
+| See members-only events | Only that it's members-only, by direct link | Yes | Yes | Yes | Yes |
 | See who's going | No, only spots left | Yes | Yes | Yes | Yes |
 | Sign up or join a waitlist | As a guest, if the public can register | Yes | Yes | Yes | Yes |
 | Cancel own spot | No | Yes | Yes | Yes | Yes |

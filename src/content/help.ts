@@ -22,6 +22,8 @@ export const ARTICLES: Article[] = [
     ["Open Profile.", "Change your introduction, interests, levels, emergency contact or directory listing.", "Save. Your membership type and renewal date are shown at the top."]),
   a("join-club", "Apply for membership", "For visitors.", "apply join club membership dues fee member",
     ["Switch to Visitor and open Join.", "Choose a membership type and fill in the form.", "An officer reviews the application."], "This demo takes no payment."),
+  a("request-trip", "Ask for a trip or event", "For members.", "request trip event ask open to go leader idea",
+    ["Open Open to go.", "Choose the activity, date and time.", "Add where, how hard and what you have in mind, then add your name.", "The group leader can ask the activity's leaders. Watch this page or Notifications."], "What you type in this demo is cleared after a day."),
   a("edit-pages", "Edit a school or club page", "For officers.", "edit page school content version history restore editor",
     ["Switch to Officer and open the page you want to change.", "Choose Edit this page.", "Change the text, then save. Earlier versions are listed below the form and can be restored."], "Edits in this demo are cleared after a day."),
 ];

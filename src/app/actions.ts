@@ -303,14 +303,37 @@ const SlotShape = z.object({
   slot: z.enum(SLOT_KEYS as [SlotKey, ...SlotKey[]]),
 });
 
-export async function addOpening(input: Slot): Promise<Result> {
+const DetailShape = z.object({
+  place: z.string().trim().max(80).default(""),
+  level: z.number().int().min(0).max(3).default(0),
+  note: z.string().trim().max(300).default(""),
+});
+
+/** Adds a name. With a place, difficulty or note it's a request, and the group leader is told. */
+export async function addOpening(input: Slot & { place?: string; level?: number; note?: string }): Promise<Result> {
   const { member } = await getViewer();
   if (!member) return fail("Join the club to add your name.");
   const parsed = SlotShape.safeParse(input);
   if (!parsed.success || parsed.data.date < today() || parsed.data.date > addDays(today(), 90)) return fail("Choose a date in the next 90 days.");
-  const added = await db.insert(openings).values({ memberId: member.id, ...parsed.data }).onConflictDoNothing().returning({ id: openings.id });
+  const more = DetailShape.safeParse(input);
+  if (!more.success) return fail("Shorten what you typed and try again.");
+  const s = parsed.data;
+  const { place, note } = more.data;
+  const level = ACTIVITIES[s.activity].levels ? more.data.level : 0;
+  const asked = !!(place || level || note);
+  const insert = db.insert(openings).values({ memberId: member.id, ...s, place, level, note, detailsAt: asked ? Date.now() : null });
+  // Sending details again for your own name replaces them.
+  const added = await (asked
+    ? insert.onConflictDoUpdate({ target: [openings.memberId, openings.activity, openings.date, openings.slot], set: { place, level, note, detailsAt: Date.now() } })
+    : insert.onConflictDoNothing()
+  ).returning({ id: openings.id });
+  if (asked) {
+    const heads = (await allMembers()).filter((m) => m.headsGroups.includes(ACTIVITIES[s.activity].group));
+    await notify(heads.map((m) => m.id), member.id, `${member.firstName} ${member.lastName} asked for ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open");
+  }
   refresh();
-  return added.length ? { ok: true } : fail("Your name is already on that one.");
+  if (!added.length) return fail("Your name is already on that one.");
+  return asked ? { ok: true, message: "Request sent." } : { ok: true };
 }
 
 export async function removeOpening(input: Slot): Promise<Result> {
@@ -330,11 +353,15 @@ export async function callLeaders(input: Slot): Promise<Result> {
   if (!member || !parsed.success) return fail("That request can't be found.");
   const s = parsed.data;
   const found = (await openSlots()).find((o) => slotKey(o) === slotKey(s));
-  if (!found || !canCall(member, { activity: s.activity, count: found.rows.length, called: !!found.calledAt, covered: !!found.event })) return fail("This one can't be sent right now.");
+  if (!found || !canCall(member, { activity: s.activity, count: found.rows.length, asked: found.asked, called: !!found.calledAt, covered: !!found.event })) return fail("This one can't be sent right now.");
   const leaders = leadersFor(await allMembers(), s.activity, member.id);
   if (!leaders.length) return fail("Nobody else leads this activity yet.");
   const sent = await db.insert(leaderCalls).values({ ...s, sentBy: member.id, sentAt: Date.now() }).onConflictDoNothing().returning({ id: leaderCalls.id });
-  if (sent.length) await push(leaders.map((l) => l.id), "Leaders wanted", `${found.rows.length} people want to go ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/lead");
+  if (sent.length) {
+    const count = found.rows.length === 1 ? "1 person wants" : `${found.rows.length} people want`;
+    await push(leaders.map((l) => l.id), "Leaders wanted", `${count} ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/lead");
+    await notify(found.rows.map((r) => r.memberId), member.id, `Leaders were asked about ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open");
+  }
   refresh();
   return { ok: true };
 }

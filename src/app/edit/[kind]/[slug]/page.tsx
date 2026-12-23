@@ -30,6 +30,7 @@ export default async function Edit({ params }: PageProps<"/edit/[kind]/[slug]">)
               const when = `${formatDay(v.createdAt)}, ${formatTime(v.createdAt)}`;
               return <li key={v.id} className="card flex flex-wrap items-center justify-between gap-2 p-3"><span>{when}, by {v.first} {v.last}{i === 0 && <span className="pill ml-2 bg-brand-soft text-brand-strong">Current</span>}</span>{i > 0 && <RestoreButton kind={kind} slug={slug} id={v.id} when={when} />}</li>;
             })}
+            <li className="card flex flex-wrap items-center justify-between gap-2 p-3"><span>Original text</span><RestoreButton kind={kind} slug={slug} id={0} when="before any edit" /></li>
           </ul>
         )}
       </section>

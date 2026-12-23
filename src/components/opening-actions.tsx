@@ -9,10 +9,14 @@ import { useAction } from "./action-form";
 export function OpeningForm({ today, last }: { today: string; last: string }) {
   const { pending, run, message } = useAction();
   const [slot, setSlot] = useState<Slot>({ activity: OPENING_ACTIVITIES[0], date: "", slot: "morning" });
+  const [place, setPlace] = useState("");
+  const [level, setLevel] = useState(0);
+  const [note, setNote] = useState("");
+  const levels = ACTIVITIES[slot.activity].levels;
   return (
-    <form className="card mt-6 p-5" onSubmit={(e) => { e.preventDefault(); run(() => addOpening(slot)); }}>
-      <h2 className="text-xl font-bold">I&apos;m open to going</h2>
-      <div className="mt-3 grid gap-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+    <form className="card mt-6 p-5" onSubmit={(e) => { e.preventDefault(); run(() => addOpening({ ...slot, place, level: levels ? level : 0, note })); }}>
+      <h2 className="text-xl font-bold">Ask for a trip or event</h2>
+      <div className="mt-3 grid gap-4 sm:grid-cols-3 sm:items-end">
         <label className="block font-semibold">Activity
           <select value={slot.activity} onChange={(e) => setSlot({ ...slot, activity: e.target.value as Slot["activity"] })} className="field mt-1">{OPENING_ACTIVITIES.map((a) => <option key={a} value={a}>{ACTIVITIES[a].label}</option>)}</select>
         </label>
@@ -22,9 +26,22 @@ export function OpeningForm({ today, last }: { today: string; last: string }) {
         <label className="block font-semibold">Time
           <select value={slot.slot} onChange={(e) => setSlot({ ...slot, slot: e.target.value as Slot["slot"] })} className="field mt-1">{SLOT_KEYS.map((k) => <option key={k} value={k}>{SLOTS[k].label}</option>)}</select>
         </label>
-        <button type="submit" disabled={pending} className="btn btn-primary">{pending ? "Adding…" : "Add my name"}</button>
       </div>
-      <p className="mt-2 text-sm text-muted">Other members see your name. It isn&apos;t a sign-up for anything.</p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <label className="block font-semibold">Where <span className="font-normal text-muted">(optional)</span>
+          <input value={place} onChange={(e) => setPlace(e.target.value)} maxLength={80} className="field mt-1" />
+        </label>
+        {levels && (
+          <label className="block font-semibold">Difficulty
+            <select value={level} onChange={(e) => setLevel(Number(e.target.value))} className="field mt-1"><option value={0}>Any</option>{levels.map((l, i) => <option key={l} value={i + 1}>{l}</option>)}</select>
+          </label>
+        )}
+        <label className="block font-semibold sm:col-span-2">What you have in mind <span className="font-normal text-muted">(optional)</span>
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} className="field mt-1" />
+        </label>
+      </div>
+      <button type="submit" disabled={pending} className="btn btn-primary mt-4">{pending ? "Adding…" : "Add my name"}</button>
+      <p className="mt-2 text-sm text-muted">Other members see your name and what you write. It isn&apos;t a sign-up for anything. This is a public demo, so share nothing personal.</p>
       {message}
     </form>
   );

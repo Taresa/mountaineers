@@ -39,6 +39,17 @@ export async function getSchool(slug: string): Promise<(SchoolContent & { slug: 
 
 export const listSchools = async () => (await Promise.all(SCHOOLS.map((s) => getSchool(s.slug)))).filter((s) => s !== null);
 
+/** The text shipped with the app, before any edit. */
+export function original(kind: EditKind, slug: string): EditableContent | null {
+  if (kind === "school") {
+    const s = SCHOOLS.find((x) => x.slug === slug);
+    return s ? shipped(s) : null;
+  }
+  if (!Object.hasOwn(PAGES, slug)) return null;
+  const p = PAGES[slug];
+  return { title: p.title, intro: p.intro, sections: sections(p.sections) };
+}
+
 export async function editable(kind: EditKind, slug: string): Promise<EditableContent | null> {
   if (kind === "school") {
     const s = await getSchool(slug);

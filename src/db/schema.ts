@@ -100,6 +100,11 @@ export const openings = sqliteTable(
     date: text("date").notNull(),
     slot: text("slot").$type<SlotKey>().notNull(),
     seeded: bool("seeded").notNull().default(false),
+    /** What this person is asking for. All optional; level 0 means any. */
+    place: text("place").notNull().default(""),
+    level: integer("level").notNull().default(0),
+    note: text("note").notNull().default(""),
+    detailsAt: ms("details_at"),
   },
   (t) => [uniqueIndex("openings_member_slot").on(t.memberId, t.activity, t.date, t.slot)],
 );

@@ -27,7 +27,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const m = viewer.member;
   const links: { href: string; label: string; count?: number }[] = [{ href: "/schools", label: "Schools" }];
   if (m) {
-    const ready = (await openSlots()).filter((s) => canCall(m, { activity: s.activity, count: s.rows.length, called: !!s.calledAt, covered: !!s.event }));
+    const ready = (await openSlots()).filter((s) => canCall(m, { activity: s.activity, count: s.rows.length, asked: s.asked, called: !!s.calledAt, covered: !!s.event }));
     links.push({ href: "/open", label: "Open to go", count: ready.length }, { href: "/members", label: "Members" });
   }
   if (m && (canLead(viewer) || (await eventsLedBy(m.id)).length)) links.push({ href: "/lead", label: "My trips", count: (await callsFor(m)).length });

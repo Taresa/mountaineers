@@ -41,11 +41,10 @@
 
 ### Week 3: access and keeping data
 - Access control tied to the signed-in account, including who may switch roles and manage officers.
-- Visitors no longer see members-only event details by direct link.
 - Keep pictures, files, chat, notifications and page versions permanently, with file storage and backups.
 - Reporting and removing messages, including visitors'.
 - Turn on the real AI (API key) and phone alerts (OneSignal keys), and test both.
-- Members can submit trip requests. Leaders are listed under "Who's going".
+- Leaders are listed under "Who's going".
 - Apply link and active setting on school pages.
 
 ### Week 4: club testing

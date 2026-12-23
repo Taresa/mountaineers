@@ -2,7 +2,7 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-22. The club decisions below were added. Groups, notifications, help and page editing are on the live site.
+**Last updated:** 2026-12-22. Trip and event requests, and hiding members-only events from visitors, added.
 
 **Target:** January 20, 2027, as a branded version tested with made-up member data. See the [roadmap](ROADMAP.md).
 
@@ -26,7 +26,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Content pages that non-technical staff can edit | 🟡 ➡️ | Officers can edit the resource pages that share one layout (mission, benefits, Chalet, history and others) with version history. Home, leadership, documents, links and goals are still edited in code. No 100 years, privacy, wildfire relief or Slack pages (planned before Jan 20). No image library. |
 | School pages built from records, with sections, apply link, active status | 🟡 | Officers can edit fields and sections. No apply link or active/inactive setting. |
 | Leadership page built from the live roster | ❌ ➡️ | A fixed, invented list |
-| Public events showing only approved public fields | 🟡 ➡️ | Visitors also see the title, date and area of a members-only event by direct link. Fix planned before Jan 20. |
+| Public events showing only approved public fields | ✅ | A members-only event shows visitors nothing about it, including in link previews |
 | Search titles and descriptions for every page | ⏸️ | Some pages have them. No sitemap. |
 | Old `/s/...` addresses redirect | ❌ ➡️ | Needed when this replaces the real site, after Jan 20 |
 
@@ -46,7 +46,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Requirement | Status | Difference |
 |---|---|---|
 | Calendar filterable by activity | ✅ | |
-| Members submit trip and event requests | 🟡 | Only people who lead trips, and officers, can post |
+| Members submit trip and event requests | ✅ | Members ask on Open to go (activity, date, time, place, difficulty, note); the group leader passes it to the activity's leaders, who post the event. Meetings can't be requested. |
 | Nine approval routes, and the leader can see the status | ✅ | All nine exist. The role switcher can act as group leader only for Hiking and Clubwide. |
 | Approval publishes the event and notifies subscribers | ✅ | In the app. Phone alerts need OneSignal keys. No email. |
 | Event page with leader, participants and sign-up | ✅ | |

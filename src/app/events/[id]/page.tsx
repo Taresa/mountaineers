@@ -39,6 +39,8 @@ export async function generateMetadata({ params }: PageProps<"/events/[id]">): P
   const row = await load(params);
   if (typeof row === "string") return { title: "Event not found" };
   const { event: e } = row;
+  // A members-only event tells outsiders nothing, including in a link preview.
+  if (!row.viewer.member && !e.isPublic) return { title: "Members-only event" };
   // Link previews reach people outside the club, so they carry only title, date and area.
   const description = `${formatDay(e.startsAt)} in ${e.area}`;
   return { title: e.title, description, openGraph: { title: e.title, description, type: "website" } };
@@ -77,9 +79,8 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
       <>
         <BackToResults path={path} />
         <section className="card mt-4 max-w-2xl p-6">
-          <h1 className="text-3xl font-bold"><span aria-hidden>{activity.emoji}</span> {e.title}</h1>
-          <p className="mt-2 text-lg text-ink-soft">{formatLongDay(e.startsAt)}, {e.area}</p>
-          <p className="mt-4">This trip is for members. Join the club to see the details and sign up.</p>
+          <h1 className="text-3xl font-bold">Members-only event</h1>
+          <p className="mt-4">Join the club to see the details and sign up.</p>
           <Link href="/join" className="btn btn-primary mt-4">Apply for membership</Link>
         </section>
       </>

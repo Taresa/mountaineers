@@ -38,7 +38,13 @@ test("a trip covers a time frame by when it starts", () => {
   assert.equal(inSlot("day", "18:00"), true);
 });
 
-test("clubwide activities aren't offered", () => {
-  assert.ok(!OPENING_ACTIVITIES.includes("social"));
+test("a described request doesn't wait for five names", () => {
+  assert.equal(canCall(theo, { ...ready, count: 1, asked: true }), true);
+  assert.equal(canCall(theo, { ...ready, count: 1, asked: true, called: true }), false);
+});
+
+test("social and service events can be asked for, meetings can't", () => {
+  assert.ok(OPENING_ACTIVITIES.includes("social"));
+  assert.ok(!OPENING_ACTIVITIES.includes("meetings"));
   assert.ok(OPENING_ACTIVITIES.includes("snowshoe"));
 });
