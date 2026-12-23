@@ -21,7 +21,7 @@ If time is short, ask the first section.
 
 6. Which edition and licenses does the club have, including any free nonprofit or integration licenses?
    - Answer:
-7. Which objects and custom fields hold members, memberships, events, sign-ups and schools?
+7. Which objects and custom fields hold members, memberships, events, sign-ups and schools? Can we get the full field list by December 30? The repository holds only some of them.
    - Answer:
 8. What runs automatically inside Salesforce (approvals, emails, DonorBox sync) and must keep working?
    - Answer:
@@ -71,4 +71,11 @@ If time is short, ask the first section.
 26. Anyone tagged in a chat can read that message, even outside the group. Is that acceptable to the club?
     - Answer:
 27. If January 20 gets tight, which can wait: Open to go, five-year goals, partner events, page editing, AI search and AI help?
+    - Answer:
+
+## From the club's repositories (ask early: these affect the build)
+
+28. Will the Go app read and write Salesforce records directly, or will you add web service endpoints in Apex? The existing code serves Salesforce screens.
+    - Answer:
+29. Should the Go app's code go in the club's GitHub organization, and should it be hosted on Google Cloud?
     - Answer:
