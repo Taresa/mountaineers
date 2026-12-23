@@ -27,6 +27,10 @@ AI is off unless a key is set, and the header says which mode you're in. With it
 
 Difficulty ratings are advice too. If a trip is rated above your level you see a note, and so does the leader, but you can still sign up.
 
+## Phone and desktop alerts
+
+Mountaineers uses [OneSignal](https://onesignal.com), and so does [Save the Noms](https://github.com/Taresa/save-the-noms). It sends an alert when a group leader asks for trip leaders, and when someone is added as a co-leader. Sending needs OneSignal keys (see [docs/DEPLOY.md](docs/DEPLOY.md)). Without them, those notices still show inside the app.
+
 ## Run it
 
 Needs Node 22 or later.
