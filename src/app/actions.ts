@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -17,6 +17,7 @@ import { addDays, formatDate, pacificParts, pacificToMs } from "@/lib/pacific";
 import { allMembers, getEvent, openSlots, upcomingEvents } from "@/lib/queries";
 import { isRole } from "@/lib/roles";
 import { checkWaiver, onPaper, type WaiverInput } from "@/lib/waiver";
+import { audience, followers, leadersOf, notify } from "@/lib/notify";
 import { push } from "@/lib/push";
 import { canAddLeaders, canLead, canManage, canReview, getViewer, isOfficer } from "@/lib/viewer";
 
@@ -40,10 +41,26 @@ const countAttending = (tx: Tx, eventId: number) => tx.$count(registrations, and
 /** Gives free spots to the people who have waited longest. */
 async function fillFromWaitlist(tx: Tx, eventId: number, capacity: number) {
   const free = capacity - (await countAttending(tx, eventId));
-  if (free <= 0) return;
-  const next = await tx.select({ id: registrations.id }).from(registrations)
+  if (free <= 0) return [];
+  const next = await tx.select({ id: registrations.id, memberId: registrations.memberId }).from(registrations)
     .where(and(eq(registrations.eventId, eventId), eq(registrations.status, "waitlist"))).orderBy(asc(registrations.signedUpAt), asc(registrations.id)).limit(free);
   for (const r of next) await tx.update(registrations).set({ status: "attending" }).where(eq(registrations.id, r.id));
+  return next.map((r) => r.memberId);
+}
+
+/** Tells an event's leaders that someone signed up. */
+async function tellLeaders(eventId: number, memberId: number | null, who: string, status: string) {
+  const row = await getEvent(eventId);
+  if (!row) return;
+  const did = status === "requested" ? "asked to join" : status === "waitlist" ? "joined the waitlist for" : "signed up for";
+  await notify(leadersOf(row.event), memberId, `${who} ${did} ${row.event.title}.`, `/events/${eventId}`);
+}
+
+/** Tells the people who moved off the waitlist. */
+async function tellPromoted(eventId: number, memberIds: number[]) {
+  if (!memberIds.length) return;
+  const row = await getEvent(eventId);
+  if (row) await notify(memberIds, null, `A spot opened up. You're now going to ${row.event.title}.`, `/events/${eventId}`);
 }
 
 // This is a public demo with no sign-in, so what visitors type is cleared out a day later.
@@ -58,6 +75,7 @@ export async function signUp(eventId: number, note: string, waiverInput: WaiverI
   const checked = waiverInput ? checkWaiver(waiverInput, `${member.firstName} ${member.lastName}`, Date.now()) : null;
   if (checked && !checked.ok) return fail(checked.error);
   if (checked) await clearOldSignatures();
+  let signedAs = "";
   const result = await db.transaction(async (tx): Promise<Result> => {
     const [e] = await tx.select().from(events).where(eq(events.id, eventId));
     if (!e || e.status !== "approved" || e.externalUrl) return fail("This event isn't open for sign-ups.");
@@ -70,8 +88,10 @@ export async function signUp(eventId: number, note: string, waiverInput: WaiverI
     const values = { status, note: note.trim().slice(0, 300), signedUpAt: Date.now(), ...(checked && !mine?.waiver ? { waiver: checked.waiver } : {}) };
     if (mine) await tx.update(registrations).set(values).where(eq(registrations.id, mine.id));
     else await tx.insert(registrations).values({ eventId, memberId: member.id, ...values });
+    signedAs = status;
     return { ok: true };
   });
+  if (signedAs) await tellLeaders(eventId, member.id, `${member.firstName} ${member.lastName}`, signedAs);
   refresh();
   return result;
 }
@@ -93,6 +113,7 @@ export async function signUpGuest(eventId: number, input: { firstName: string; l
   const checked = waiverInput === null ? null : checkWaiver(waiverInput, `${g.firstName} ${g.lastName}`, Date.now());
   if (checked && !checked.ok) return fail(checked.error);
   const waiver = checked?.waiver ?? null;
+  let signedAs = "";
   const result = await db.transaction(async (tx): Promise<Result> => {
     // This is a public demo with no sign-in, so what visitors type is cleared out a day later.
     const stale = await tx.select({ reg: registrations.id, member: members.id, eventId: events.id, capacity: events.capacity }).from(registrations)
@@ -115,9 +136,12 @@ export async function signUpGuest(eventId: number, input: { firstName: string; l
       interests: [], levels: {}, headsGroups: [], leads: [], guestContact: g.email,
     }).returning({ id: members.id });
     await tx.insert(registrations).values({ eventId, memberId: guest.id, status, note: g.note, signedUpAt: Date.now(), waiver });
+    signedAs = status;
     const place = { attending: "You're registered.", requested: "Your request is with the leader.", waitlist: "You're on the waitlist.", declined: "", cancelled: "", leading: "" }[status];
     return { ok: true, message: `${place} ${waiver ? "Your waiver is signed." : "Sign the trip waiver on paper at the meeting spot."}` };
   });
+  // The guest's name is typed by a visitor, so it stays on the roster and out of the notice.
+  if (signedAs) await tellLeaders(eventId, null, "A guest", signedAs);
   refresh();
   return result;
 }
@@ -170,13 +194,21 @@ export async function recordPaperWaiver(eventId: number, memberId: number, recei
 export async function cancelSignUp(eventId: number): Promise<Result> {
   const { member } = await getViewer();
   if (!member || !id.safeParse(eventId).success) return fail("You're not signed up for this event.");
+  let promoted: number[] = [];
+  let left = false;
   await db.transaction(async (tx) => {
     const [e] = await tx.select().from(events).where(eq(events.id, eventId));
     const [mine] = await tx.select().from(registrations).where(and(eq(registrations.eventId, eventId), eq(registrations.memberId, member.id)));
     if (!e || !mine || mine.status === "declined" || mine.status === "leading") return;
     await tx.update(registrations).set({ status: "cancelled" }).where(eq(registrations.id, mine.id));
-    await fillFromWaitlist(tx, eventId, e.capacity);
+    left = mine.status !== "cancelled";
+    promoted = await fillFromWaitlist(tx, eventId, e.capacity);
   });
+  if (left) {
+    const row = await getEvent(eventId);
+    if (row) await notify(leadersOf(row.event), member.id, `${member.firstName} ${member.lastName} gave up their spot on ${row.event.title}.`, `/events/${eventId}`);
+  }
+  await tellPromoted(eventId, promoted);
   refresh();
   return { ok: true };
 }
@@ -184,6 +216,7 @@ export async function cancelSignUp(eventId: number): Promise<Result> {
 export async function decideRequest(registrationId: number, decision: "attending" | "waitlist" | "declined"): Promise<Result> {
   const viewer = await getViewer();
   if (!id.safeParse(registrationId).success || !["attending", "waitlist", "declined"].includes(decision)) return fail("That request can't be found.");
+  let told: { memberId: number; eventId: number; title: string } | null = null;
   const result = await db.transaction(async (tx): Promise<Result> => {
     const [row] = await tx.select({ reg: registrations, event: events }).from(registrations).innerJoin(events, eq(events.id, registrations.eventId)).where(eq(registrations.id, registrationId));
     if (!row || !canManage(viewer, row.event)) return fail("Only this event's leaders can do that.");
@@ -193,8 +226,14 @@ export async function decideRequest(registrationId: number, decision: "attending
       return fail("The event is full. Raise the limit or put them on the waitlist.");
     }
     await tx.update(registrations).set({ status: decision }).where(eq(registrations.id, registrationId));
+    if (row.reg.status !== decision) told = { memberId: row.reg.memberId, eventId: row.event.id, title: row.event.title };
     return { ok: true };
   });
+  if (told) {
+    const t = told as { memberId: number; eventId: number; title: string };
+    const what = { attending: "You're going to", waitlist: "You're on the waitlist for", declined: "The leader couldn't fit you on" }[decision];
+    await notify([t.memberId], viewer.member?.id, `${what} ${t.title}.`, `/events/${t.eventId}`);
+  }
   refresh();
   return result;
 }
@@ -227,7 +266,7 @@ export async function setCoLeader(eventId: number, memberId: number, add: boolea
     } else await tx.update(registrations).set({ status: "cancelled" }).where(and(theirs, eq(registrations.status, "leading")));
     return true;
   });
-  if (changed && add) await push([memberId], "You're a co-leader", `You've been added to lead ${row.event.title}.`, `/events/${eventId}`);
+  if (changed && add) await notify([memberId], viewer.member?.id, `You've been added to lead ${row.event.title}.`, `/events/${eventId}`);
   refresh();
   return { ok: true };
 }
@@ -326,6 +365,11 @@ const EventForm = z.object({
 });
 export type EventFormState = { errors: Record<string, string>; message?: string };
 
+async function tellReviewers(activity: ActivityKey, actorId: number, title: string, eventId: number) {
+  const group = ACTIVITIES[activity].group;
+  await notify((await allMembers()).filter((m) => m.headsGroups.includes(group)).map((m) => m.id), actorId, `${title} is waiting for your review.`, `/events/${eventId}`);
+}
+
 export async function saveEvent(_: EventFormState, form: FormData): Promise<EventFormState> {
   const viewer = await getViewer();
   const me = viewer.member;
@@ -364,16 +408,23 @@ export async function saveEvent(_: EventFormState, form: FormData): Promise<Even
     const moved = ACTIVITIES[d.activity].group !== ACTIVITIES[current.event.activity].group;
     if (d.activity !== current.event.activity && !activitiesFor(me).includes(d.activity)) return { errors: { activity: "You can't post this kind of event." }, message: "Check the highlighted fields." };
     const status = moved || current.event.status === "returned" ? "pending" : current.event.status;
+    let promoted: number[] = [];
     await db.transaction(async (tx) => {
       await tx.update(events).set({ ...values, status }).where(eq(events.id, editing));
-      await fillFromWaitlist(tx, editing, values.capacity);
+      promoted = await fillFromWaitlist(tx, editing, values.capacity);
     });
     eventId = editing;
+    const e = current.event;
+    const changed = e.startsAt !== values.startsAt || e.endsAt !== values.endsAt || e.location !== values.location || e.area !== values.area;
+    if (status === "pending" && e.status !== "pending") await tellReviewers(d.activity, me.id, values.title, editing);
+    if (status === "approved" && changed) await notify(await audience(e), me.id, `The time or place changed for ${values.title}.`, `/events/${editing}`);
+    await tellPromoted(editing, promoted);
   } else {
     if (!activitiesFor(me).includes(d.activity)) return { errors: { activity: "You can't post this kind of event." }, message: "Check the highlighted fields." };
     const from = Number(form.get("duplicatedFrom")) || null;
     const [row] = await db.insert(events).values({ ...values, leaderId: me.id, status: "pending", duplicatedFrom: from }).returning({ id: events.id });
     eventId = row.id;
+    await tellReviewers(d.activity, me.id, values.title, eventId);
   }
   redirect(`/events/${eventId}`);
 }
@@ -382,7 +433,8 @@ export async function cancelEvent(eventId: number): Promise<Result> {
   const viewer = await getViewer();
   const row = await getEvent(eventId);
   if (!row || !canManage(viewer, row.event)) return fail("Only this event's leaders can cancel it.");
-  await db.update(events).set({ status: "cancelled" }).where(eq(events.id, eventId));
+  const changed = await db.update(events).set({ status: "cancelled" }).where(and(eq(events.id, eventId), ne(events.status, "cancelled"))).returning({ id: events.id });
+  if (changed.length) await notify(await audience(row.event), viewer.member?.id, `${row.event.title} was cancelled.`, `/events/${eventId}`);
   refresh();
   return { ok: true };
 }
@@ -395,7 +447,16 @@ export async function reviewEvent(eventId: number, decision: "approved" | "retur
   if (decision !== "approved" && decision !== "returned") return fail("Choose approve or send back.");
   const reviewNote = String(note).trim().slice(0, 300);
   if (decision === "returned" && !reviewNote) return fail("Tell the leader what to change.");
-  await db.update(events).set({ status: decision, reviewNote }).where(and(eq(events.id, eventId), eq(events.status, "pending")));
+  const changed = await db.update(events).set({ status: decision, reviewNote }).where(and(eq(events.id, eventId), eq(events.status, "pending"))).returning({ id: events.id });
+  if (changed.length) {
+    const { event: e } = row;
+    const path = `/events/${eventId}`;
+    await notify(leadersOf(e), viewer.member?.id, decision === "approved" ? `${e.title} was approved.` : `${e.title} was sent back for changes.`, path);
+    if (decision === "approved") {
+      const told = new Set(leadersOf(e));
+      await notify((await followers("activity", e.activity)).filter((m) => !told.has(m)), viewer.member?.id, `New ${ACTIVITIES[e.activity].label.toLowerCase()} event: ${e.title}.`, path);
+    }
+  }
   refresh();
   return { ok: true };
 }

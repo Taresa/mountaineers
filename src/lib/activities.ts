@@ -1,9 +1,12 @@
 export const GROUPS = {
   hike: "Hiking",
   climb: "Climbing",
-  bike: "Biking",
+  mtb: "Mountain biking",
+  road: "Road biking",
   paddle: "Paddling",
   ski: "Skiing",
+  conservation: "Conservation",
+  chalet: "Chalet",
   club: "Clubwide",
 } as const;
 export type GroupKey = keyof typeof GROUPS;
@@ -19,10 +22,12 @@ export const ACTIVITIES = {
   snowshoe: { label: "Snowshoeing", emoji: "❄️", group: "hike", levels: FOOT },
   scrambling: { label: "Scrambling", emoji: "⛰️", group: "hike", levels: FOOT },
   climbing: { label: "Climbing", emoji: "🧗", group: "climb", levels: SKILL },
-  biking: { label: "Road and gravel", emoji: "🚲", group: "bike", levels: SKILL },
-  mtb: { label: "Mountain biking", emoji: "🚵", group: "bike", levels: SKILL },
+  biking: { label: "Road and gravel", emoji: "🚲", group: "road", levels: SKILL },
+  mtb: { label: "Mountain biking", emoji: "🚵", group: "mtb", levels: SKILL },
   paddling: { label: "Paddling", emoji: "🛶", group: "paddle", levels: SKILL },
   skiing: { label: "Skiing", emoji: "⛷️", group: "ski", levels: SKILL },
+  conservation: { label: "Conservation", emoji: "🌲", group: "conservation", levels: null },
+  chalet: { label: "Chalet", emoji: "🏠", group: "chalet", levels: null },
   social: { label: "Social", emoji: "🔥", group: "club", levels: null },
   service: { label: "Service", emoji: "🛠️", group: "club", levels: null },
   meetings: { label: "Meetings", emoji: "📋", group: "club", levels: null },

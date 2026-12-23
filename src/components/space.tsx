@@ -7,7 +7,7 @@ import type { Viewer } from "@/lib/viewer";
 import { PostForm, Remove, UploadForm } from "./space-forms";
 
 /** Pictures, files and chat for one event or school. */
-export async function Space({ space, viewer, access }: { space: string; viewer: Viewer; access: SpaceAccess }) {
+export async function Space({ space, viewer, access, chatTitle = "Chat" }: { space: string; viewer: Viewer; access: SpaceAccess; chatTitle?: string }) {
   const me = viewer.member;
   const { posts, uploads, members } = schema;
   const since = new Date().getTime() - 86_400_000;
@@ -43,7 +43,7 @@ export async function Space({ space, viewer, access }: { space: string; viewer: 
         {access.upload && me?.id === access.posterId && <p className="mt-1 text-sm text-muted">You posted this event, so if the public can view it, visitors see the pictures you add.</p>}
       </section>}
       {access.chat && <section className="mt-8">
-        <h2 className="text-2xl font-bold">Chat</h2>
+        <h2 className="text-2xl font-bold">{chatTitle}</h2>
         {messages.length === 0 && <p className="mt-2 text-ink-soft">No messages yet.</p>}
         <ul className="mt-3 space-y-2">
           {messages.map((m) => { const { p } = m; return (

@@ -12,8 +12,11 @@ import { pacificParts } from "@/lib/pacific";
 import { spaceAccess } from "@/lib/spaces";
 import { getViewer, isOfficer } from "@/lib/viewer";
 import type { Result } from "./actions";
+import { isActivity } from "@/lib/activities";
+import { isAutomatic, isGroup } from "@/lib/groups";
+import { audience, notify } from "@/lib/notify";
 
-const { posts, uploads, goalVolunteers, events, aiCalls } = schema;
+const { posts, uploads, goalVolunteers, events, aiCalls, groupMembers, follows, notifications } = schema;
 const fail = (error: string): Result => ({ ok: false, error });
 const id = z.number().int().positive();
 const DAY = 86_400_000;
@@ -40,6 +43,7 @@ export async function addPost(space: string, body: string, name = ""): Promise<R
   const today = gt(posts.createdAt, Date.now() - DAY);
   if ((await db.$count(posts, today)) >= 500 || (guest && (await db.$count(posts, and(today, isNotNull(posts.guestName)))) >= 100)) return fail("The demo has had enough messages for today.");
   await db.insert(posts).values({ space, memberId: viewer.member?.id ?? null, guestName: guest?.data ?? null, body: text.data, createdAt: Date.now() });
+  if (space.startsWith("event:")) await tellFollowers(Number(space.slice(6)), viewer.member?.id ?? null);
   refresh();
   return { ok: true };
 }
@@ -69,6 +73,47 @@ export async function removeFromSpace(kind: "post" | "upload", itemId: number): 
   const access = item && (await spaceAccess(item.space, viewer));
   if (!access || (item.memberId !== viewer.member.id && !access.moderator)) return fail("You can only remove your own.");
   await db.delete(table).where(eq(table.id, itemId));
+  refresh();
+  return { ok: true };
+}
+
+/** One unread "new message" notice per person per event, so a lively chat doesn't flood them. */
+async function tellFollowers(eventId: number, authorId: number | null) {
+  const [e] = await db.select().from(events).where(eq(events.id, eventId));
+  if (!e) return;
+  const body = `New message on ${e.title}.`;
+  const path = `/events/${eventId}`;
+  const waiting = new Set((await db.select({ id: notifications.memberId }).from(notifications).where(and(eq(notifications.path, path), eq(notifications.body, body), eq(notifications.read, false)))).map((r) => r.id));
+  await notify((await audience(e)).filter((m) => !waiting.has(m)), authorId, body, path);
+}
+
+/* ---- Groups, following and notices ---- */
+
+export async function setGroupMembership(group: string, join: boolean): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member || !isGroup(group) || typeof join !== "boolean") return fail("Only members can join groups.");
+  if (isAutomatic(group)) return fail("Every member is in this group.");
+  if (join) await db.insert(groupMembers).values({ group, memberId: member.id }).onConflictDoNothing();
+  else await db.delete(groupMembers).where(and(eq(groupMembers.group, group), eq(groupMembers.memberId, member.id)));
+  refresh();
+  return { ok: true };
+}
+
+export async function setFollow(kind: "activity" | "event", target: string, on: boolean): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member || typeof on !== "boolean" || typeof target !== "string") return fail("Only members can follow.");
+  const known = kind === "activity" ? isActivity(target) : kind === "event" && /^\d{1,9}$/.test(target) && (await db.$count(events, eq(events.id, Number(target)))) > 0;
+  if (!known) return fail("That can't be found.");
+  if (on) await db.insert(follows).values({ memberId: member.id, kind, target }).onConflictDoNothing();
+  else await db.delete(follows).where(and(eq(follows.memberId, member.id), eq(follows.kind, kind), eq(follows.target, target)));
+  refresh();
+  return { ok: true };
+}
+
+export async function markAllRead(): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member) return fail("Only members have notifications.");
+  await db.update(notifications).set({ read: true }).where(eq(notifications.memberId, member.id));
   refresh();
   return { ok: true };
 }

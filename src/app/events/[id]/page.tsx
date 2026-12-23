@@ -8,6 +8,8 @@ import { BackToResults } from "@/components/last-search";
 import { AddPerson, CoLeaderRemove } from "@/components/leader-actions";
 import { Person } from "@/components/person";
 import { Space } from "@/components/space";
+import { FollowButton } from "@/components/follow-buttons";
+import { followers } from "@/lib/notify";
 import { ACTIVITIES, activitiesFor, GROUPS, isLeading, KINDS, levelWarning } from "@/lib/activities";
 import { formatDay, formatLongDay, formatTime, pacificParts } from "@/lib/pacific";
 import { getEvent, getRoster, lastEmergencyContact, listMembers } from "@/lib/queries";
@@ -95,6 +97,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const contact = me ? await lastEmergencyContact(me.id) : null;
   const left = Math.max(0, e.capacity - going.length);
   const past = e.startsAt <= new Date().getTime();
+  const following = !!me && (await followers("event", String(e.id))).includes(me.id);
   const everyone = await listMembers();
   const coLeaders = e.coLeaders.flatMap((id) => everyone.find((m) => m.id === id) ?? roster.find((r) => r.member.id === id)?.member ?? []);
   const leaders = [leader, ...coLeaders].map((member) => ({ member, waiver: roster.find((r) => r.member.id === member.id)?.reg.waiver ?? null }));
@@ -155,6 +158,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {e.status === "approved" && <Share title={e.title} path={path} />}
+            {me && !leading && e.status === "approved" && !past && !["attending", "waitlist", "requested"].includes(mine ?? "") && <FollowButton kind="event" target={String(e.id)} on={following} label="updates" />}
             {manage && e.status !== "cancelled" && <Link href={`${path}/edit`} className="btn btn-outline">Edit</Link>}
             {manage && me && activitiesFor(me).includes(e.activity) && <Link href={`/events/new?from=${e.id}`} className="btn btn-outline">Duplicate</Link>}
             {manage && !past && e.status !== "cancelled" && <CancelEvent eventId={e.id} />}

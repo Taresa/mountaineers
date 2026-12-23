@@ -17,11 +17,15 @@ There's no sign-in. A role switcher at the top of every page changes who you are
 - **Chat and share pictures** on an event or school page. Visitors can chat on events open to the public, and see the pictures added by whoever posted the event.
 - **Read the club's pages:** resources, leadership, member documents and five-year goals, where members can offer to help.
 - **Bring in partner events** as an officer. They link to the other organization and take no sign-ups here.
+- **Join an activity group** to post in its discussion and share files.
+- **Follow an activity or an event**, then approve an event or sign up and watch Notifications.
+- **Ask the Help page** a question, like "how do I sign the waiver?"
+- **Edit a school or club page** as an officer, then restore an earlier version.
 - **Apply for membership** as a visitor, then review the application as an officer. Rules for each membership type, fees and guardian signatures are checked in the browser and again on the server.
 
 ## How the AI is used
 
-There are two AI features, both listed with the planned ones in [docs/AI.md](docs/AI.md). In the plain-language search, the model turns a sentence into the same filters people can set by hand, and they appear as chips to check or remove. It never picks events, approves anyone or judges ability. The other reads partner organizations' event pages for officers to review.
+There are three AI features, listed with the planned ones in [docs/AI.md](docs/AI.md). In the plain-language search, the model turns a sentence into the same filters people can set by hand, and they appear as chips to check or remove. It never picks events, approves anyone or judges ability. Another answers Help questions from the help articles and links the ones it used. The third reads partner organizations' event pages for officers to review.
 
 AI is off unless a key is set, and the header says which mode you're in. With it off, plain pattern matching reads the sentence. The same rules take over if the daily limit is reached or the model doesn't answer.
 
@@ -57,7 +61,8 @@ Next.js, React, TypeScript, Tailwind, and Drizzle over SQLite: a local file in d
 | `src/lib/viewer.ts` | Who is looking and what they may do. Real sign-in would replace this file. |
 | `src/app/actions.ts` | Every change to the data, each with its own permission check |
 | `src/lib/membership.ts` | Membership types, fees and validation |
-| `src/lib/ai/` | Both AI features, and the rules that stand in for search |
+| `src/lib/ai/` | The AI features |
+| `src/lib/notify.ts`, `src/lib/content.ts` | Notifications, and edited pages |
 | `src/app/community-actions.ts` | Chat, uploads, goal volunteers and partner events |
 | `src/lib/import/` | Reading partner organizations' calendars |
 | `src/content/` | Text for the resource, document, school and goal pages |
@@ -66,5 +71,5 @@ Next.js, React, TypeScript, Tailwind, and Drizzle over SQLite: a local file in d
 
 - It's a prototype. Anyone can switch to any role, so nothing entered is private. Use made-up details.
 - The membership form takes no payment, and its release text is sample wording, not a legal document.
-- Messages, files and pictures that people add are cleared after a day.
-- What's planned but not built, such as dues, school applications and carpools, is in [docs/ROADMAP.md](docs/ROADMAP.md).
+- Messages, files, pictures, notifications and page edits that people add are cleared after a day.
+- What's planned but not built, such as dues, school applications and carpools, is in [docs/ROADMAP.md](docs/ROADMAP.md). How the app compares with the member site requirements is in [docs/REQUIREMENTS-GAP.md](docs/REQUIREMENTS-GAP.md).

@@ -12,7 +12,7 @@ import { canCall } from "@/lib/openings";
 import { pushAppId } from "@/lib/push";
 import { callsFor, eventsLedBy, openSlots, pendingEvents } from "@/lib/queries";
 import { canLead, getViewer, isOfficer } from "@/lib/viewer";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import "./globals.css";
 
 const lato = Lato({ variable: "--font-lato", subsets: ["latin"], weight: ["400", "700", "900"] });
@@ -32,9 +32,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   }
   if (m && (canLead(viewer) || (await eventsLedBy(m.id)).length)) links.push({ href: "/lead", label: "My trips", count: (await callsFor(m)).length });
   if (m?.headsGroups.length) links.push({ href: "/review", label: "Review", count: (await pendingEvents(ACTIVITY_KEYS.filter((k) => m.headsGroups.includes(ACTIVITIES[k].group)))).length });
-  if (m && (isOfficer(viewer) || m.headsGroups.length)) links.push({ href: "/groups", label: "Groups" });
   if (isOfficer(viewer)) links.push({ href: "/applications", label: "Applications", count: await db.$count(schema.applications, eq(schema.applications.status, "submitted")) });
   links.push({ href: "/resources", label: "Resources" });
+  if (m) links.push({ href: "/groups", label: "Groups" }, { href: "/notifications", label: "Notifications", count: await db.$count(schema.notifications, and(eq(schema.notifications.memberId, m.id), eq(schema.notifications.read, false))) });
+  links.push({ href: "/help", label: "Help" });
   links.push(m ? { href: "/profile", label: "Profile" } : { href: "/join", label: "Join" });
   return (
     <html lang="en" className={`${lato.variable} h-full antialiased`}>

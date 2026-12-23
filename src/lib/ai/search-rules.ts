@@ -16,6 +16,8 @@ const ACTIVITY_WORDS: Record<ActivityKey, RegExp> = {
   paddling: /\b(paddl(e|es|ing)|kayak(s|ing)?|canoe(s|ing)?)\b/,
   skiing: /\bski(s|ing)?\b/,
   social: /\b(socials?|potlucks?|part(y|ies))\b/,
+  conservation: /\bconservation\b/,
+  chalet: /\bchalet\b/,
   service: /\b(service|work part(y|ies)|trail work|volunteer(ing)?|clean ?ups?)\b/,
   meetings: /\b(meetings?)\b/,
 };

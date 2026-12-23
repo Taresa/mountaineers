@@ -4,7 +4,7 @@ What AI does in this app today and what is planned. **AI assists and suggests. P
 
 ## Built
 
-Both use Claude through the Anthropic SDK, and both are off unless `ANTHROPIC_API_KEY` is set (and `AI_MODE` isn't `sample`). **Neither has been run against the real model yet.**
+All use Claude through the Anthropic SDK, and all are off unless `ANTHROPIC_API_KEY` is set (and `AI_MODE` isn't `sample`). **None has been run against the real model yet.**
 
 | | Plain-language search | Reading partner event pages |
 |---|---|---|
@@ -19,6 +19,19 @@ Both use Claude through the Anthropic SDK, and both are off unless `ANTHROPIC_AP
 
 The default model for both is Claude Opus 5.6, which needs an account with 30-day data retention. Pages are not read by AI where the site's `robots.txt` asks AI readers to stay out.
 
+### Help answers
+
+| | |
+|---|---|
+| Who uses it | Anyone on the Help page |
+| What it does | Answers a question about using the app, and links the articles it used |
+| What is sent to the model | The question and the help articles |
+| What keeps it in check | Code drops any answer that doesn't cite a real article. The model is told to say when the articles don't cover something. |
+| With AI off or failing | The closest articles by keyword, with no written answer |
+| Daily limit | 50 questions (`AI_DAILY_LIMIT`, counted apart from search) |
+| Model override | `HELP_MODEL` |
+| Code | `src/lib/ai/help.ts` |
+
 ## Planned
 
 None of these is built. Section numbers refer to [SPEC.md](SPEC.md), and phases to [ROADMAP.md](ROADMAP.md). The phase is the earliest one where the thing the feature works on would exist.
@@ -32,7 +45,7 @@ None of these is built. Section numbers refer to [SPEC.md](SPEC.md), and phases 
 | Fit check (4.11) | Compare a member's qualifications with an event's level and explain gaps | Advice only. It warns and never blocks. | 4 |
 | Event drafting (4.11) | Draft a description, gear list and prerequisites from notes or a past event | The leader edits before submitting | 5 |
 | Suggested trips and weekly digest (4.11) | Point members to events matching their level, interests and availability | Members can tune it or turn it off | 5 |
-| Club Q&A (4.11) | Answer questions about bylaws, Chalet rules, school requirements and newsletters | Cites the documents, and says when it doesn't know | 5 |
+| Club Q&A (4.11) | Extend help answers to questions about bylaws, Chalet rules, school requirements and newsletters | Cites the documents, and says when it doesn't know | 5 |
 | Feedback summary (4.18) | Summarize event feedback for leaders over time | Never reveals anonymous authors. Leaders can read the originals. | 5 |
 | Gear listing assistant (4.10) | Draft a swap listing from photos, suggest a price range, flag possibly recalled or expired safety gear | The seller confirms every field | 5 |
 

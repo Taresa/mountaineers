@@ -1,0 +1,131 @@
+# How the app differs from the requirements
+
+Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
+
+**Last updated:** 2026-12-22. The club decisions below were added. Groups, notifications, help and page editing are tested locally but not yet on the live site.
+
+**Target:** January 20, 2027, as a branded version tested with made-up member data. See the [roadmap](ROADMAP.md).
+
+**Status:** ✅ Met · 🟡 Partly · ❌ Missing · ⏸️ Left out on purpose · ➡️ In the [roadmap](ROADMAP.md)
+
+A ✅ means the prototype does it with made-up people and no sign-in. It does not mean it is ready for real members.
+
+## The big differences
+
+| Topic | Requirements | App today |
+|---|---|---|
+| System of record | Salesforce keeps members, memberships, events, schools, approvals and cases. Only the website is replaced. | Its own database with sample data. **Open decision.** |
+| Payment | DonorBox | None |
+| Content and look | The club's real content and its Alpine Field Guide look | Invented content. The club's name and a Green Ring look, not Alpine Field Guide. No club logo yet. Board approval to use the name, logo, wording and photos is still needed. |
+| Sign-in | Real accounts | A role switcher. Google, Microsoft and emailed-link sign-in planned before Jan 20. |
+
+## Public pages
+
+| Requirement | Status | Difference |
+|---|---|---|
+| Content pages that non-technical staff can edit | 🟡 ➡️ | Officers can edit the resource pages that share one layout (mission, benefits, Chalet, history and others) with version history. Home, leadership, documents, links and goals are still edited in code. No 100 years, privacy, wildfire relief or Slack pages (planned before Jan 20). No image library. |
+| School pages built from records, with sections, apply link, active status | 🟡 | Officers can edit fields and sections. No apply link or active/inactive setting. |
+| Leadership page built from the live roster | ❌ ➡️ | A fixed, invented list |
+| Public events showing only approved public fields | 🟡 ➡️ | Visitors also see the title, date and area of a members-only event by direct link. Fix planned before Jan 20. |
+| Search titles and descriptions for every page | ⏸️ | Some pages have them. No sitemap. |
+| Old `/s/...` addresses redirect | ❌ ➡️ | Needed when this replaces the real site, after Jan 20 |
+
+## Accounts and sign-in
+
+| Requirement | Status | Difference |
+|---|---|---|
+| One login per Salesforce Contact | ❌ | No logins, no Salesforce |
+| Google or Microsoft sign-in, with a password or emailed link | ❌ ➡️ | Planned before Jan 20: Google, Microsoft or an emailed link. No passwords. |
+| Access ends when a membership lapses | ❌ ➡️ | A renewal date is shown but not enforced |
+| Accept terms at first sign-in | 🟡 ➡️ | Accepted on the membership form only. Planned with sign-in. |
+| Join through DonorBox | ❌ ➡️ | An application form that officers review, with no payment |
+| Roles for chairs, directors, board, editors, staff | 🟡 | Visitor, member, trip leader, group leader and officer |
+
+## Events, trips and approvals
+
+| Requirement | Status | Difference |
+|---|---|---|
+| Calendar filterable by activity | ✅ | |
+| Members submit trip and event requests | 🟡 | Only people who lead trips, and officers, can post |
+| Nine approval routes, and the leader can see the status | ✅ | All nine exist. The role switcher can act as group leader only for Hiking and Clubwide. |
+| Approval publishes the event and notifies subscribers | ✅ | In the app. Phone alerts need OneSignal keys. No email. |
+| Event page with leader, participants and sign-up | ✅ | |
+| Leader is added as a participant and told of each sign-up | 🟡 | Leaders are told. They're named as leaders, not listed under "Who's going". |
+| Discussion, trip reports and photos on each event | 🟡 ➡️ | Chat and pictures, cleared after a day. No trip reports (phase 5). |
+| Participants follow an event's updates | ✅ | Messages, time or place changes and cancellations |
+
+## Activity groups
+
+| Requirement | Status | Difference |
+|---|---|---|
+| A page per group with feed, member list and files | 🟡 | All nine. Messages and files are cleared after a day. No polls or likes. |
+| Join and leave; Conservation stays automatic | ✅ | |
+| Existing discussions and files carry over | ❌ ➡️ | Needs an export from Salesforce |
+
+## Member self-service
+
+| Requirement | Status | Difference |
+|---|---|---|
+| Update contact details and profile | 🟡 ➡️ | Profile and emergency contact. No email, phone or address. |
+| Membership status, expiry and a renew link | 🟡 ➡️ | Type and renewal date. No status or renew link. |
+| Member documents, resources, discounts | ✅ | Sample text |
+| Activity feed and notifications | 🟡 | A notifications list. No combined feed. |
+
+## Help and support
+
+| Requirement | Status | Difference |
+|---|---|---|
+| Help center with step-by-step articles | ✅ | Ten articles about this app, plus answers that cite them. The AI answers have not been run against a real model. |
+| Support requests with attachments, replies and email | ⏸️ | Salesforce or email already handles cases |
+
+## Editor and admin tools
+
+| Requirement | Status | Difference |
+|---|---|---|
+| Restricted visual editor, images from the photo library | 🟡 | Fixed fields for headings, paragraphs, bullets and links. No formatting toolbar, images or photo library. |
+| Club roster: committees, seats, terms, renewals | 🟡 ➡️ | Group and trip leaders only |
+| School pages with version history | 🟡 | History lasts a day. No images. |
+| Board minutes | ⏸️ | The bylaws make minutes confidential to directors, and the requirement names no audience |
+| Help articles with version history | ❌ ➡️ | Edited in code |
+| Grant and revoke editing rights, with an audit log | ❌ ➡️ | Every officer can edit |
+| Staff reports | ❌ ➡️ | The requirements say these could stay in Salesforce |
+
+## Non-functional
+
+| Requirement | Status | Difference |
+|---|---|---|
+| Same visibility rules as Salesforce | 🟡 | Checked on the server, but anyone can switch roles. Not compared with Salesforce. |
+| Audit trail for edits and approvals | ❌ ➡️ | Page versions record who saved, for a day |
+| Stays within Salesforce API limits | ❌ | No Salesforce connection |
+| Works on phones, accessible, club's look | 🟡 ➡️ | No sideways scrolling at phone width on the pages checked. No accessibility audit. Green Ring look. |
+| Reproducible builds and a staging site on the Salesforce sandbox | 🟡 | Locked package versions. No staging or sandbox. |
+| Two or three volunteers can maintain it | ✅ | Setup and deploy are documented. Untested with volunteers. |
+
+## What goes away
+
+Community licenses and Experience Builder publishing would go only if the real site were replaced. Nothing here depends on them.
+
+## Proof of concept
+
+The requirements' second tab asks for a narrow build against the Salesforce sandbox to decide whether to go ahead. **This app is not that proof of concept.**
+
+| Asked for | This app |
+|---|---|
+| Go server, Datastar frontend, built with Nix | Next.js |
+| Data from the Salesforce sandbox, one sign-up written back | No Salesforce |
+| Google and emailed-link sign-in matched to a Contact | No sign-in |
+| Measure API calls, page load, attribution and hours | Not measured |
+| License and cost research | Not done |
+
+## Open questions from the requirements
+
+| Question | What the app assumes |
+|---|---|
+| Keep member-to-member messages, or move to Slack? | Neither. No direct messages. |
+| Do members need reports? | Still open. Assumed no. |
+| Do chairs approve on the new site or in Salesforce? | On this site |
+| What do "All Events" and "Event Requests" show today? | Not known |
+
+## In the app but not asked for
+
+Online trip waivers, plain-language search, Open to go, five-year goals, events from partner organizations, guest registration and a membership application form.

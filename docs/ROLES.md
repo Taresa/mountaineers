@@ -147,7 +147,19 @@ A group leader can approve events they posted themselves.
 - A paper check-off records who marked it and when, but undoing it leaves no history. There's no photo of the paper. Leaders check off their own paper waivers, with no second person confirming.
 - Guests have no sign-in, so they can't cancel. The leader can remove them, and guest details are cleared after a day, the next time a guest registers.
 - Unlisted members are left out of the directory, but their names still show on the events they join.
-- Sent-back applications aren't returned to the applicant. There are no notifications yet.
+- Sent-back applications aren't returned to the applicant.
+
+## Groups, notifications, help and page editing
+
+| Action | Visitor | Member | Group leader | Officer |
+|---|---|---|---|---|
+| Read help and ask a question | Yes | Yes | Yes | Yes |
+| Join or leave a group, follow, see notifications | No | Yes | Yes | Yes |
+| Read and post in a group's discussion and files | No | Groups joined | Also the group they head | All |
+| Remove someone else's group message or file | No | No | In their group | Yes |
+| Edit school and club pages, restore versions | No | No | No | Yes |
+
+There are nine groups, one per approval route: Hiking, Climbing, Mountain biking, Road biking, Paddling, Skiing, Conservation, Chalet and Clubwide. Every member is in Conservation. Groups other than Hiking and Clubwide have group leaders in the sample data, but the role switcher can't act as them, so their new events stay waiting.
 
 ## Where the rules live
 

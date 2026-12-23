@@ -2,6 +2,7 @@ import { blob, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-or
 import type { ActivityKey, GroupKey, KindKey, Levels, Registration } from "@/lib/activities";
 import type { Application, CategoryKey } from "@/lib/membership";
 import type { SlotKey } from "@/lib/openings";
+import type { EditableContent } from "@/lib/editable";
 import type { Waiver } from "@/lib/waiver";
 
 const ms = (name: string) => integer(name);
@@ -171,6 +172,57 @@ export const aiCalls = sqliteTable("ai_calls", {
   kind: text("kind").notNull(),
   at: ms("at").notNull(),
 });
+
+/** Who has joined which activity group. Everyone is in Conservation, so it has no rows. */
+export const groupMembers = sqliteTable(
+  "group_members",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    group: text("group_key").$type<GroupKey>().notNull(),
+    memberId: integer("member_id").notNull().references(() => members.id),
+  },
+  (t) => [uniqueIndex("group_members_one").on(t.group, t.memberId)],
+);
+
+/** What a member asked to hear about: an activity ("hiking") or one event ("12"). */
+export const follows = sqliteTable(
+  "follows",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    memberId: integer("member_id").notNull().references(() => members.id),
+    kind: text("kind").$type<"activity" | "event">().notNull(),
+    target: text("target").notNull(),
+  },
+  (t) => [uniqueIndex("follows_one").on(t.memberId, t.kind, t.target)],
+);
+
+export const notifications = sqliteTable(
+  "notifications",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    memberId: integer("member_id").notNull().references(() => members.id),
+    body: text("body").notNull(),
+    path: text("path").notNull(),
+    createdAt: ms("created_at").notNull(),
+    read: bool("read").notNull().default(false),
+    seeded: bool("seeded").notNull().default(false),
+  },
+  (t) => [index("notifications_member").on(t.memberId, t.createdAt)],
+);
+
+/** Each save of an edited page. The newest one for a key is what people see; with none, the text in src/content shows. */
+export const pageVersions = sqliteTable(
+  "page_versions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    /** "page:chalet" or "school:rock-school". */
+    key: text("key").notNull(),
+    content: json<EditableContent>("content").notNull(),
+    authorId: integer("author_id").notNull().references(() => members.id),
+    createdAt: ms("created_at").notNull(),
+  },
+  (t) => [index("page_versions_key").on(t.key, t.id)],
+);
 
 export type Member = typeof members.$inferSelect;
 export type ClubEvent = typeof events.$inferSelect;

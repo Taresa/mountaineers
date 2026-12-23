@@ -1,5 +1,6 @@
 import { db, schema } from "./index";
-import type { ActivityKey, Registration } from "@/lib/activities";
+import { ACTIVITIES, type ActivityKey, type GroupKey, type Registration } from "@/lib/activities";
+import { isAutomatic } from "@/lib/groups";
 import { EMPTY_APPLICATION, totalCents, type Application } from "@/lib/membership";
 import { addDays, pacificParts, pacificToMs, weekday } from "@/lib/pacific";
 
@@ -22,13 +23,13 @@ const members: NewMember[] = [
   m(3, "Theo", "Lindqvist", { interests: ["hiking", "scrambling", "skiing"], levels: { hiking: 3, scrambling: 3, skiing: 2 }, headsGroups: ["hike"], leads: ["hiking", "scrambling"], bio: "Looks after the hiking group's calendar." }),
   m(4, "June", "Okafor", { interests: ["climbing", "social", "service", "meetings"], levels: { climbing: 2, hiking: 2 }, officerTitle: "Secretary", headsGroups: ["club"], bio: "Keeps the records straight." }),
   m(5, "Dana", "Whitlock", { interests: ["climbing", "scrambling"], levels: { climbing: 3, scrambling: 3, hiking: 3 }, headsGroups: ["climb"], leads: ["climbing"] }),
-  m(6, "Ellis", "Moreau", { interests: ["biking", "mtb"], levels: { biking: 3, mtb: 2 }, headsGroups: ["bike"], leads: ["biking", "mtb"] }),
+  m(6, "Ellis", "Moreau", { interests: ["biking", "mtb"], levels: { biking: 3, mtb: 2 }, headsGroups: ["road", "mtb"], leads: ["biking", "mtb"] }),
   m(7, "Priya", "Sandoval", { interests: ["paddling", "hiking"], levels: { paddling: 3, hiking: 2 }, headsGroups: ["paddle"], leads: ["paddling"] }),
   m(8, "Casey", "Brandt", { interests: ["skiing", "snowshoe"], levels: { skiing: 3, snowshoe: 3 }, headsGroups: ["ski"], leads: ["skiing", "snowshoe"] }),
   m(9, "Noor", "Haddad", { interests: ["social", "hiking"], levels: { hiking: 1 }, officerTitle: "President", headsGroups: ["club"], leads: ["social", "service", "meetings"] }),
-  m(10, "Wes", "Tanaka", { interests: ["hiking", "backpacking"], levels: { hiking: 2, backpacking: 1 } }),
+  m(10, "Wes", "Tanaka", { interests: ["hiking", "backpacking"], levels: { hiking: 2, backpacking: 1 }, headsGroups: ["conservation"], leads: ["conservation"] }),
   m(11, "Imani", "Fletcher", { interests: ["snowshoe", "skiing", "hiking", "social"], levels: { snowshoe: 2, skiing: 1, hiking: 2 }, category: "student" }),
-  m(12, "Gus", "Petrakis", { interests: ["hiking"], levels: { hiking: 1 }, category: "senior" }),
+  m(12, "Gus", "Petrakis", { interests: ["hiking"], levels: { hiking: 1 }, category: "senior", headsGroups: ["chalet"], leads: ["chalet"] }),
   m(13, "Lena", "Osei", { interests: ["climbing", "mtb"], levels: { climbing: 1, mtb: 2 } }),
   m(14, "Mateo", "Rusk", { interests: ["backpacking", "scrambling"], levels: { backpacking: 3, scrambling: 2, hiking: 3 }, category: "military" }),
   m(15, "Hollis", "Greer", { interests: ["paddling"], levels: { paddling: 2 }, hidden: true }),
@@ -86,6 +87,8 @@ const events: NewEvent[] = [
   e("Mountain bike skills session", "mtb", 1, 6, 3, "16:00", "18:00", "Beacon Hill", "Camp Sekani", 8, 6, "Braking, body position and small features.", { kind: "clinic", miles: 30, gainFt: 300, isPublic: true, gear: ["Helmet", "Gloves"] }),
   e("Monthly board meeting", "meetings", null, 2, 2, "18:00", "19:30", "Spokane", "Community hall", 30, 9, "Budget, trip reports and new business. Any member can sit in.", { kind: "evening", essentials: false }),
   e("Annual meeting and elections", "meetings", null, 5, 3, "18:30", "20:30", "Spokane", "Community hall", 80, 9, "The year in review, then a vote for new officers.", { kind: "evening", essentials: false }),
+  e("Weed pull on the river trail", "conservation", null, 3, 5, "09:00", "12:00", "Riverside State Park", "Bowl and Pitcher", 20, 10, "Pull knapweed along the trail and learn what to leave alone. Gloves provided.", { isPublic: true, essentials: false, gear: ["Long sleeves", "Water"], ...DISCOVER }),
+  e("Chalet opening weekend", "chalet", null, 5, 5, "10:00", "16:00", "Mount Spokane", "The Chalet", 10, 12, "Stack wood, air out the bunks and share lunch. Ten people at most.", { essentials: false, gear: ["Work gloves", "Something for lunch"], ...SNO }),
 ];
 
 const reg = (eventId: number, memberId: number, status: Registration = "attending", note = "") => ({ eventId, memberId, status, note, signedUpAt: Date.now() - (30 - memberId) * 3_600_000 });
@@ -120,8 +123,25 @@ const openings = [
   ...openTo("paddling", 3, 4, "evening", [13, 15]),
 ];
 
+// Members join the groups for what they enjoy or lead. Robin starts out in Hiking and Paddling.
+const joinedGroups = members.flatMap((x) =>
+  [...new Set<GroupKey>([...(x.interests ?? []), ...(x.leads ?? [])].map((a) => ACTIVITIES[a].group))]
+    .filter((group) => !isAutomatic(group) && !(x.id === 1 && group !== "hike" && group !== "paddle"))
+    .map((group) => ({ group, memberId: x.id! })),
+);
+
+const followed = [{ memberId: 1, kind: "activity" as const, target: "hiking" }, { memberId: 1, kind: "activity" as const, target: "snowshoe" }];
+const notice = (memberId: number, hoursAgo: number, body: string, path: string) => ({ memberId, body, path, createdAt: Date.now() - hoursAgo * 3_600_000, seeded: true });
+const notices = [
+  notice(1, 5, "New hiking event: Iller Creek winter loop.", "/events/2"),
+  notice(2, 3, "Wes Tanaka asked to join Snow camping overnight.", "/events/17"),
+  notice(3, 8, "Kit Carson summit snowshoe is waiting for your review.", "/events/25"),
+];
+
 const posted = (space: string, memberId: number, hoursAgo: number, body: string) => ({ space, memberId, body, createdAt: Date.now() - hoursAgo * 3_600_000, seeded: true });
 const posts = [
+  posted("group:hike", 3, 20, "Snow is down low this week. Bring traction on every hike."),
+  posted("group:paddle", 7, 40, "Pool session sign-ups are open."),
   posted("school:backpack-school", 10, 50, "Does anyone have a 60 litre pack I could try before I buy one?"),
   posted("school:backpack-school", 2, 47, "I have a spare. Bring it back with all its straps."),
   posted("school:mountain-school", 14, 30, "Anyone up for stair laps on Tuesdays before the fitness test?"),
@@ -135,12 +155,15 @@ const OPEN_TO_PUBLIC = ["Tuesday river walk", "New member welcome hike", "Trail 
 for (const ev of events) if (OPEN_TO_PUBLIC.includes(ev.title)) ev.openSignup = ev.isPublic = true;
 
 async function seed() {
-  for (const t of [schema.aiCalls, schema.posts, schema.uploads, schema.goalVolunteers, schema.leaderCalls, schema.openings, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
+  for (const t of [schema.pageVersions, schema.notifications, schema.follows, schema.groupMembers, schema.aiCalls, schema.posts, schema.uploads, schema.goalVolunteers, schema.leaderCalls, schema.openings, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
   await db.insert(schema.members).values(members);
   await db.insert(schema.events).values(events);
   await db.insert(schema.registrations).values(registrations);
   await db.insert(schema.openings).values(openings);
   await db.insert(schema.posts).values(posts);
+  await db.insert(schema.groupMembers).values(joinedGroups);
+  await db.insert(schema.follows).values(followed);
+  await db.insert(schema.notifications).values(notices);
   await db.insert(schema.goalVolunteers).values(volunteers);
   await db.insert(schema.applications).values(applications.map((data, i) => ({ data, totalCents: totalCents(data), seeded: true, submittedAt: Date.now() - (i + 1) * 7 * 3_600_000 })));
   console.log(`Seeded ${members.length} members, ${events.length} events, ${registrations.length} sign-ups, ${applications.length} applications, ${openings.length} open-to-go names.`);
