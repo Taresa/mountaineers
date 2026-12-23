@@ -15,6 +15,8 @@ import type { Result } from "./actions";
 import { isActivity } from "@/lib/activities";
 import { isAutomatic, isGroup } from "@/lib/groups";
 import { audience, notify } from "@/lib/notify";
+import { taggedIds } from "@/lib/mentions";
+import { taggable } from "@/lib/taggable";
 
 const { posts, uploads, goalVolunteers, events, aiCalls, groupMembers, follows, notifications } = schema;
 const fail = (error: string): Result => ({ ok: false, error });
@@ -42,7 +44,9 @@ export async function addPost(space: string, body: string, name = ""): Promise<R
   await clearOld();
   const today = gt(posts.createdAt, Date.now() - DAY);
   if ((await db.$count(posts, today)) >= 500 || (guest && (await db.$count(posts, and(today, isNotNull(posts.guestName)))) >= 100)) return fail("The demo has had enough messages for today.");
-  await db.insert(posts).values({ space, memberId: viewer.member?.id ?? null, guestName: guest?.data ?? null, body: text.data, createdAt: Date.now() });
+  const [post] = await db.insert(posts).values({ space, memberId: viewer.member?.id ?? null, guestName: guest?.data ?? null, body: text.data, createdAt: Date.now() }).returning({ id: posts.id });
+  const me = viewer.member;
+  if (me) await notify(taggedIds(text.data, await taggable()), me.id, `${me.firstName} ${me.lastName} tagged you in a message.`, `/messages/${post.id}`);
   if (space.startsWith("event:")) await tellFollowers(Number(space.slice(6)), viewer.member?.id ?? null);
   refresh();
   return { ok: true };

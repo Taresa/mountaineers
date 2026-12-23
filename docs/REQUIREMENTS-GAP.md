@@ -128,4 +128,4 @@ The requirements' second tab asks for a narrow build against the Salesforce sand
 
 ## In the app but not asked for
 
-Online trip waivers, plain-language search, Open to go, five-year goals, events from partner organizations, guest registration and a membership application form.
+Online trip waivers, tagging people in chats, plain-language search, Open to go, five-year goals, events from partner organizations, guest registration and a membership application form.

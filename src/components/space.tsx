@@ -4,6 +4,8 @@ import { IMAGE_TYPES } from "@/lib/files";
 import { formatDay, formatTime } from "@/lib/pacific";
 import type { SpaceAccess } from "@/lib/spaces";
 import type { Viewer } from "@/lib/viewer";
+import { taggable } from "@/lib/taggable";
+import { MessageBody } from "./message-body";
 import { PostForm, Remove, UploadForm } from "./space-forms";
 
 /** Pictures, files and chat for one event or school. */
@@ -15,6 +17,7 @@ export async function Space({ space, viewer, access, chatTitle = "Chat" }: { spa
     access.chat ? db.select({ p: posts, first: members.firstName, last: members.lastName }).from(posts).leftJoin(members, eq(members.id, posts.memberId)).where(and(eq(posts.space, space), or(eq(posts.seeded, true), gt(posts.createdAt, since)))).orderBy(asc(posts.createdAt)) : [],
     db.select({ id: uploads.id, name: uploads.name, type: uploads.type, memberId: uploads.memberId }).from(uploads).where(and(eq(uploads.space, space), gt(uploads.createdAt, since))).orderBy(asc(uploads.createdAt)),
   ]);
+  const people = access.chat ? await taggable() : [];
   const files = access.allFiles ? shared : shared.filter((f) => f.memberId === access.posterId && IMAGE_TYPES.includes(f.type));
   const pictures = files.filter((f) => IMAGE_TYPES.includes(f.type));
   const others = files.filter((f) => !IMAGE_TYPES.includes(f.type));
@@ -49,12 +52,12 @@ export async function Space({ space, viewer, access, chatTitle = "Chat" }: { spa
           {messages.map((m) => { const { p } = m; return (
             <li key={p.id} className="card p-3">
               <p className="text-sm text-muted"><span className="font-semibold text-ink">{author(m)}</span> · {formatDay(p.createdAt)}, {formatTime(p.createdAt)}</p>
-              <p className="break-words whitespace-pre-line">{p.body}</p>
+              <MessageBody body={p.body} people={me && !p.guestName ? people : []} />
               {mayRemove(p.memberId) && <Remove kind="post" id={p.id} what="message" />}
             </li>
           ); })}
         </ul>
-        <PostForm space={space} guest={!me} />
+        <PostForm space={space} guest={!me} names={me ? people.filter((x) => x.id !== me.id).map((x) => x.name) : []} />
       </section>}
     </>
   );

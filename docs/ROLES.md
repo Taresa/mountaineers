@@ -39,6 +39,10 @@ Members and guests can sign the trip waiver online, with an emergency contact an
 
 Whoever leads a trip signs a waiver for it too, from the same event page, and can check off their own paper one.
 
+## Tagging in chats
+
+Members can type @ and a name in any event, school or group chat. The tagged person gets a notification and can read that message, even if the rest of the chat isn't open to them. People hidden from the directory and visitors can't be tagged, and visitors can't tag.
+
 ## Open to go
 
 Members say which activity they're up for (trips, social or service events), on what date, and whether morning, afternoon, evening or all day. Other members see the names and can add their own. People hidden from the directory appear as "A member not in the directory". Names with the same activity, date and time frame count together.
