@@ -8,12 +8,12 @@ This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, 
 
 **The working session with Jason Adams happened on December 23.** The user offered to be product manager for the club's "Website 2.0" (user testing, feedback from each role, the usual product work), and Jason welcomed it. The source is the meeting notes in the user's Granola ("Spokane Mountaineers website w/ Jason") and Jason's email.
 
-**Paused on December 24: Salesforce staging.** The email verification for the user's staging login went wrong, so Jason needs to send a new one. A note asking for it was drafted in chat; no sign it has been sent.
+**Paused on December 24: Salesforce staging.** The user clicked the first verification message instead of the last, so their staging login isn't confirmed. They replied to Jason's login email on December 24 asking for a new one. No reply was seen later that day.
 
 **Next, in order** (the first two are the user's to do)
 
-1. **Ask Jason for a new Salesforce verification email.** Then confirm the email change first, set a password, and connect staging (commands below).
-2. **Send Jason the open questions** in [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md) and ask for a follow-up call. It was updated after the call (`6ce9074`), with what was covered at the bottom. Question 12 (staging access) is struck through in an edit that wasn't committed when this was written. No sent email with the questions was found on December 24.
+1. **Wait for Jason to resend the Salesforce verification email.** Click only the newest one, set a password, then connect staging (commands below).
+2. **Send Jason the open questions.** A Gmail draft, "Open questions from our December 23 call", is ready and not sent. It follows [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md), and its line 12 says the user isn't into staging yet, so change that line if access works first. The file marks question 12 as provided, meaning Jason sent the login.
 3. **Settle the build path with Jason** by January 3: rebuild in Go and Datastar, or keep this app. The call didn't cover it. The user told Jason by email they are open to either. The recommendation given: keep this app unless Jason wants Go, and if Go is tried, limit it to the proof of concept (sign in, list events from staging, save one sign-up). [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md) compares the two.
 
 **Set up on the user's computer (December 24)**
@@ -68,7 +68,7 @@ sf org login web --alias staging --instance-url https://spokanemountaineers--sta
 | `fbb8b11`, `d8e8eda` (other sessions) | Profile pictures; the 13 essentials on hiking, climbing, backpacking and mountain events |
 | `fcc4b4e` | Day, week and month calendar, group colors and descriptions, group file search, leaders first, membership status (issues #43, #46, #52, #55, #59) |
 
-**Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md). Total recorded: about $1.80 as of December 24.
+**Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md). Total recorded: about $1.86 as of December 24.
 
 **Stage files by name.** Folders from other work (`salesforce/`, `terraform-provider-googleworkspace/`, `infrastructure/`) appeared in this folder on December 22 and were later gone. Don't commit them if they come back.
 
