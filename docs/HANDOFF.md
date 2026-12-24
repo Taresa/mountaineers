@@ -11,9 +11,8 @@ This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, 
 **Next, in order** (the first three are the user's to do)
 
 1. **Get into Salesforce staging.** Jason emailed two messages on December 23: the admin login steps and the command-line sign-in. Confirm the Salesforce email change first, then set a password. The emails were unread on December 24.
-2. **Send Jason the remaining questions** from [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md) and ask for a follow-up call. There wasn't time for most of them. No sent email with them was found on December 24.
+2. **Send Jason the open questions** in [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md) and ask for a follow-up call. It was updated after the call (`6ce9074`), with what was covered at the bottom. Its question about staging access is already answered by Jason's admin login email, so drop it first. No sent email with the questions was found on December 24.
 3. **Settle the build path with Jason:** rebuild in Go and Datastar, or keep this app. It wasn't seen in the meeting transcript, so it is still open. The user has told Jason by email that they are fine with the issues being created in this repository and open to either path.
-4. Trim the questions the meeting answered (below) before sending, if the user wants help.
 
 **What the meeting settled**
 
