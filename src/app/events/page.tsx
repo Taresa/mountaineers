@@ -32,7 +32,7 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
         {events.length === 0 ? (
           <div className="card p-6"><h2 className="text-lg font-bold">Nothing matches all of these filters</h2><p className="mt-1 text-ink-soft">Remove one above, or widen the dates.</p></div>
         ) : filter.view === "calendar" ? <Calendar events={events} filter={filter} today={today} /> : (
-          <ul className="space-y-3">{events.map((e) => <EventCard key={e.id} event={e} status={leading.includes(e.id) ? "leading" : mine.get(e.id)} />)}</ul>
+          <ul className="space-y-3">{events.map((e) => <EventCard key={e.id} event={e} showUnrated={filter.levels.length > 0} status={leading.includes(e.id) ? "leading" : mine.get(e.id)} />)}</ul>
         )}
         {hidden > 0 && <p className="mt-5 text-ink-soft">{hidden} more {hidden === 1 ? "event is" : "events are"} for members only. <Link href="/join" className="font-semibold text-brand-strong underline">Join to see them</Link>.</p>}
       </EventBrowser>

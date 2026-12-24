@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ACTIVITIES, GROUPS, KINDS, levelLabel, type KindKey } from "@/lib/activities";
 import type { EventRow } from "@/lib/filters";
 import { GROUP_COLORS } from "@/lib/group-colors";
-import { formatDay, startTime } from "@/lib/pacific";
+import { formatDay, hasNoTime, startTime } from "@/lib/pacific";
 
 const LEVEL_STYLE = ["", "bg-brand-soft text-brand-strong", "bg-ice text-ice-ink", "bg-glow-soft text-glow-ink"];
 
@@ -13,7 +13,7 @@ export function LevelPill({ activity, level }: Pick<EventRow, "activity" | "leve
 
 export const STATUS_LABEL: Record<string, string> = { attending: "You're going", requested: "Request sent", waitlist: "On the waitlist", leading: "You're leading" };
 
-export function EventCard({ event: e, status }: { event: EventRow; status?: string }) {
+export function EventCard({ event: e, status, showUnrated }: { event: EventRow; status?: string; showUnrated?: boolean }) {
   const [weekday, date] = formatDay(e.startsAt).split(", ");
   const [month, day] = date.split(" ");
   const left = e.capacity - e.attending;
@@ -36,9 +36,10 @@ export function EventCard({ event: e, status }: { event: EventRow; status?: stri
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           <span className={`pill ${GROUP_COLORS[ACTIVITIES[e.activity].group].tint}`}>{GROUPS[ACTIVITIES[e.activity].group]}</span>
           <LevelPill activity={e.activity} level={e.level} />
+          {showUnrated && !e.level && <span className="pill bg-sunken text-ink-soft">Unrated</span>}
           {e.kind !== "day" && <span className="pill bg-sunken text-ink-soft">{KINDS[e.kind as KindKey]}</span>}
           {e.mode === "approval" && <span className="pill bg-sunken text-ink-soft">Leader approves</span>}
-          {e.externalUrl ? <span className="pill bg-ice text-ice-ink">Sign up on their site</span> : <span className={`text-sm font-medium ${left > 0 ? "text-muted" : "text-glow-ink"}`}>{left > 0 ? `${left} of ${e.capacity} spots left` : "Full, waitlist open"}</span>}
+          {e.externalUrl ? <span className="pill bg-ice text-ice-ink">{hasNoTime(e) ? "Learn more on their site" : "Sign up on their site"}</span> : <span className={`text-sm font-medium ${left > 0 ? "text-muted" : "text-glow-ink"}`}>{left > 0 ? `${left} of ${e.capacity} spots left` : "Full, waitlist open"}</span>}
           {status && <span className="pill bg-spruce text-white">{STATUS_LABEL[status]}</span>}
         </div>
       </div>

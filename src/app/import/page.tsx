@@ -5,7 +5,7 @@ import { NotForYou } from "@/components/not-for-you";
 import { ACTIVITIES } from "@/lib/activities";
 import { db, schema } from "@/db";
 import { sampleModeForced } from "@/lib/ai/sample-mode";
-import { formatDay, startTime } from "@/lib/pacific";
+import { formatDay, hasNoTime, startTime } from "@/lib/pacific";
 import { getViewer, isOfficer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Events from partners" };
@@ -25,7 +25,7 @@ export default async function Import() {
           <div className="min-w-0">
             <p className="font-bold"><span aria-hidden>{ACTIVITIES[r.activity].emoji}</span> {r.title}</p>
             <p className="text-ink-soft">{formatDay(r.startsAt)}, {startTime(r)}. {r.sourceName}.</p>
-            <a href={r.externalUrl!} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold break-all text-brand-strong underline">Check their page</a>
+            <a href={r.externalUrl!} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold break-all text-brand-strong underline">{hasNoTime(r) ? "Learn more or contact the organizer" : "Check their page"}</a>
           </div>
           <ListingButtons ids={[r.id]} published={published} label={r.title} />
         </li>
