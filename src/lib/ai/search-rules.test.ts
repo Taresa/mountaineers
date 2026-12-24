@@ -35,3 +35,24 @@ test("tells social and service events apart", () => {
   assert.deepEqual(read("work party"), ["activity=service", ""]);
   assert.deepEqual(read("volunteer trail work"), ["activity=service", ""]);
 });
+
+test("leaves out what someone says they don't want", () => {
+  const levels = (t: string) => readWithRules(t, today, []).filter.levels;
+  assert.deepEqual(levels("nothing too hard on a weekend"), [1, 2]);
+  assert.deepEqual(levels("not strenuous"), [1, 2]);
+  assert.deepEqual(levels("I can't do hard hikes"), [1, 2]);
+  assert.deepEqual(levels("nothing too easy"), [2, 3]);
+  const activities = (t: string) => readWithRules(t, today, []).filter.activities;
+  for (const t of ["no climbing please", "anything but climbing"]) {
+    assert.ok(!activities(t).includes("climbing"), t);
+    assert.ok(activities(t).includes("hiking"), t);
+  }
+  assert.ok(!activities("no skiing or paddling").some((a) => a === "skiing" || a === "paddling"));
+  assert.ok(!activities("no biking").some((a) => a === "biking" || a === "mtb"));
+  assert.deepEqual(activities("a hike, no climbing"), ["hiking"]);
+});
+
+test("a trail work party is service, not a social", () => {
+  for (const t of ["trail work party", "work party", "trail work"]) assert.deepEqual(readWithRules(t, today, []).filter.activities, ["service"], t);
+  assert.deepEqual(readWithRules("party", today, []).filter.activities, ["social"]);
+});
