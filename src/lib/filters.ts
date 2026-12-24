@@ -119,7 +119,8 @@ export function applyFilter(events: EventRow[], f: EventFilter, ctx: FilterConte
   const kept = events.filter((e) => {
     const date = pacificParts(e.startsAt).date;
     if (f.activities.length && !f.activities.includes(e.activity)) return false;
-    if (f.levels.length && !(e.level && f.levels.includes(e.level as Level))) return false;
+    // An unrated event might suit any level, so a difficulty filter keeps it and the card says it is unrated.
+    if (f.levels.length && e.level && !f.levels.includes(e.level as Level)) return false;
     // With no level on file for an activity, only its easiest events count as a fit.
     if (f.fits && e.level && e.level > (ctx.levels[e.activity] ?? 1)) return false;
     if (f.from && date < f.from) return false;

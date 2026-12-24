@@ -35,7 +35,7 @@ test("bad values in a link are dropped", () => {
 test("each filter narrows the list", () => {
   assert.deepEqual(ids({}), [1, 2, 3, 4]);
   assert.deepEqual(ids({ activities: ["hiking", "climbing"] }), [1, 4]);
-  assert.deepEqual(ids({ levels: [2, 3] }), [1, 2]);
+  assert.deepEqual(ids({ levels: [2, 3] }), [1, 2, 3]); // the unrated social stays
   assert.deepEqual(ids({ fits: true }), [2, 3, 4]);
   assert.deepEqual(ids({ from: "2027-01-03", to: "2027-01-05" }), [2, 3]);
   assert.deepEqual(ids({ days: "weekday" }), [3]);

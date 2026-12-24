@@ -30,9 +30,9 @@ export async function extractEvents(html: string, pageUrl: string, home: string,
     const found = response.stop_reason === "end_turn" ? response.parsed_output : null;
     if (!found) return null;
     return found.events.slice(0, 20).flatMap((e) => {
-      const startsAt = pacificToMs(e.date, e.startTime || "09:00");
+      const startsAt = pacificToMs(e.date, e.startTime || "00:00"); // Midnight means the page gave no time.
       if (!startsAt || !e.title.trim()) return [];
-      const end = e.endTime ? pacificToMs(e.date, e.endTime) : null;
+      const end = pacificToMs(e.date, e.startTime ? e.endTime : "23:59");
       return [{ title: excerpt(e.title.trim(), 100), startsAt, endsAt: end && end > startsAt ? end : startsAt + 7_200_000, area: excerpt(e.place.trim(), 60), description: excerpt(e.summary.trim()), url: onSite(e.link || pageUrl, home) ?? pageUrl }];
     });
   } catch (error) {

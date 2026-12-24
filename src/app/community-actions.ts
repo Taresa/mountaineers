@@ -122,6 +122,8 @@ export async function checkPartners(): Promise<CheckResult> {
         sourceName: source.name,
       }).onConflictDoNothing().returning({ id: events.id });
       added += rows.length;
+      // Already listed: take their current date and time.
+      if (!rows.length) await db.update(events).set({ startsAt: l.startsAt, endsAt: l.endsAt }).where(and(eq(events.externalUrl, l.url === source.events ? `${l.url}#${pacificParts(l.startsAt).date}-${encodeURIComponent(l.title.slice(0, 40))}` : l.url), inArray(events.status, ["pending", "approved"])));
     }
     report.push({ name: source.name, added, note: soon.length ? `${soon.length} upcoming, ${added} new` : "Nothing upcoming." });
   }

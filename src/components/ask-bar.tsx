@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { askSearch, type AskResult } from "@/app/actions";
 
@@ -15,6 +15,7 @@ const same = (a: string, b: string) => new URLSearchParams(a).toString() === new
 export function AskBar({ examples = false }: { examples?: boolean }) {
   const router = useRouter();
   const here = useSearchParams().toString();
+  const path = usePathname();
   const [carried] = useState(() => !examples && last.result?.ok && same(last.result.query, here));
   const [text, setText] = useState(carried ? last.text : "");
   const [result, setResult] = useState<AskResult | null>(carried ? last.result : null);
@@ -25,6 +26,8 @@ export function AskBar({ examples = false }: { examples?: boolean }) {
     setResult(r);
     Object.assign(last, { text: words, result: r });
     if (r.ok && r.query) router.push(`/events?${r.query}`);
+    // Nothing to filter by: don't leave the last search's filters looking like the answer to this one.
+    else if (r.ok && path === "/events" && here) router.push(path);
   });
   return (
     <div>

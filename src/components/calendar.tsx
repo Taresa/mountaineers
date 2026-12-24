@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ACTIVITIES } from "@/lib/activities";
 import { eventsHref, type EventFilter, type EventRow } from "@/lib/filters";
-import { addDays, formatDate, formatTime, pacificParts, weekday } from "@/lib/pacific";
+import { addDays, formatDate, formatTime, hasNoTime, pacificParts, weekday } from "@/lib/pacific";
 
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const shift = (m: string, by: number) => {
@@ -23,7 +23,7 @@ export function Calendar({ events, filter, today }: { events: EventRow[]; filter
   const go = (by: number) => eventsHref({ ...filter, month: shift(month, by) });
   const item = (e: EventRow) => (
     <Link key={e.id} href={`/events/${e.id}`} className="block rounded-md bg-brand-soft px-2 py-1 text-sm leading-snug font-medium text-brand-strong hover:bg-brand hover:text-white">
-      <span aria-hidden>{ACTIVITIES[e.activity].emoji}</span> {formatTime(e.startsAt)} {e.title}
+      <span aria-hidden>{ACTIVITIES[e.activity].emoji}</span> {!hasNoTime(e) && formatTime(e.startsAt)} {e.title}
     </Link>
   );
   return (

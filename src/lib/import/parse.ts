@@ -1,6 +1,6 @@
 // Turning what another organization publishes into a listing here. No network in this file.
 import type { ActivityKey, KindKey } from "../activities";
-import { pacificParts } from "../pacific";
+import { pacificParts, pacificToMs } from "../pacific";
 
 export type Listing = { title: string; startsAt: number; endsAt: number; area: string; description: string; url: string };
 
@@ -45,15 +45,17 @@ export function onSite(url: string, home: string): string | null {
   }
 }
 
-type Tribe = { title?: string; utc_start_date?: string; utc_end_date?: string; url?: string; excerpt?: string; description?: string; venue?: { venue?: string; city?: string } | [] };
+type Tribe = { title?: string; all_day?: boolean; start_date?: string; end_date?: string; utc_start_date?: string; utc_end_date?: string; url?: string; excerpt?: string; description?: string; venue?: { venue?: string; city?: string } | [] };
 
 /** The Events Calendar, a common WordPress plugin, publishes this shape. */
 export function fromTribe(json: unknown, home: string): Listing[] {
   const list = (json as { events?: Tribe[] } | null)?.events;
   if (!Array.isArray(list)) return [];
   return list.flatMap((e) => {
-    const start = Date.parse(`${e.utc_start_date?.replace(" ", "T")}Z`);
-    const end = Date.parse(`${e.utc_end_date?.replace(" ", "T")}Z`);
+    // An all-day event has a date and no time, so it's kept as midnight here whatever zone the organization is in.
+    const day = (date: string | undefined, time: string) => pacificToMs(date?.slice(0, 10) ?? "", time) ?? NaN;
+    const start = e.all_day ? day(e.start_date, "00:00") : Date.parse(`${e.utc_start_date?.replace(" ", "T")}Z`);
+    const end = e.all_day ? day(e.end_date, "23:59") : Date.parse(`${e.utc_end_date?.replace(" ", "T")}Z`);
     const url = e.url && onSite(e.url, home);
     if (!e.title || !url || !Number.isFinite(start)) return [];
     const venue = e.venue && !Array.isArray(e.venue) ? [e.venue.venue, e.venue.city].filter(Boolean).join(", ") : "";
@@ -78,6 +80,8 @@ export function activityOf(text: string): ActivityKey {
 
 export function kindOf(title: string, startsAt: number, endsAt: number): KindKey {
   if (/class|course|clinic|level \d|fundamentals|workshop|seminar|training|awareness/i.test(title)) return "clinic";
-  if (endsAt - startsAt > 20 * 3_600_000) return "overnight";
-  return pacificParts(startsAt).time >= "17:00" ? "evening" : "day";
+  const [from, to] = [pacificParts(startsAt), pacificParts(endsAt)];
+  // One day with no listed time runs midnight to midnight, which isn't a night out.
+  if (endsAt - startsAt > 20 * 3_600_000 && !(from.time === "00:00" && from.date === to.date)) return "overnight";
+  return from.time >= "17:00" ? "evening" : "day";
 }
