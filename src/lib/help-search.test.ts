@@ -10,3 +10,8 @@ test("an answer that cites no real article is refused", () => {
   assert.deepEqual(checkAnswer(" Open Events. ", ["sign-up", "made-up"]), { answer: "Open Events.", slugs: ["sign-up"] });
 });
 test("slugs are unique", () => assert.equal(new Set(ARTICLES.map((a) => a.slug)).size, ARTICLES.length));
+
+test("puts the article about the thing asked first", () => {
+  assert.equal(findArticles("how do I sign up for a trip?")[0].slug, "sign-up");
+  assert.equal(findArticles("how do I change my photo")[0].slug, "profile");
+});
