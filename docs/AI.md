@@ -4,7 +4,7 @@ What AI does in this app today and what is planned. **AI assists and suggests. P
 
 ## Built
 
-All use Claude through the Anthropic SDK, and all are off unless `ANTHROPIC_API_KEY` is set (and `AI_MODE` isn't `sample`). **None has been run against the real model yet.**
+All use Claude through the Anthropic SDK, and all are off unless `ANTHROPIC_API_KEY` is set (and `AI_MODE` isn't `sample`). All three were run against the real model between December 22 and 24, 2026, in test runs listed with their cost in [AI-SPEND.md](AI-SPEND.md).
 
 | | Plain-language search | Reading partner event pages |
 |---|---|---|

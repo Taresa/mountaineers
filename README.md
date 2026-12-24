@@ -11,16 +11,20 @@ There's no sign-in. A role switcher at the top of every page changes who you are
 ## What to try
 
 - **Filter events, open one, then go back.** The filters, sort and scroll position are still there, on a phone too. They live in the URL, so a filtered list can also be reloaded or shared.
-- **Describe an outing in your own words,** like "easy snowshoe in January with spots left". It sets the ordinary filters, and lists any words it didn't use.
-- **Join a full event** as a member, then free up a spot as its leader. The next person on the waitlist moves up.
+- **Describe an outing in your own words,** like "easy snowshoe in January with spots left". It sets the ordinary filters, and lists any words it didn't use. It understands leaving things out, such as "no climbing" or "not too hard".
+- **Switch to the calendar** for day, week and month views, colored by activity group.
+- **Join a full event** as a member, then free up a spot as its leader. The next person on the waitlist moves up. Leaders can change the waitlist order.
+- **Bring a guest.** After signing up, add one and copy their private link, where they sign their own waiver. No email is sent.
+- **Check the packing list** on a hiking, climbing, backpacking or mountain event, where the club's 13 essentials can be included.
 - **Post or duplicate an event** as a trip leader, then approve it or send it back as the group leader.
 - **Chat and share pictures** on an event or school page. Visitors can chat on events open to the public, and see the pictures added by whoever posted the event.
 - **Read the club's pages:** resources, leadership, member documents and five-year goals, where members can offer to help.
 - **Bring in partner events** as an officer. They link to the other organization and take no sign-ups here.
-- **Join an activity group** to post in its discussion and share files.
+- **Join an activity group** to post in its discussion, share files and search them by name.
 - **Follow an activity or an event**, then approve an event or sign up and watch Notifications.
 - **Ask the Help page** a question, like "how do I sign the waiver?"
 - **Edit a school or club page** as an officer, then restore an earlier version.
+- **Open your profile** to add a picture and see whether your membership is current, with its renewal date.
 - **Apply for membership** as a visitor, then review the application as an officer. Rules for each membership type, fees and guardian signatures are checked in the browser and again on the server.
 
 ## How the AI is used
@@ -47,6 +51,7 @@ To turn on the real AI, copy `.env.example` to `.env.local` and set `ANTHROPIC_A
 
 ```bash
 npm test
+npm run typecheck
 npm run lint
 npm run build
 ```
@@ -70,6 +75,6 @@ Next.js, React, TypeScript, Tailwind, and Drizzle over SQLite: a local file in d
 ## Limits
 
 - It's a prototype. Anyone can switch to any role, so nothing entered is private. Use made-up details.
-- The membership form takes no payment, and its release text is sample wording, not a legal document.
-- Messages, files, pictures, notifications and page edits that people add are cleared after a day.
+- The membership form takes no payment, and its release text is sample wording, not a legal document. The renew link on Profile is different: it opens the club's real payment page.
+- Messages, files, pictures, guests, notifications and page edits that people add are cleared after a day.
 - What's planned but not built, such as dues, school applications and carpools, is in [docs/ROADMAP.md](docs/ROADMAP.md). How the app compares with the member site requirements is in [docs/REQUIREMENTS-GAP.md](docs/REQUIREMENTS-GAP.md).

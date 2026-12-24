@@ -97,7 +97,7 @@ A suggested order, with no dates.
 - **Waivers (4.6):** guardian signature online, versioned templates, signing on the leader's phone, AI reading of paper waivers, attendance, reports, offline rosters and an installable app.
 - **Safety (4.15):** trip plans and "back safely" check-in, incident and concern reporting, conditions and weather.
 - **Notifications (4.8):** missing-waiver alerts, email and text, "notify me when" rules, per-group settings, quiet hours and digests.
-- **Events:** repeating events, plus-ones, carpools and parking (4.19), calendar feeds, richer availability and invitations (4.7).
+- **Events:** repeating events, carpools (4.19), calendar feeds, richer availability and invitations (4.7).
 
 ### 3. Train and qualify
 - **Schools (4.9):** applications, fees, cohorts, waiting lists, instructors, attendance, requirements and graduation.
