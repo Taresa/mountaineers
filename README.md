@@ -35,13 +35,15 @@ Difficulty ratings are advice too. If a trip is rated above your level you see a
 
 I started on Claude Opus 5.6, then tested whether a much cheaper model, Claude Haiku 5.5, could do the same jobs. The live demo is now set to Haiku.
 
-**How I evaluated it**
+**How it was evaluated**
 
-1. Ran both models through the app's own code, on the same inputs: 8 searches, 6 help questions (help answers are in the follow-on project) and 9 partner web pages.
-2. Read the failures before blaming the model. "Shortened" event titles turned out to be faithful: the page listed the host on a separate line, and Opus had been adding it unasked. The fix was to say what I wanted.
-3. Wrote an answer key, then ran Haiku five times on every input, because one good run can be luck.
+Claude Code wrote the test cases, answer key and grader, and reviewed the failures. I directed the work and made the model decision.
 
-| Feature | Haiku over five runs | What the miss taught me |
+1. Both models ran through the app's own code, on the same inputs: 8 searches, 6 help questions (help answers are in the follow-on project) and 9 partner web pages.
+2. Failures were read before blaming the model. "Shortened" event titles turned out to be faithful: the page listed the host on a separate line, and Opus had been adding it unasked. The fix was to ask for that.
+3. Haiku then ran five times on every input against an answer key, because one good run can be luck. The key was written before those five runs, but after earlier outputs had been seen.
+
+| Feature | Haiku over five runs | What the misses showed |
 |---|---|---|
 | Search | 37 of 40 passed | One dropped "Saturday". Two were debatable readings of "scared of heights". |
 | Help answers | 26 of 30, then 30 of 30 | It padded one answer with advice nobody asked for. One added instruction fixed it. |
