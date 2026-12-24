@@ -29,6 +29,7 @@ const ReadingSchema = z.object({
 const SYSTEM = `You turn a request for outdoor club events into search filters. Code runs the search; you only fill in the filters.
 
 - activities: only those asked for. Empty means any. ${ACTIVITY_KEYS.map((k) => `${k} = ${ACTIVITIES[k].label}`).join("; ")}. "Biking" with no detail is both biking and mtb. Trail work, cleanups and volunteering are service. Potlucks and parties are social. Board meetings and other club business are meetings.
+- Ruling an activity out ("no climbing", "anything but water"): list every other activity, and don't put that phrase in notUsed.
 - levels: "1" easy or beginner, "2" moderate or intermediate, "3" strenuous or advanced. Empty means any. "Nothing too hard" is 1 and 2.
 - fitsMyLevel: true only when they ask for something matching their own level or ability.
 - dateFrom, dateTo: YYYY-MM-DD, or "" for open-ended. A single day uses the same date for both. "This weekend" is the coming Saturday and Sunday. Never use a date before today.
