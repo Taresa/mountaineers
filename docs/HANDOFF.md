@@ -1,36 +1,59 @@
 # Handoff: Spokane Mountaineers (separate app, live)
 
-Updated 2026-12-22, evening. Repo https://github.com/Taresa/spokane-mountaineers (**private** when checked on 2026-12-22; see the content rules below). Live: https://spokane-mountaineers.vercel.app/, with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
+Updated 2026-12-24. Repo https://github.com/Taresa/spokane-mountaineers (**private** when checked on 2026-12-22; see the content rules below). Live: https://spokane-mountaineers.vercel.app/, with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
 
 This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, also public, live at https://mountaineers.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
 
 ## 0. Start here
 
-**Next: the working session with Jason Adams, Wednesday December 23 at 11:00.** Take [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md) and [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md). The open choice is to rebuild in Go and Datastar on Salesforce, or keep this app and have Jason re-create the issues in the club's GitHub organization.
+**The working session with Jason Adams happened on December 23.** The user offered to be product manager for the club's "Website 2.0" (user testing, feedback from each role, the usual product work), and Jason welcomed it. The source is the meeting notes in the user's Granola ("Spokane Mountaineers website w/ Jason") and Jason's email.
 
-**Latest changes** (committed on `main` and pushed 2026-12-22 evening)
+**Next, in order** (the first three are the user's to do)
 
-| Issue | What changed | Main files |
-|---|---|---|
-| #43 | Day, week and month calendar, colored by activity group; event cards use the same colors | `src/components/calendar.tsx`, `src/lib/calendar.ts`, `src/lib/group-colors.ts`, `src/lib/filters.ts` |
-| #52 | Group descriptions, rewritten from the club's public Activity Groups page | `src/content/groups.ts`, `src/app/groups/` |
-| #55 | Group files can be searched by name | `src/components/space.tsx` |
-| #46 | Leaders and co-leaders listed first under "Who's going" | `src/app/events/[id]/page.tsx` |
-| #59 | Current or lapsed status and a renew link on Profile | `src/app/profile/page.tsx`, `src/lib/membership.ts` |
+1. **Get into Salesforce staging.** Jason emailed two messages on December 23: the admin login steps and the command-line sign-in. Confirm the Salesforce email change first, then set a password. The emails were unread on December 24.
+2. **Send Jason the remaining questions** from [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md) and ask for a follow-up call. There wasn't time for most of them. No sent email with them was found on December 24.
+3. **Settle the build path with Jason:** rebuild in Go and Datastar, or keep this app. It wasn't seen in the meeting transcript, so it is still open. The user has told Jason by email that they are fine with the issues being created in this repository and open to either path.
+4. Trim the questions the meeting answered (below) before sending, if the user wants help.
 
-Also updated: two help articles, the gap file and this file. No schema change, so shipping it needs no database reset.
+**What the meeting settled**
 
-**Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md).
+| Topic | Outcome |
+|---|---|
+| Salesforce | Stays as the database (free to the club as a nonprofit). A new front end would call it. |
+| Cost to remove | Member login licenses, about $16,000 a year. The goal is to replace Salesforce sign-in. |
+| Deadline | January 30 to cancel the licenses. **Not confirmed**; Jason is checking. |
+| Test environment | Salesforce staging. The proof of concept is built against it. |
+| This app | The user proposed keeping it generic as a portfolio piece, with parts carried into the real site. |
+| WordPress | Ruled out. |
+| Working rule | Jason wants documentation with every change. |
 
-**Stage files by name.** Folders from other work (`salesforce/`, `terraform-provider-googleworkspace/`, `infrastructure/`) appeared in this folder during this session and were gone at the last check. None came from this work; don't commit them if they come back.
+**Still open:** who signs members in (Google, Microsoft or the club's own records); what counts as a billable Salesforce login; how to reproduce the call DonorBox makes to Salesforce; how much a staging refresh overwrites.
 
-**GitHub issues:** #80 and #81 are closed with notes. #34 is open (no sitemap, by the user's choice). #83 is open, asking Jason to confirm. #43, #46, #52, #55 and #59 are untouched; they were written for the Go and Salesforce rebuild, so ask before commenting or closing.
+**Dates:** January 11, Jason's website update session for members. January 30, the license date above.
+
+**Jason's repositories.** He invited the user to the club's GitHub organization and its private repositories, including `Spokane-Mountaineers/salesforce` (deployment tools; its environment is loaded with a Nix flake). Clone them outside this folder.
+
+**Latest changes to the app** (all on `main` and pushed)
+
+| Commit | What changed |
+|---|---|
+| `a86213a` (Dec 24, another session) | Search understands "no climbing" or "not too hard"; help article ranking and profile picture steps |
+| `d2f174a` | Waitlist help answers "how do I get off"; partner events without a time say "Time not listed" |
+| `fbb8b11`, `d8e8eda` (other sessions) | Profile pictures; the 13 essentials on hiking, climbing, backpacking and mountain events |
+| `fcc4b4e` | Day, week and month calendar, group colors and descriptions, group file search, leaders first, membership status (issues #43, #46, #52, #55, #59) |
+
+**Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md). Total recorded: about $0.37.
+
+**Stage files by name.** Folders from other work (`salesforce/`, `terraform-provider-googleworkspace/`, `infrastructure/`) appeared in this folder on December 22 and were later gone. Don't commit them if they come back.
+
+**GitHub issues:** 81 open. #80 and #81 are closed with notes. #34 is open (no sitemap, by the user's choice). #83 is open, asking Jason to confirm. #43, #46, #52, #55 and #59 are untouched; they were written for the Go and Salesforce rebuild, so ask before commenting or closing.
 
 **Before shipping, know that**
 - The renew link opens the club's **real** DonorBox page, which takes real money. The page says so.
 - Group descriptions add club text to the app before Board approval (see the content rules). Pages for individual groups on the club site need sign-in and were not read.
 - The calendar shows upcoming events only, so past days are empty.
 - The lapsed membership state has a unit test but was not seen in a browser.
+- AI is off on the live site on purpose (see `docs/DEPLOY.md`), so help questions list articles without writing an answer.
 
 `README.md` says what the app does and how to run it. `docs/ROADMAP.md` has what's left, in five phases. `docs/REQUIREMENTS-GAP.md` tracks the member site requirements; keep it current (see `AGENTS.md`). `docs/AI.md` covers built and planned AI features. `docs/ROLES.md` says who can do what. `docs/DEPLOY.md` has hosting, the data reset and alerts. `docs/SPEC.md` is the full spec. Sections 1 to 8 below are **historical notes from the spec phase**; where they disagree with this section or those files, the newer ones win.
 
@@ -58,20 +81,26 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 - Partner organizations' events, membership application and officer review.
 - Checks run on pull requests and pushes to `main`. Member pages are marked not to be listed by search engines.
 
-**Never tested**
-- The real AI (no API key has been available): plain-language search and partner page reading.
+**Tested on December 22**
+- The real AI, locally: plain-language search, help answers and partner page reading. The three problems found were fixed in `d2f174a`.
+- The live site: every page loaded in all five roles (`/messages` returned 404, as expected).
+
+**Not tested**
 - OneSignal (no keys set).
-- "Events from partners" on the live site. It worked against the real feeds locally. A database reset removes what was published.
+- A real all-day partner calendar feed (unit test only).
+- The `a86213a` changes, beyond its tests and checks.
+
+**Left on the live site:** 21 partner listings from the December 22 check are waiting for an officer. Members can't see them; "Remove all waiting events" clears them.
 
 **How work ships**
 - Commit or push only when the user asks. A push to `main` deploys through Vercel.
 - **If `src/db/schema.ts` changed, don't push `main` until the live database has been reset.** The user runs `npm run db:reset:live` and types `RESET`; it erases live demo data. Check the new columns exist (read-only, never print `.env.turso` values) before merging.
-- `npm test` (73 tests), `npm run typecheck`, `npm run lint` and `npm run build` passed on 2026-12-22.
+- `npm test` (76 tests), `npm run typecheck` and `npm run lint` passed on 2026-12-24; GitHub checks passed for `a86213a`.
 
 **Content rules**
 - The club's terms of use bar publishing site information (term 10) and using its content without written Board permission (term 17). Some app pages are rewritten from members-only pages. The user has been told and chose to publish.
 - **Do not copy real member names, messages or the member-only discount code into the repo.** Don't download files without permission, and work read-only on the club site.
-- Before making the repo public: `docs/SPEC.md` and this file summarize members-only documents. Remove them, including from git history, or get the Board's permission.
+- Before making the repo public: `docs/SPEC.md` and this file summarize members-only documents, and this file now records club costs from the December 23 meeting. Remove them, including from git history, or get the Board's permission. The user raised going public with Jason, who wants a check for personal or protected information first; no decision yet.
 - The club's own site links "Washington Environmental Council" to a Connecticut group (`wec-ct.org`). The app uses `wecprotects.org`, which is unverified.
 
 ## 1. Goal
