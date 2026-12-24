@@ -36,12 +36,13 @@ This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, 
 
 | Commit | What changed |
 |---|---|
+| `fba7320` (Dec 24, another session) | Partner listings with no time point to the organizer; a search that finds nothing clears old filters; difficulty filters keep unrated events |
 | `a86213a` (Dec 24, another session) | Search understands "no climbing" or "not too hard"; help article ranking and profile picture steps |
 | `d2f174a` | Waitlist help answers "how do I get off"; partner events without a time say "Time not listed" |
 | `fbb8b11`, `d8e8eda` (other sessions) | Profile pictures; the 13 essentials on hiking, climbing, backpacking and mountain events |
 | `fcc4b4e` | Day, week and month calendar, group colors and descriptions, group file search, leaders first, membership status (issues #43, #46, #52, #55, #59) |
 
-**Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md). Total recorded: about $0.37.
+**Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md). Total recorded: about $1.00 as of December 24.
 
 **Stage files by name.** Folders from other work (`salesforce/`, `terraform-provider-googleworkspace/`, `infrastructure/`) appeared in this folder on December 22 and were later gone. Don't commit them if they come back.
 
@@ -52,7 +53,7 @@ This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, 
 - Group descriptions add club text to the app before Board approval (see the content rules). Pages for individual groups on the club site need sign-in and were not read.
 - The calendar shows upcoming events only, so past days are empty.
 - The lapsed membership state has a unit test but was not seen in a browser.
-- AI is off on the live site on purpose (see `docs/DEPLOY.md`), so help questions list articles without writing an answer.
+- **AI appears to be on at the live site.** On December 24 the officer partner page showed no "AI is off" notice. `docs/DEPLOY.md` still says `AI_MODE=sample`. If it is on, any visitor's use spends money, up to the daily limits in `docs/AI.md`. Confirm that's intended.
 
 `README.md` says what the app does and how to run it. `docs/ROADMAP.md` has what's left, in five phases. `docs/REQUIREMENTS-GAP.md` tracks the member site requirements; keep it current (see `AGENTS.md`). `docs/AI.md` covers built and planned AI features. `docs/ROLES.md` says who can do what. `docs/DEPLOY.md` has hosting, the data reset and alerts. `docs/SPEC.md` is the full spec. Sections 1 to 8 below are **historical notes from the spec phase**; where they disagree with this section or those files, the newer ones win.
 
@@ -87,9 +88,9 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 **Not tested**
 - OneSignal (no keys set).
 - A real all-day partner calendar feed (unit test only).
-- The `a86213a` changes, beyond its tests and checks.
+- The `a86213a` and `fba7320` changes were not checked by this session. Another session ran live AI tests on December 24 (see AI-SPEND.md).
 
-**Left on the live site:** 21 partner listings from the December 22 check are waiting for an officer. Members can't see them; "Remove all waiting events" clears them.
+**Left on the live site:** partner listings from checks (21 on December 22, not recounted) are waiting for an officer. Members can't see them; "Remove all waiting events" clears them.
 
 **How work ships**
 - Commit or push only when the user asks. A push to `main` deploys through Vercel.
