@@ -35,3 +35,11 @@ test("people who signed up at the same moment can still swap", () => {
   const same = [{ id: 1, signedUpAt: 10 }, { id: 2, signedUpAt: 10 }];
   assert.deepEqual(moveInLine(same, 2, "up"), [{ id: 1, signedUpAt: 11 }]);
 });
+
+test("a plus-one never gets a spot without their host", () => {
+  const line = [{ id: 1, memberId: 11, hostId: 10 }, { id: 2, memberId: 20, hostId: null }];
+  assert.deepEqual(nextFromWaitlist(line, 1).map((r) => r.id), [2]);
+  assert.deepEqual(nextFromWaitlist(line, 1, undefined, new Set([10])).map((r) => r.id), [1]);
+  const together = [{ id: 3, memberId: 10, hostId: null }, { id: 4, memberId: 11, hostId: 10 }];
+  assert.deepEqual(nextFromWaitlist(together, 2).map((r) => r.id), [3, 4]);
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { cancelEvent, cancelSignUp, decideApplication, decideRequest, moveOnWaitlist, recordPaperWaiver, reviewEvent, signUp, signUpGuest, signWaiver } from "@/app/actions";
+import { addGuest, cancelEvent, cancelSignUp, decideApplication, decideRequest, moveOnWaitlist, recordPaperWaiver, removeGuest, reviewEvent, signGuestWaiver, signUp, signUpGuest, signWaiver } from "@/app/actions";
 import type { Registration } from "@/lib/activities";
 import { RELEASE_POINTS } from "@/lib/membership";
 import type { WaiverInput } from "@/lib/waiver";
@@ -20,7 +20,7 @@ function WhatItSigns({ person }: { person: OneClick }) {
   );
 }
 
-export function SignUp({ eventId, status, full, approval, oneClick }: { eventId: number; status: Registration | null; full: boolean; approval: boolean; oneClick: OneClick | null }) {
+export function SignUp({ eventId, status, full, approval, oneClick, guestName }: { eventId: number; status: Registration | null; full: boolean; approval: boolean; oneClick: OneClick | null; guestName?: string }) {
   const { pending, run, message } = useAction();
   const [note, setNote] = useState("");
   if (status === "declined") return <p className="font-medium">The leader couldn&apos;t fit you in this time.</p>;
@@ -30,6 +30,7 @@ export function SignUp({ eventId, status, full, approval, oneClick }: { eventId:
       <div>
         <p className="text-lg font-bold">{text}</p>
         <button type="button" disabled={pending} onClick={() => run(() => cancelSignUp(eventId))} className="btn btn-outline mt-3 w-full">{status === "attending" ? "I can't make it" : "Withdraw"}</button>
+        {guestName && <p className="mt-2 text-sm text-ink-soft">This also removes your guest, {guestName}.</p>}
         {message}
       </div>
     );
@@ -113,6 +114,65 @@ export function MemberWaiver({ eventId, signedOn, paper, minor, contact, name }:
         </form>
       )}
     </div>
+  );
+}
+
+export type PlusOneGuest = { name: string; status: Registration; signed: boolean; token: string };
+
+/** A member's one guest: add them, copy their waiver link, or take them off. */
+export function PlusOne({ eventId, guest, full }: { eventId: number; guest: PlusOneGuest | null; full: boolean }) {
+  const { pending, run, message } = useAction();
+  const [open, setOpen] = useState(false);
+  const [person, setPerson] = useState({ firstName: "", lastName: "", email: "" });
+  const [copied, setCopied] = useState(false);
+  const origin = useSyncExternalStore(() => () => {}, () => window.location.origin, () => "");
+  const field = (key: keyof typeof person, label: string, type?: string) => <TextInput label={label} type={type} value={person[key]} set={(v) => setPerson({ ...person, [key]: v })} />;
+  if (guest) {
+    const link = `${origin}/waiver/${guest.token}`;
+    const state = { attending: "Going", requested: "Waiting for the leader", waitlist: "On the waitlist", declined: "The leader couldn't fit them in", cancelled: "Removed", leading: "Leading" }[guest.status];
+    return (
+      <div className="mt-4 rounded-lg bg-sunken p-3">
+        <p className="font-bold">Your guest: {guest.name}</p>
+        <p className="text-sm">{state}. {guest.signed ? "Waiver signed." : "Waiver not signed yet."}</p>
+        {!guest.signed && guest.status !== "declined" && (
+          <>
+            <label className="mt-2 block text-sm font-medium">Their private waiver link
+              <input readOnly value={link} onFocus={(e) => e.target.select()} className="field mt-1" />
+            </label>
+            <button type="button" onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => setCopied(false))} className="btn btn-primary mt-2 w-full">{copied ? "Link copied" : "Copy link"}</button>
+            <p className="mt-1 text-sm text-muted">Text or email it to them yourself. Under 18s sign on paper with a parent or guardian.</p>
+          </>
+        )}
+        <button type="button" disabled={pending} onClick={() => run(() => removeGuest(eventId))} className="btn btn-outline mt-2 w-full">Remove guest</button>
+        {message}
+      </div>
+    );
+  }
+  if (!open) return <><button type="button" onClick={() => setOpen(true)} className="btn btn-outline mt-4 w-full">Add a guest</button>{message}</>;
+  return (
+    <form className="mt-4 space-y-3 rounded-lg bg-sunken p-3" onSubmit={(e) => { e.preventDefault(); run(() => addGuest(eventId, person)); }}>
+      <p className="font-bold">Add a guest</p>
+      {field("firstName", "Guest's first name")}
+      {field("lastName", "Guest's last name")}
+      {field("email", "Guest's email", "email")}
+      <p className="text-sm text-muted">{full ? "The event is full, so your guest joins the waitlist." : "Your guest takes one spot."} This is a demo, so use made-up details.</p>
+      <button type="submit" disabled={pending} className="btn btn-primary w-full">{pending ? "Sending…" : "Add guest"}</button>
+      {message}
+    </form>
+  );
+}
+
+/** The form behind a guest's private link. */
+export function GuestWaiver({ token, contact }: { token: string; contact?: string }) {
+  const { pending, run, message } = useAction();
+  const [waiver, setWaiver] = useState<WaiverInput>(NO_WAIVER);
+  return (
+    <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => signGuestWaiver(token, waiver)); }}>
+      <p className="text-sm">Sign with your name as it appears here{contact ? `: ${contact}` : ""}.</p>
+      <WaiverFields value={waiver} set={setWaiver} />
+      <button type="submit" disabled={pending} className="btn btn-primary w-full">{pending ? "Sending…" : "Sign the waiver"}</button>
+      {message}
+    </form>
   );
 }
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import NotFound from "@/app/not-found";
-import { CancelEvent, GuestSignUp, MemberWaiver, PackingList, PaperWaiverButton, RequestButtons, WaitlistOrder, ReviewEvent, Share, SignUp } from "@/components/event-actions";
+import { CancelEvent, GuestSignUp, MemberWaiver, PackingList, PaperWaiverButton, PlusOne, RequestButtons, WaitlistOrder, ReviewEvent, Share, SignUp } from "@/components/event-actions";
 import { LevelPill } from "@/components/event-card";
 import { BackToResults } from "@/components/last-search";
 import { AddPerson, CoLeaderRemove } from "@/components/leader-actions";
@@ -94,6 +94,10 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const requests = roster.filter((r) => r.reg.status === "requested");
   const myReg = roster.find((r) => r.member.id === me?.id)?.reg;
   const mine = myReg?.status ?? null;
+  const plusOne = me ? roster.find((r) => r.reg.hostId === me.id) : undefined;
+  const guestName = plusOne && `${plusOne.member.firstName} ${plusOne.member.lastName}`;
+  // "Guest of Robin" beside a plus-one's name.
+  const hostName = (hostId: number | null) => hostId ? roster.find((r) => r.member.id === hostId)?.member.firstName : undefined;
   const contact = me ? await lastEmergencyContact(me.id) : null;
   const left = Math.max(0, e.capacity - going.length);
   const past = e.startsAt <= new Date().getTime();
@@ -151,8 +155,11 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
               <>
                 {warning && (!mine || mine === "cancelled") && <p className="mb-3 rounded-lg bg-glow-soft p-3 text-glow-ink">{warning} You can still sign up, and the leader will see this note.</p>}
                 {e.mode === "approval" && !mine && <p className="mb-3 text-ink-soft">The leader approves each person for this trip.</p>}
-                <SignUp eventId={e.id} status={mine} full={left === 0} approval={e.mode === "approval"} oneClick={oneClick} />
+                <SignUp eventId={e.id} status={mine} full={left === 0} approval={e.mode === "approval"} oneClick={oneClick} guestName={guestName} />
                 {contact && mine && mine !== "cancelled" && mine !== "declined" && <MemberWaiver key={`${me.id}:${e.id}`} eventId={e.id} signedOn={myWaiver ? formatDay(myWaiver.signedAt) : null} paper={!!myWaiver && onPaper(myWaiver)} minor={me.category === "junior"} contact={contact} name={`${me.firstName} ${me.lastName}`} />}
+                {me.category !== "junior" && (mine === "attending" || mine === "requested" || mine === "waitlist") && (
+                  <PlusOne key={`guest:${me.id}:${e.id}`} eventId={e.id} full={left === 0} guest={plusOne ? { name: guestName!, status: plusOne.reg.status, signed: !!plusOne.reg.waiver, token: plusOne.reg.inviteToken! } : null} />
+                )}
               </>
             )}
           </div>
@@ -183,7 +190,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           {me && (
             <section className="mt-8">
               <h2 className="text-2xl font-bold">Who&apos;s going ({leaders.length + going.length})</h2>
-              <ul className="mt-3 flex flex-wrap gap-2">{leaders.map(({ member }) => <li key={member.id} className="card flex items-center gap-2 px-3 py-1.5"><Person member={member} interests /><span className="pill bg-spruce text-white">{member.id === e.leaderId ? "Leader" : "Co-leader"}</span></li>)}{going.map((r) => <li key={r.reg.id} className="card px-3 py-1.5"><Person member={r.member} interests /></li>)}</ul>
+              <ul className="mt-3 flex flex-wrap gap-2">{leaders.map(({ member }) => <li key={member.id} className="card flex items-center gap-2 px-3 py-1.5"><Person member={member} interests /><span className="pill bg-spruce text-white">{member.id === e.leaderId ? "Leader" : "Co-leader"}</span></li>)}{going.map((r) => <li key={r.reg.id} className="card px-3 py-1.5"><Person member={r.member} interests />{hostName(r.reg.hostId) && <span className="ml-2 text-sm text-muted">with {hostName(r.reg.hostId)}</span>}</li>)}</ul>
               {going.length === 0 && <p className="mt-2 text-ink-soft">No one else has signed up yet.</p>}
               {waiting.length > 0 && <p className="mt-3 text-ink-soft">{waiting.length} on the waitlist.</p>}
             </section>
@@ -207,7 +214,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                         const flag = levelWarning(e.activity, e.level, member.levels);
                         return (
                           <li key={reg.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-                            <div className="min-w-0"><Person member={member} interests />{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}<WaiverStatus waiver={reg.waiver} />
+                            <div className="min-w-0"><Person member={member} interests />{hostName(reg.hostId) && <p className="text-sm font-medium">Guest of {hostName(reg.hostId)}</p>}{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}<WaiverStatus waiver={reg.waiver} />
                               {leading && e.status === "approved" && reg.status === "attending" && (!reg.waiver || onPaper(reg.waiver)) && <PaperWaiverButton eventId={e.id} memberId={member.id} name={`${member.firstName} ${member.lastName}`} received={!!reg.waiver} />}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
                             {reg.status === "waitlist" && rows.length > 1 && <><p className="font-bold">Number {place + 1} in line</p><WaitlistOrder id={reg.id} name={`${member.firstName} ${member.lastName}`} first={place === 0} last={place === rows.length - 1} /></>}
                             <RequestButtons id={reg.id} name={`${member.firstName} ${member.lastName}`} status={reg.status} />

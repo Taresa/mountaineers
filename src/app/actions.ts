@@ -60,9 +60,11 @@ export async function moveOnWaitlist(registrationId: number, direction: "up" | "
 async function fillFromWaitlist(tx: Tx, eventId: number, capacity: number, skipId?: number) {
   const free = capacity - (await countAttending(tx, eventId));
   if (free <= 0) return [];
-  const waiting = await tx.select({ id: registrations.id, memberId: registrations.memberId }).from(registrations)
+  const waiting = await tx.select({ id: registrations.id, memberId: registrations.memberId, hostId: registrations.hostId }).from(registrations)
     .where(and(eq(registrations.eventId, eventId), eq(registrations.status, "waitlist"))).orderBy(asc(registrations.signedUpAt), asc(registrations.id));
-  const next = nextFromWaitlist(waiting, free, skipId);
+  const going = await tx.select({ memberId: registrations.memberId }).from(registrations)
+    .where(and(eq(registrations.eventId, eventId), inArray(registrations.status, ["attending", "leading"])));
+  const next = nextFromWaitlist(waiting, free, skipId, new Set(going.map((g) => g.memberId)));
   for (const r of next) await tx.update(registrations).set({ status: "attending" }).where(eq(registrations.id, r.id));
   return next.map((r) => r.memberId);
 }
@@ -84,6 +86,32 @@ async function tellPromoted(eventId: number, memberIds: number[]) {
 
 // This is a public demo with no sign-in, so what visitors type is cleared out a day later.
 const clearOldSignatures = () => db.update(registrations).set({ waiver: null }).where(sql`json_extract(${registrations.waiver}, '$.signedAt') < ${Date.now() - 86_400_000}`);
+
+const guestsOf = (eventId: number, hostId: number) => and(eq(registrations.eventId, eventId), eq(registrations.hostId, hostId));
+
+/** A guest only exists for the event they're on, so leaving it removes them altogether. */
+async function removeGuests(tx: Tx, eventId: number, hostId: number) {
+  const theirs = await tx.delete(registrations).where(guestsOf(eventId, hostId)).returning({ memberId: registrations.memberId });
+  if (theirs.length) await tx.delete(members).where(inArray(members.id, theirs.map((g) => g.memberId)));
+  return theirs.length;
+}
+
+/** A plus-one can't keep a spot their host no longer has. */
+async function followHost(tx: Tx, eventId: number, hostId: number, status: "waitlist" | "declined") {
+  const from = status === "declined" ? ["attending", "waitlist", "requested"] as const : ["attending"] as const;
+  await tx.update(registrations).set({ status }).where(and(guestsOf(eventId, hostId), inArray(registrations.status, [...from])));
+}
+
+// This is a public demo with no sign-in, so what visitors type is cleared out a day later.
+async function clearStaleGuests(tx: Tx) {
+  const stale = await tx.select({ reg: registrations.id, member: members.id, eventId: events.id, capacity: events.capacity }).from(registrations)
+    .innerJoin(members, eq(members.id, registrations.memberId)).innerJoin(events, eq(events.id, registrations.eventId))
+    .where(and(isNotNull(members.guestContact), lt(registrations.signedUpAt, Date.now() - 86_400_000)));
+  if (!stale.length) return;
+  await tx.delete(registrations).where(inArray(registrations.id, stale.map((r) => r.reg)));
+  await tx.delete(members).where(inArray(members.id, stale.map((r) => r.member)));
+  for (const r of stale) await fillFromWaitlist(tx, r.eventId, r.capacity);
+}
 
 /** With a waiver, this signs up and signs in one step. */
 export async function signUp(eventId: number, note: string, waiverInput: WaiverInput | null = null): Promise<Result> {
@@ -134,15 +162,7 @@ export async function signUpGuest(eventId: number, input: { firstName: string; l
   const waiver = checked?.waiver ?? null;
   let signedAs = "";
   const result = await db.transaction(async (tx): Promise<Result> => {
-    // This is a public demo with no sign-in, so what visitors type is cleared out a day later.
-    const stale = await tx.select({ reg: registrations.id, member: members.id, eventId: events.id, capacity: events.capacity }).from(registrations)
-      .innerJoin(members, eq(members.id, registrations.memberId)).innerJoin(events, eq(events.id, registrations.eventId))
-      .where(and(isNotNull(members.guestContact), lt(registrations.signedUpAt, Date.now() - 86_400_000)));
-    if (stale.length) {
-      await tx.delete(registrations).where(inArray(registrations.id, stale.map((r) => r.reg)));
-      await tx.delete(members).where(inArray(members.id, stale.map((r) => r.member)));
-      for (const r of stale) await fillFromWaitlist(tx, r.eventId, r.capacity);
-    }
+    await clearStaleGuests(tx);
     const [e] = await tx.select().from(events).where(eq(events.id, eventId));
     if (!e || e.status !== "approved" || !e.isPublic || !e.openSignup) return fail("This event isn't open to the public.");
     if (e.startsAt <= Date.now()) return fail("This event has already started.");
@@ -161,6 +181,74 @@ export async function signUpGuest(eventId: number, input: { firstName: string; l
   });
   // The guest's name is typed by a visitor, so it stays on the roster and out of the notice.
   if (signedAs) await tellLeaders(eventId, null, "A guest", signedAs);
+  refresh();
+  return result;
+}
+
+/** A member bringing one guest to an event they've signed up for. The guest signs their own waiver from a private link. */
+export async function addGuest(eventId: number, input: { firstName: string; lastName: string; email: string }): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member || !id.safeParse(eventId).success) return fail("Sign up for the event first.");
+  if (member.category === "junior") return fail("Under 18s can't bring a guest.");
+  const parsed = Guest.safeParse({ ...input, note: "" });
+  if (!parsed.success) return fail(parsed.error.issues[0].message);
+  const g = parsed.data;
+  let added = "";
+  const result = await db.transaction(async (tx): Promise<Result> => {
+    await clearStaleGuests(tx);
+    const [e] = await tx.select().from(events).where(eq(events.id, eventId));
+    if (!e || e.status !== "approved" || e.externalUrl || e.startsAt <= Date.now()) return fail("This event isn't open for sign-ups.");
+    const [mine] = await tx.select().from(registrations).where(and(eq(registrations.eventId, eventId), eq(registrations.memberId, member.id)));
+    if (!mine || !["attending", "requested", "waitlist"].includes(mine.status)) return fail("Sign up for the event first.");
+    if ((await tx.$count(registrations, guestsOf(eventId, member.id))) > 0) return fail("You've already added a guest to this event.");
+    const [already] = await tx.select({ id: registrations.id }).from(registrations).innerJoin(members, eq(members.id, registrations.memberId))
+      .where(and(eq(registrations.eventId, eventId), eq(members.guestContact, g.email)));
+    if (already) return fail("That email is already registered for this event.");
+    // A guest never gets ahead of their host.
+    const status = mine.status === "attending" ? signUpStatus({ mode: e.mode, capacity: e.capacity, attending: await countAttending(tx, eventId) }) : mine.status;
+    const [guest] = await tx.insert(members).values({
+      firstName: g.firstName, lastName: g.lastName, category: "regular", joinedOn: today(), renewsOn: today(), hidden: true,
+      interests: [], levels: {}, headsGroups: [], leads: [], guestContact: g.email,
+    }).returning({ id: members.id });
+    await tx.insert(registrations).values({ eventId, memberId: guest.id, status, signedUpAt: Date.now(), hostId: member.id, inviteToken: crypto.randomUUID() });
+    added = status;
+    const place = { attending: "Your guest has a spot.", requested: "Your guest's request is with the leader.", waitlist: "Your guest is on the waitlist.", declined: "", cancelled: "", leading: "" }[status];
+    return { ok: true, message: `${place} Send them the waiver link below.` };
+  });
+  if (added) await tellLeaders(eventId, member.id, "A guest", added);
+  refresh();
+  return result;
+}
+
+export async function removeGuest(eventId: number): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member || !id.safeParse(eventId).success) return fail("You haven't added a guest to this event.");
+  let promoted: number[] = [];
+  await db.transaction(async (tx) => {
+    const [e] = await tx.select().from(events).where(eq(events.id, eventId));
+    if (!e || !(await removeGuests(tx, eventId, member.id))) return;
+    promoted = await fillFromWaitlist(tx, eventId, e.capacity);
+  });
+  await tellPromoted(eventId, promoted);
+  refresh();
+  return { ok: true };
+}
+
+/** A guest signing from their private link. Knowing the link is what lets them. */
+export async function signGuestWaiver(token: string, input: WaiverInput): Promise<Result> {
+  if (!z.uuid().safeParse(token).success) return fail("This link doesn't work any more.");
+  await clearOldSignatures();
+  const result = await db.transaction(async (tx): Promise<Result> => {
+    const [row] = await tx.select({ reg: registrations, guest: members, event: events }).from(registrations)
+      .innerJoin(members, eq(members.id, registrations.memberId)).innerJoin(events, eq(events.id, registrations.eventId))
+      .where(eq(registrations.inviteToken, token));
+    if (!row || row.reg.status === "declined" || row.event.status !== "approved" || row.event.startsAt <= Date.now()) return fail("This link doesn't work any more.");
+    if (row.reg.waiver) return fail("This waiver is already signed.");
+    const checked = checkWaiver(input, `${row.guest.firstName} ${row.guest.lastName}`, Date.now());
+    if (!checked.ok) return fail(checked.error);
+    await tx.update(registrations).set({ waiver: checked.waiver }).where(eq(registrations.id, row.reg.id));
+    return { ok: true };
+  });
   refresh();
   return result;
 }
@@ -221,6 +309,7 @@ export async function cancelSignUp(eventId: number): Promise<Result> {
     if (!e || !mine || mine.status === "declined" || mine.status === "leading") return;
     await tx.update(registrations).set({ status: "cancelled" }).where(eq(registrations.id, mine.id));
     left = mine.status !== "cancelled";
+    await removeGuests(tx, eventId, member.id);
     promoted = await fillFromWaitlist(tx, eventId, e.capacity);
   });
   if (left) {
@@ -243,11 +332,16 @@ export async function decideRequest(registrationId: number, decision: "attending
     if (!row || !canManage(viewer, row.event)) return fail("Only this event's leaders can do that.");
     if (row.reg.status === "cancelled") return fail("They've already cancelled.");
     if (row.reg.status === "leading") return fail("That's the trip's leader.");
+    if (decision === "attending" && row.reg.hostId) {
+      const host = await tx.$count(registrations, and(eq(registrations.eventId, row.event.id), eq(registrations.memberId, row.reg.hostId), inArray(registrations.status, ["attending", "leading"])));
+      if (!host) return fail("Approve the member who invited them first.");
+    }
     if (decision === "attending" && row.reg.status !== "attending" && (await countAttending(tx, row.event.id)) >= row.event.capacity) {
       return fail("The event is full. Raise the limit or put them on the waitlist.");
     }
     await tx.update(registrations).set({ status: decision }).where(eq(registrations.id, registrationId));
     if (row.reg.status !== decision) told = { memberId: row.reg.memberId, eventId: row.event.id, title: row.event.title };
+    if (decision !== "attending") await followHost(tx, row.event.id, row.reg.memberId, decision);
     if (row.reg.status === "attending" && decision !== "attending") {
       eventId = row.event.id;
       promoted = await fillFromWaitlist(tx, eventId, row.event.capacity, registrationId);

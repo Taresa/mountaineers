@@ -2,7 +2,7 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-22. Day, week and month calendar with group colors, group descriptions, file search, leaders under "Who's going", and membership status with a renew link added. Profile pictures added.
+**Last updated:** 2026-12-24. A member can add one guest, who signs their own waiver from a private link.
 
 **Target:** January 20, 2027, as a branded version tested with made-up member data. See the [roadmap](ROADMAP.md).
 
@@ -51,6 +51,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Approval publishes the event and notifies subscribers | ✅ | In the app. Phone alerts need OneSignal keys. No email. |
 | Event page with leader, participants and sign-up | ✅ | A full event has a waitlist. Its leaders can change the order, and a freed spot goes to the next in line. |
 | Leader is added as a participant and told of each sign-up | ✅ | Leaders and co-leaders are listed first under "Who's going". |
+| Members bring a guest (plus-one) | 🟡 | One per member per event. The guest takes a spot and signs from a private link the member copies; the app doesn't email it. Leaders can't yet limit or turn off guests, and no guest phone or membership status is collected. |
 | Discussion, trip reports and photos on each event | 🟡 ➡️ | Chat and pictures, cleared after a day. No trip reports (phase 5). |
 | Participants follow an event's updates | ✅ | Messages, time or place changes and cancellations |
 

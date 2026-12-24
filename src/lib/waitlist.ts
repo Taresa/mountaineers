@@ -1,6 +1,17 @@
-/** Who gets the free spots: the waitlist in the order given (longest wait first), skipping anyone just moved onto it. */
-export function nextFromWaitlist<T extends { id: number }>(waiting: T[], free: number, skipId?: number): T[] {
-  return waiting.filter((r) => r.id !== skipId).slice(0, Math.max(0, free));
+/**
+ * Who gets the free spots: the waitlist in the order given (longest wait first), skipping anyone just moved onto it.
+ * A plus-one only moves up when their host is going, or moves up ahead of them in the same pass.
+ */
+export function nextFromWaitlist<T extends { id: number; memberId?: number; hostId?: number | null }>(waiting: T[], free: number, skipId?: number, going: ReadonlySet<number> = new Set()): T[] {
+  const here = new Set(going);
+  const next: T[] = [];
+  for (const r of waiting) {
+    if (next.length >= free) break;
+    if (r.id === skipId || (r.hostId && !here.has(r.hostId))) continue;
+    next.push(r);
+    if (r.memberId) here.add(r.memberId);
+  }
+  return next;
 }
 
 /**

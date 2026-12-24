@@ -85,8 +85,12 @@ export const registrations = sqliteTable(
     signedUpAt: ms("signed_up_at").notNull(),
     /** Set when the trip waiver was signed online, or the leader checked off a paper one. */
     waiver: json<Waiver>("waiver"),
+    /** Set for a plus-one: the member who brought them. */
+    hostId: integer("host_id"),
+    /** The secret in the link a plus-one uses to sign their own waiver. */
+    inviteToken: text("invite_token"),
   },
-  (t) => [uniqueIndex("registrations_event_member").on(t.eventId, t.memberId)],
+  (t) => [uniqueIndex("registrations_event_member").on(t.eventId, t.memberId), uniqueIndex("registrations_invite").on(t.inviteToken)],
 );
 
 /** A member saying they're open to an activity on a date. Rows with the same activity, date and time frame are one request. */

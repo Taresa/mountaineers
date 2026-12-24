@@ -3,11 +3,11 @@ export type Article = { slug: string; title: string; summary: string; keywords: 
 const a = (slug: string, title: string, summary: string, keywords: string, steps: string[], note?: string): Article => ({ slug, title, summary, keywords, steps, note });
 
 export const ARTICLES: Article[] = [
-  a("sign-up", "Sign up for an event", "Take a spot, join a waitlist or ask to join.", "sign up register join trip hike spot rsvp waitlist full approval",
-    ["Open Events and choose the event.", "In the box with the spot count, add a note for the leader if you like.", "Choose the sign-up button. A full event puts you on the waitlist, and an approval-only event sends a request to the leader."],
+  a("sign-up", "Sign up for an event", "Take a spot, join a waitlist or ask to join.", "sign up register join trip hike spot rsvp waitlist full approval guest friend bring plus one invite",
+    ["Open Events and choose the event.", "In the box with the spot count, add a note for the leader if you like.", "Choose the sign-up button. A full event puts you on the waitlist, and an approval-only event sends a request to the leader.", "To bring someone, choose Add a guest after you sign up, enter their name and email, and send them the waiver link yourself."],
     "Visitors can register as guests where the event is open to the public."),
   a("cancel", "Give up your spot", "Cancel so someone else can go, or leave a waitlist.", "waitlist wait list get off remove cancel drop leave spot cannot make it unregister withdraw",
-    ["Open the event you signed up for or are waiting for.", "Choose “I can't make it” to give up a spot, or “Withdraw” to get off the waitlist or take back a request.", "A freed spot goes to the next person on the waitlist. It runs in the order people joined unless a trip leader changes it."], "Guests have no sign-in, so ask the leader to remove you."),
+    ["Open the event you signed up for or are waiting for.", "Choose “I can't make it” to give up a spot, or “Withdraw” to get off the waitlist or take back a request.", "A freed spot goes to the next person on the waitlist. It runs in the order people joined unless a trip leader changes it.", "Giving up your spot also removes your guest."], "Guests have no sign-in, so ask the leader to remove you."),
   a("waiver", "Sign the trip waiver", "Online before the trip, or on paper at the meeting spot.", "waiver release sign signature emergency contact paper minor under 18",
     ["Sign up for the event.", "In the sign-up box, give an emergency contact and type your name to sign.", "Or sign on paper at the meeting spot. The leader checks it off."], "Under 18s sign on paper with a parent or guardian."),
   a("follow", "Follow activities and events", "Hear about new events and changes.", "follow subscribe notification notify alert updates",
