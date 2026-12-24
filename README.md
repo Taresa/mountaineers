@@ -8,6 +8,10 @@ There's no sign-in. A role switcher at the top of every page changes who you are
 
 **Live demo: [mountaineers.vercel.app](https://mountaineers.vercel.app/).** Anyone can use it, so earlier visitors may have changed the sample data.
 
+## What happened next
+
+A local organization has picked this up. I'm now working on a separate project built to their requirements, planned to launch on January 30, 2027. This repository stays as the public demo.
+
 ## What to try
 
 - **Filter events, open one, then go back.** The filters, sort and scroll position are still there, on a phone too. They live in the URL, so a filtered list can also be reloaded or shared.
