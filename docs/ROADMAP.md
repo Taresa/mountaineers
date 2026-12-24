@@ -1,108 +1,112 @@
 # Roadmap
 
-**Target: go live Wednesday, January 20, 2027** as a Spokane Mountaineers branded version that the club can test with made-up member data. Replacing the member site with real members follows. How the app compares with the requirements is in [REQUIREMENTS-GAP.md](REQUIREMENTS-GAP.md). Section numbers refer to [SPEC.md](SPEC.md).
+Updated 2026-12-24, after the December 23 call with Jason Adams.
 
-## Decisions (2026-12-22)
+**Targets:** infrastructure in place and feature complete on **Wednesday, January 20, 2027**; live for members on **Saturday, January 30**, when the club wants to cancel its Salesforce member licenses. How the app compares with the requirements is in [REQUIREMENTS-GAP.md](REQUIREMENTS-GAP.md). Section numbers refer to [SPEC.md](SPEC.md). The technical plan is in [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md), and open questions are in [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md).
 
-- **Sign-in:** Google, Microsoft, or an emailed link with no password.
-- **Brand:** the club's name and logo. Board approval is being sought with the collaborator's help.
-- **No real member records** until access control is proven. Testers' sign-in names and email addresses are the only real personal data.
-- **Testers can still switch roles**, so they can try every part. This is assumed, not confirmed.
+## Decided
 
-## Open decision
+- **Salesforce stays as the database.** It is free to the club as a nonprofit. A new front end calls it, so there is no big data migration.
+- **What we replace is the paid member sign-in**, about $16,000 a year.
+- **Brand:** the club's [style guide](https://docs.spokanemountaineers.org/brand/style-guide/).
+- **A proof of concept is built against Salesforce staging** (the test copy).
+- **Taresa is product manager for Website 2.0:** user acceptance testing and feedback from each role. Testers come from the Website Testing and Feedback activity group.
+- **Every change comes with documentation.**
 
-**Salesforce or the app's own database.** The requirements keep Salesforce as the system of record and replace only the website. The plan after January 20 assumes the records move into this app. Decide before real member data, because it changes how sign-in, access and importing work. A proof of concept against the Salesforce sandbox is the requirements' way to decide.
+## Not decided
 
-**Left open until there is a migration plan (2026-12-22).** The Salesforce renewal is **January 30, 2027**, and the club is expected to want the new site ready in time to drop it. That is 10 days after the January 20 launch, and data import is not in the plan before then. Still needed: the migration plan, and any notice period for cancelling.
-
-## To January 20
-
-| Week | Work | Done when |
+| Question | Why it matters | Needed by |
 |---|---|---|
-| 1: Dec 23–29 | Ship the unfinished work. Fix deploys. Choose a look. | New features are live |
-| 2: Dec 30–Jan 5 | Brand, real page text, sign-in | A tester can sign in all three ways |
-| 3: Jan 6–12 | Access, permanent storage, AI and alerts | Nothing a tester adds disappears |
-| 4: Jan 13–17 | Club testing | Feedback is sorted |
-| Jan 18–20 | Fixes and launch. No new features. | Live |
+| Do calls from our own front end still use paid logins? | If they do, the plan saves nothing | Dec 30 |
+| Is January 30 the last day to cancel, and what is the shortest renewal if we miss it? | Sets the real deadline and the fallback. January 30 is a Saturday. | Dec 30 |
+| Rebuild in Go and Datastar, or keep this app's code? | Decides most of the work to January 20 | Jan 3 |
+| Sign-in: Google, Microsoft, emailed link, or our own accounts? | Accounts take time to set up | Jan 3 |
 
-### Week 1: foundations
-- Commit the unfinished work, reset the live database, push.
-- Decide how a collaborator's commits deploy: Vercel Pro, a public repository, or only the owner commits to `main`.
-- Rebrand direction chosen: Green Ring. Get the logo file and colors from the webmaster.
-- Ask the Board for written approval to use the name, logo, wording and photos. **Needed by Jan 12.**
-- Start the accounts that take longest: a Google sign-in client, a Microsoft app registration, an email sending service and a web address the club controls (needed to send sign-in links).
+## Two apps
 
-### Week 2: brand and sign-in
-- Put the Green Ring look live with the real logo. Replace invented page text with the club's, as approved.
-- Update the "not affiliated" notices to say this is a test version.
-- Google, Microsoft and emailed-link sign-in. Only invited testers can get in past the public pages.
-- Terms acceptance at first sign-in, and a privacy page.
-- Missing public pages: 100 years, privacy, wildfire relief, Slack.
+- **This prototype** stays on made-up data, keeps the role switcher and remains a portfolio piece.
+- **The member site** signs people in for real and reads Salesforce.
 
-### Week 3: access and keeping data
-- Access control tied to the signed-in account, including who may switch roles and manage officers.
-- Keep pictures, files, chat, notifications and page versions permanently, with file storage and backups.
-- Reporting and removing messages, including visitors'.
-- Turn on the real AI (API key) and phone alerts (OneSignal keys), and test both.
-- Leaders are listed under "Who's going".
-- Apply link and active setting on school pages.
+**Never connect this prototype to Salesforce.** Anyone can switch roles in it, and staging may hold copies of real member records.
 
-### Week 4: club testing
-- A short test script for officers, leaders and members.
-- Security check: follow up with Robert Hule on the Oracle Slack (AI-build-ship channel). He offered an external attack surface scan (a check of what outsiders can reach and probe) at no cost, and can offer deep scanning and penetration testing (a simulated attack) if needed.
-- Accessibility check and phone check.
-- Record what testers report, and fix what blocks them.
+## To January 30
+
+| When | Work | Done when |
+|---|---|---|
+| Dec 24–30 | Staging access, send questions, find out about billable logins | Both Dec 30 answers are in |
+| Dec 31–Jan 3 | Proof of concept: sign in, list events from staging, write one sign-up back | Build path chosen |
+| Jan 4–10 | Real sign-in, matching each person to their contact record, access rules | Each role tested |
+| **Jan 11** | **Jason's Website 2.0 session for members** | A demo is ready |
+| Jan 11–17 | Events, sign-ups, waitlist, waivers, approvals, the pages members use today | The club can run a trip end to end |
+| Jan 18–20 | Remaining pages, DonorBox joining, AI and alerts | **Feature complete** |
+| Jan 21–27 | Club testing, fixes, accessibility, phone and security checks | No open access problems |
+| Jan 28–29 | Freeze changes, back up, final checks, switch over | Members can sign in |
+| Jan 30 | **Live**, licenses cancelled | |
+
+The January 11 demo can be this prototype if the proof of concept isn't ready. Say it uses made-up data.
+
+### Keep what the current site now does
+
+Jason has added these recently, so members will expect them. Each needs checking against this app.
+
+- School directors edit their own school pages, and registration links appear on the opening date.
+- The secretary publishes board minutes.
+- Help articles that staff can write and publish.
+- The club newsletter (Kinney) and member resources, readable without downloading.
+- A calendar that works well on a phone. The current one is the main complaint.
+
+### Before real members
+
+- Sign-in and access rules tested for every role, with no role switcher.
+- Legal and insurer review of waiver wording, e-signature, minors and record keeping.
+- A log of who viewed contact and waiver details, and of approvals and leader changes.
+- Email addresses cleaned up, since sign-in depends on them.
+- Permanent storage for files and messages, with backups.
+- A security check. Robert Hule, on the Oracle Slack (AI-build-ship channel), offered an external attack surface scan (a check of what outsiders can reach) at no cost, and deep scanning or penetration testing (a simulated attack) if needed.
 
 ## Needs from others
 
 | Need | From | By |
 |---|---|---|
-| Logo file and colors | Webmaster | Dec 28 |
-| Web address for the site and sign-in email | Webmaster | Dec 30 |
-| Accounts and keys (Google, Microsoft, email, AI, OneSignal) | Taresa | Dec 30 to Jan 6 |
-| Written Board approval | Collaborator and Board | Jan 12 |
-| Testers | Collaborator | Jan 13 |
+| Admin access to staging (instructions emailed Dec 23) | Jason | Dec 28 |
+| Answers on billable logins and the cancel date | Jason | Dec 30 |
+| Web address for the site and sign-in email | Jason | Jan 3 |
+| Accounts for sign-in, email, hosting, AI and alerts | To be agreed | Jan 3 |
+| Board approval for name, logo and wording, if needed | Jason and Board | Jan 12 |
+| Testers | Website Testing and Feedback group | Jan 21 |
 
 ## Risks
 
-- **Board approval is late.** Launch with the current wording and look.
-- **Holidays** shorten weeks 1 and 2.
-- **Sign-in setup** depends on outside accounts and a web address. Google alone is the fallback.
+- **About four weeks, over the holidays.** Decide what can wait before January 4, not on January 19.
+- **Paid logins still apply.** Stop and rethink before building more.
+- **Not ready by January 30.** Renew for the shortest term and finish without a deadline.
+- **A staging refresh overwrites work.** Jason has custom work there. Keep ours in the repository.
 
-## After January 20
+## After launch
 
 A suggested order, with no dates.
 
-### 1. Safe for real members
-- Legal and insurer review of the waiver wording, e-signature, minors and how long records are kept.
-- An audit log for waivers, roster views, leader changes, approvals and AI-assisted actions.
-- A way for members to opt out of AI features.
-- Editing contact details. Who may edit which pages, granted and revoked with a log.
-
-### 2. Move the club over
-- Import members, events, documents and past waivers from the current system.
-- Dues and renewals synced from DonorBox, with reminders. Joining through DonorBox.
-- Household linking, category checks and delinquent status. Access ends when a membership lapses.
+### 1. Membership
+- Renewal reminders, household linking, category checks and delinquent status.
 - Officer seats with start and end dates and the bylaws' eligibility rules. Elections, meeting notices and quorum.
 - A leadership page and roster built from real records.
-- Real files (bylaws, forms, newsletters) and nonprofit filings. Editing documents and remaining pages, with a photo library.
-- Staff reports, unless they stay in Salesforce.
 - Online forms: reimbursements, minor consent, dog permission.
-- Redirects from old `/s/...` addresses, and a sitemap.
+- Redirects from old `/s/...` addresses, if not done at launch, and a sitemap.
 
-### 3. Run trips
+### 2. Run trips
 - **Waivers (4.6):** guardian signature online, versioned templates, signing on the leader's phone, AI reading of paper waivers, attendance, reports, offline rosters and an installable app.
 - **Safety (4.15):** trip plans and "back safely" check-in, incident and concern reporting, conditions and weather.
 - **Notifications (4.8):** missing-waiver alerts, email and text, "notify me when" rules, per-group settings, quiet hours and digests.
 - **Events:** repeating events, plus-ones, carpools and parking (4.19), calendar feeds, richer availability and invitations (4.7).
 
-### 4. Train and qualify
+### 3. Train and qualify
 - **Schools (4.9):** applications, fees, cohorts, waiting lists, instructors, attendance, requirements and graduation.
 - **Ratings (4.4, 4.5):** editable difficulty scales, endorsements, warn-only qualification checks, leader pipeline (4.12).
 
-### 5. Grow the community
+### 4. Grow the community
 - Feedback (4.18), trip reports and GPX export (4.20), share previews and QR codes (4.17).
 - Committee spaces, polls and likes, editable goals and volunteer follow-up.
 - Gear swap (4.10), gear lists (4.14), library loans, Chalet booking.
+- Scanned historic newsletters made searchable.
 - Partner events checked on a schedule and updated when they change.
 - More AI help (4.11, see [AI.md](AI.md)) and the remaining role badges (4.13).
