@@ -40,9 +40,8 @@ Targets: feature complete January 20, live January 30.
 
 ## 3. Takes time to get, so worth starting now
 
-12. Staging access: can you add me as an admin and send my username?
-    - So far: you offered on the call and emailed the sign-in command.
-    - Answer:
+12. ~~Staging access: can you add me as an admin and send my username?~~ **Provided.**
+    - Answer: you emailed the admin login steps and username on December 23.
 13. Does the Board need to approve using the name, logo, wording and photos on the new site? If so, when does it next meet?
     - Answer:
 14. Which web address can the site and its sign-in emails use?

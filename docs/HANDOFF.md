@@ -8,11 +8,36 @@ This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, 
 
 **The working session with Jason Adams happened on December 23.** The user offered to be product manager for the club's "Website 2.0" (user testing, feedback from each role, the usual product work), and Jason welcomed it. The source is the meeting notes in the user's Granola ("Spokane Mountaineers website w/ Jason") and Jason's email.
 
-**Next, in order** (the first three are the user's to do)
+**Paused on December 24: Salesforce staging.** The email verification for the user's staging login went wrong, so Jason needs to send a new one. A note asking for it was drafted in chat; no sign it has been sent.
 
-1. **Get into Salesforce staging.** Jason emailed two messages on December 23: the admin login steps and the command-line sign-in. Confirm the Salesforce email change first, then set a password. The emails were unread on December 24.
-2. **Send Jason the open questions** in [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md) and ask for a follow-up call. It was updated after the call (`6ce9074`), with what was covered at the bottom. Its question about staging access is already answered by Jason's admin login email, so drop it first. No sent email with the questions was found on December 24.
-3. **Settle the build path with Jason:** rebuild in Go and Datastar, or keep this app. It wasn't seen in the meeting transcript, so it is still open. The user has told Jason by email that they are fine with the issues being created in this repository and open to either path.
+**Next, in order** (the first two are the user's to do)
+
+1. **Ask Jason for a new Salesforce verification email.** Then confirm the email change first, set a password, and connect staging (commands below).
+2. **Send Jason the open questions** in [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md) and ask for a follow-up call. It was updated after the call (`6ce9074`), with what was covered at the bottom. Question 12 (staging access) is struck through in an edit that wasn't committed when this was written. No sent email with the questions was found on December 24.
+3. **Settle the build path with Jason** by January 3: rebuild in Go and Datastar, or keep this app. The call didn't cover it. The user told Jason by email they are open to either. The recommendation given: keep this app unless Jason wants Go, and if Go is tried, limit it to the proof of concept (sign in, list events from staging, save one sign-up). [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md) compares the two.
+
+**Set up on the user's computer (December 24)**
+
+| What | State |
+|---|---|
+| WSL 2 with Ubuntu 26.04 (Linux user `taresa`) | Working |
+| Nix 2.36.1, with flakes on | Working |
+| `Spokane-Mountaineers/salesforce`, cloned to `~/salesforce` inside Ubuntu | Cloned; GitHub sign-in done |
+| Its tools (`sf` 2.159.7, Node 24, `just`, Python) | Load with `nix develop` |
+| A connected Salesforce org | **None yet** |
+
+To connect staging, the user opens Ubuntu and runs these one at a time, signing in themselves in the browser:
+
+```bash
+cd ~/salesforce
+nix develop
+sf config set disable-telemetry true --global
+sf org login web --alias staging --instance-url https://spokanemountaineers--staging.sandbox.my.salesforce.com
+```
+
+- **In staging, read only object names, field names, record counts and license numbers**, and ask before changing anything. It may hold real member records. The user was told this and hasn't said otherwise.
+- **Never connect this prototype to Salesforce.** Anyone can switch roles in it.
+- Before working in `~/salesforce`, read `agents/index.md` there. Its `just license-sizing` command may help answer the billable-login question (not read or run yet).
 
 **What the meeting settled**
 
@@ -36,13 +61,14 @@ This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, 
 
 | Commit | What changed |
 |---|---|
+| `238a49b` (Dec 24, another session) | AI prompts spell out exclusions and event names |
 | `fba7320` (Dec 24, another session) | Partner listings with no time point to the organizer; a search that finds nothing clears old filters; difficulty filters keep unrated events |
 | `a86213a` (Dec 24, another session) | Search understands "no climbing" or "not too hard"; help article ranking and profile picture steps |
 | `d2f174a` | Waitlist help answers "how do I get off"; partner events without a time say "Time not listed" |
 | `fbb8b11`, `d8e8eda` (other sessions) | Profile pictures; the 13 essentials on hiking, climbing, backpacking and mountain events |
 | `fcc4b4e` | Day, week and month calendar, group colors and descriptions, group file search, leaders first, membership status (issues #43, #46, #52, #55, #59) |
 
-**Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md). Total recorded: about $1.00 as of December 24.
+**Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md). Total recorded: about $1.80 as of December 24.
 
 **Stage files by name.** Folders from other work (`salesforce/`, `terraform-provider-googleworkspace/`, `infrastructure/`) appeared in this folder on December 22 and were later gone. Don't commit them if they come back.
 
@@ -55,7 +81,7 @@ This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, 
 - The lapsed membership state has a unit test but was not seen in a browser.
 - **AI appears to be on at the live site.** On December 24 the officer partner page showed no "AI is off" notice. `docs/DEPLOY.md` still says `AI_MODE=sample`. If it is on, any visitor's use spends money, up to the daily limits in `docs/AI.md`. Confirm that's intended.
 
-`README.md` says what the app does and how to run it. `docs/ROADMAP.md` has what's left, in five phases. `docs/REQUIREMENTS-GAP.md` tracks the member site requirements; keep it current (see `AGENTS.md`). `docs/AI.md` covers built and planned AI features. `docs/ROLES.md` says who can do what. `docs/DEPLOY.md` has hosting, the data reset and alerts. `docs/SPEC.md` is the full spec. Sections 1 to 8 below are **historical notes from the spec phase**; where they disagree with this section or those files, the newer ones win.
+`README.md` says what the app does and how to run it. `docs/ROADMAP.md` has the dates to January 30 and what comes after. `docs/REQUIREMENTS-GAP.md` tracks the member site requirements; keep it current (see `AGENTS.md`). `docs/AI.md` covers built and planned AI features. `docs/ROLES.md` says who can do what. `docs/DEPLOY.md` has hosting, the data reset and alerts. `docs/SPEC.md` is the full spec. Sections 1 to 8 below are **historical notes from the spec phase**; where they disagree with this section or those files, the newer ones win.
 
 Another agent session has also edited, committed and pushed in this folder. Run `git status` and `git log` before editing or committing.
 
