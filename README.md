@@ -31,6 +31,34 @@ AI is off unless a key is set, and the header says which mode you're in. With it
 
 Difficulty ratings are advice too. If a trip is rated above your level you see a note, and so does the leader, but you can still sign up.
 
+## Choosing the model with evidence
+
+I started on Claude Opus 5.6, then tested whether a much cheaper model, Claude Haiku 5.5, could do the same jobs. The live demo is now set to Haiku.
+
+**How I evaluated it**
+
+1. Ran both models through the app's own code, on the same inputs: 8 searches, 6 help questions (help answers are in the follow-on project) and 9 partner web pages.
+2. Read the failures before blaming the model. "Shortened" event titles turned out to be faithful: the page listed the host on a separate line, and Opus had been adding it unasked. The fix was to say what I wanted.
+3. Wrote an answer key, then ran Haiku five times on every input, because one good run can be luck.
+
+| Feature | Haiku over five runs | What the miss taught me |
+|---|---|---|
+| Search | 37 of 40 passed | One dropped "Saturday". Two were debatable readings of "scared of heights". |
+| Help answers | 26 of 30, then 30 of 30 | It padded one answer with advice nobody asked for. One added instruction fixed it. |
+| Partner import | 114 of 115 dates and times matched | One festival took its VIP night as the start date. |
+
+One full pass cost about 1 cent on Haiku and 37 cents on Opus.
+
+**Product decisions**
+
+- **Match the model to the cost of being wrong.** A bad search shows as filter chips anyone can remove. A bad import waits for an officer to review it. Both make a cheaper model a reasonable bet.
+- **Don't invent facts.** An event with no listed time says "Time not listed" and sends people to the organizer, instead of showing a made-up 9:00 AM.
+- **Don't hide what you don't know.** Unrated events stay in difficulty searches, labeled "Unrated", so a trail work party doesn't vanish from "nothing too hard".
+- **Respect a "no".** Sites that ask AI readers to stay out aren't read by AI.
+- **Fail soft.** With no key, a daily limit reached or no answer from the model, plain rules take over and the screen says so.
+
+**What this doesn't prove.** The test set is small. The import answer key came from Opus's output, and only one of its five sites with events was checked against the partner's page. Before a real launch I'd grow the set from real member questions and check every date at its source.
+
 ## Phone and desktop alerts
 
 Mountaineers uses [OneSignal](https://onesignal.com), and so does [Save the Noms](https://github.com/Taresa/save-the-noms). It sends an alert when a group leader asks for trip leaders, and when someone is added as a co-leader. Sending needs OneSignal keys (see [docs/DEPLOY.md](docs/DEPLOY.md)). Without them, those notices still show inside the app.
@@ -47,7 +75,7 @@ npm run dev
 
 Open http://localhost:3000. `npm run db:reset` also puts the sample data back at any time.
 
-To turn on the real AI, copy `.env.example` to `.env.local` and set `ANTHROPIC_API_KEY`. The default model, Claude Opus 5.6, needs an account with 30-day data retention.
+To turn on the real AI, copy `.env.example` to `.env.local` and set `ANTHROPIC_API_KEY`. The default model in the code, Claude Opus 5.6, needs an account with 30-day data retention. Set `SEARCH_MODEL` and `IMPORT_MODEL` to use another, as the live demo does with `claude-haiku-5-5`.
 
 ```bash
 npm test

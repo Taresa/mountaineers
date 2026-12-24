@@ -4,7 +4,7 @@ What AI does in this app today and what is planned. **AI assists and suggests. P
 
 ## Built
 
-Both use Claude through the Anthropic SDK, and both are off unless `ANTHROPIC_API_KEY` is set (and `AI_MODE` isn't `sample`). **Neither has been run against the real model yet.**
+Both use Claude through the Anthropic SDK, and both are off unless `ANTHROPIC_API_KEY` is set (and `AI_MODE` isn't `sample`). Both have been run against the real model; [the README](../README.md#choosing-the-model-with-evidence) has the results.
 
 | | Plain-language search | Reading partner event pages |
 |---|---|---|
