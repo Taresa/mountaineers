@@ -10,3 +10,5 @@ Calls on the project's Anthropic key. Add a row each time money is spent, and te
 | 2026-12-24 | Live test of the private app: 2 searches, 4 help questions, 9 partner pages | about $0.33 | about $1.00 | Estimate: token counts not measured |
 | 2026-12-24 | Checking the fixes on the public site: 1 search | about $0.01 | about $1.01 | Estimate |
 | 2026-12-24 | Partner check on the public site after the time fix: 9 partner pages | about $0.26 | about $1.27 | Estimate |
+| 2026-12-24 | Haiku 5.5 vs Opus 5.6, run locally: 8 searches, 6 help questions, 9 partner pages on each | $0.376 | about $1.65 | Measured from the API's token counts |
+| 2026-12-24 | Retest after prompt changes: Haiku on all features plus one more import run, Sonnet 5.6 on import | $0.148 | about $1.80 | Measured from the API's token counts |
