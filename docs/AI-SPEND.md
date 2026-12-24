@@ -8,3 +8,5 @@ Calls on the project's Anthropic key. Add a row each time money is spent, and te
 | 2026-12-22 | Verifying the three fixes: 3 help questions, 1 test page | $0.031 | about $0.37 | Measured from the API's token counts |
 | 2026-12-24 | Live test of the public app: 4 searches, 9 partner pages | about $0.30 | about $0.67 | Estimate: token counts not measured |
 | 2026-12-24 | Live test of the private app: 2 searches, 4 help questions, 9 partner pages | about $0.33 | about $1.00 | Estimate: token counts not measured |
+| 2026-12-24 | Checking the fixes on the public site: 1 search | about $0.01 | about $1.01 | Estimate |
+| 2026-12-24 | Partner check on the public site after the time fix: 9 partner pages | about $0.26 | about $1.27 | Estimate |
