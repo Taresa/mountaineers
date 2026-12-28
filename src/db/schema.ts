@@ -13,6 +13,8 @@ export const members = sqliteTable("members", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
+  /** What they asked to be called, if not their full name. */
+  displayName: text("display_name").notNull().default(""),
   category: text("category").$type<CategoryKey>().notNull(),
   joinedOn: text("joined_on").notNull(),
   renewsOn: text("renews_on").notNull(),

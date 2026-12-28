@@ -1,5 +1,6 @@
 "use server";
 
+import { fullName, nameOf } from "@/lib/names";
 import { taggable } from "@/lib/taggable";
 import { taggedIds } from "@/lib/mentions";
 import { and, asc, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
@@ -141,7 +142,7 @@ export async function signUp(eventId: number, note: string, waiverInput: WaiverI
     signedAs = status;
     return { ok: true };
   });
-  if (signedAs) await tellLeaders(eventId, member.id, `${member.firstName} ${member.lastName}`, signedAs);
+  if (signedAs) await tellLeaders(eventId, member.id, nameOf(member), signedAs);
   refresh();
   return result;
 }
@@ -317,7 +318,7 @@ export async function cancelSignUp(eventId: number): Promise<Result> {
   });
   if (left) {
     const row = await getEvent(eventId);
-    if (row) await notify(leadersOf(row.event), member.id, `${member.firstName} ${member.lastName} gave up their spot on ${row.event.title}.`, `/events/${eventId}`, "leading");
+    if (row) await notify(leadersOf(row.event), member.id, `${nameOf(member)} gave up their spot on ${row.event.title}.`, `/events/${eventId}`, "leading");
   }
   await tellPromoted(eventId, promoted);
   refresh();
@@ -454,10 +455,10 @@ export async function addOpening(input: Slot & { place?: string; level?: number;
     const others = (await openSlots()).find((o) => slotKey(o) === slotKey(s))?.rows.length ?? 1;
     await notify(await subscribers(`open:${slotKey(s)}`), member.id, `${others} people are now open to ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open");
   }
-  await notify(taggedIds(note, await taggable()), member.id, `${member.firstName} ${member.lastName} tagged you in an Open to go request.`, "/open", "mentions");
+  await notify(taggedIds(note, await taggable()), member.id, `${nameOf(member)} tagged you in an Open to go request.`, "/open", "mentions");
   if (asked) {
     const heads = (await allMembers()).filter((m) => m.headsGroups.includes(ACTIVITIES[s.activity].group));
-    await notify(heads.map((m) => m.id), member.id, `${member.firstName} ${member.lastName} asked for ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open", "leading");
+    await notify(heads.map((m) => m.id), member.id, `${nameOf(member)} asked for ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open", "leading");
   }
   refresh();
   if (!added.length) return fail("Your name is already on that one.");
@@ -626,16 +627,20 @@ export async function reviewEvent(eventId: number, decision: "approved" | "retur
 
 /* ---- Profile ---- */
 
-export async function saveProfile(input: { bio: string; emergencyName: string; emergencyPhone: string; hidden: boolean; interests: string[]; levels: Record<string, number> }): Promise<Result> {
+export async function saveProfile(input: { displayName: string; bio: string; emergencyName: string; emergencyPhone: string; hidden: boolean; interests: string[]; levels: Record<string, number> }): Promise<Result> {
   const { member } = await getViewer();
   if (!member) return fail("Visitors don't have a profile yet.");
-  const ok = z.object({ bio: text(300), emergencyName: text(120), emergencyPhone: text(40), hidden: z.boolean(), interests: z.array(z.string()), levels: z.record(z.string(), z.number()) }).safeParse(input);
+  const ok = z.object({ displayName: text(40), bio: text(300), emergencyName: text(120), emergencyPhone: text(40), hidden: z.boolean(), interests: z.array(z.string()), levels: z.record(z.string(), z.number()) }).safeParse(input);
   if (!ok.success) return fail("Keep the introduction under 300 characters.");
   const { emergencyName, emergencyPhone } = ok.data;
   if ((emergencyName || emergencyPhone) && (!emergencyName || emergencyPhone.replace(/\D/g, "").length < 10)) return fail("Give the emergency contact a name and a phone number with area code.");
+  const displayName = ok.data.displayName.replace(/\s+/g, " ").trim();
+  if (displayName.includes("@")) return fail("A display name can't contain @.");
+  const taken = displayName && (await db.select().from(members)).some((m) => m.id !== member.id && [fullName(m), m.displayName].some((n) => n.toLowerCase() === displayName.toLowerCase()));
+  if (taken) return fail("Someone else already goes by that name.");
   const levels: Levels = {};
   for (const k of ACTIVITY_KEYS) if (ACTIVITIES[k].levels && [1, 2, 3].includes(ok.data.levels[k])) levels[k] = ok.data.levels[k];
-  await db.update(members).set({ bio: ok.data.bio, emergencyName, emergencyPhone, hidden: ok.data.hidden, interests: ACTIVITY_KEYS.filter((k) => ok.data.interests.includes(k)), levels }).where(eq(members.id, member.id));
+  await db.update(members).set({ displayName, bio: ok.data.bio, emergencyName, emergencyPhone, hidden: ok.data.hidden, interests: ACTIVITY_KEYS.filter((k) => ok.data.interests.includes(k)), levels }).where(eq(members.id, member.id));
   refresh();
   return { ok: true, message: "Profile saved." };
 }
@@ -652,6 +657,17 @@ export async function setProfileItem(item: string, hide: boolean): Promise<Resul
 }
 
 /* ---- Membership ---- */
+
+/** Demo renewal: adds a year and takes no money. Refused once someone is more than a year ahead. */
+export async function renewMembership(): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member) return fail("Visitors don't have a membership to renew.");
+  const now = today();
+  if (member.renewsOn > addDays(now, 365)) return fail("You're already paid more than a year ahead.");
+  await db.update(members).set({ renewsOn: addDays(member.renewsOn > now ? member.renewsOn : now, 365) }).where(eq(members.id, member.id));
+  refresh();
+  return { ok: true, message: "Membership renewed for another year." };
+}
 
 const str = z.string().trim().max(200);
 const ApplicationShape = z.object({

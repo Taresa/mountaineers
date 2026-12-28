@@ -1,5 +1,6 @@
 "use server";
 
+import { nameOf } from "@/lib/names";
 import { and, eq, lt } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { SCHOOL_INFO } from "@/content/school-info";
@@ -25,7 +26,7 @@ export async function applyToSchool(slug: string, note: string): Promise<Result>
   // This is a public demo, so what visitors type is cleared out a day later.
   await db.delete(apps).where(and(eq(apps.seeded, false), lt(apps.submittedAt, Date.now() - 86_400_000)));
   const added = await db.insert(apps).values({ school: slug, memberId: member.id, note: note.trim().slice(0, 500), submittedAt: Date.now() }).onConflictDoNothing().returning({ id: apps.id });
-  if (added.length) await notify([SCHOOL_INFO[slug].director], member.id, `${member.firstName} ${member.lastName} applied to ${school.name}.`, `/schools/${slug}`, "leading");
+  if (added.length) await notify([SCHOOL_INFO[slug].director], member.id, `${nameOf(member)} applied to ${school.name}.`, `/schools/${slug}`, "leading");
   refresh();
   return added.length ? { ok: true, message: "Application sent." } : fail("You've already applied.");
 }

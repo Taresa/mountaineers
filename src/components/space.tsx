@@ -1,3 +1,4 @@
+import { nameOf } from "@/lib/names";
 import { and, asc, eq, gt, or } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { IMAGE_TYPES } from "@/lib/files";
@@ -16,7 +17,7 @@ export async function Space({ space, viewer, access, chatTitle = "Chat", fileQue
   const { posts, uploads, members } = schema;
   const since = new Date().getTime() - 86_400_000;
   const [messages, shared] = await Promise.all([
-    access.chat ? db.select({ p: posts, first: members.firstName, last: members.lastName }).from(posts).leftJoin(members, eq(members.id, posts.memberId)).where(and(eq(posts.space, space), or(eq(posts.seeded, true), gt(posts.createdAt, since)))).orderBy(asc(posts.createdAt)) : [],
+    access.chat ? db.select({ p: posts, first: members.firstName, last: members.lastName, display: members.displayName }).from(posts).leftJoin(members, eq(members.id, posts.memberId)).where(and(eq(posts.space, space), or(eq(posts.seeded, true), gt(posts.createdAt, since)))).orderBy(asc(posts.createdAt)) : [],
     db.select({ id: uploads.id, name: uploads.name, type: uploads.type, memberId: uploads.memberId }).from(uploads).where(and(eq(uploads.space, space), gt(uploads.createdAt, since))).orderBy(asc(uploads.createdAt)),
   ]);
   const people = access.chat ? await taggable() : [];
@@ -27,7 +28,7 @@ export async function Space({ space, viewer, access, chatTitle = "Chat", fileQue
   const pictures = found.filter((f) => IMAGE_TYPES.includes(f.type));
   const others = found.filter((f) => !IMAGE_TYPES.includes(f.type));
   // Member names go only to members. Visitors see who leads, and each other.
-  const author = ({ p, first, last }: (typeof messages)[number]) => (p.guestName ? `${p.guestName} (visitor)` : me || access.leaderIds?.includes(p.memberId!) ? `${first} ${last}` : "A member");
+  const author = ({ p, first, last, display }: (typeof messages)[number]) => (p.guestName ? `${p.guestName} (visitor)` : me || access.leaderIds?.includes(p.memberId!) ? nameOf({ firstName: first!, lastName: last!, displayName: display }) : "A member");
   const mayRemove = (owner: number | null) => !!me && (access.moderator || owner === me.id);
   return (
     <>
@@ -67,7 +68,7 @@ export async function Space({ space, viewer, access, chatTitle = "Chat", fileQue
             </li>
           ); })}
         </ul>
-        <PostForm space={space} guest={!me} names={me ? people.filter((x) => x.id !== me.id).map((x) => x.name) : []} />
+        <PostForm space={space} guest={!me} names={me ? people.filter((x) => x.id !== me.id && !x.alias).map((x) => x.name) : []} />
       </section>}
     </>
   );

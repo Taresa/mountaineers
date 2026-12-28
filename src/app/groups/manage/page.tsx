@@ -1,3 +1,4 @@
+import { nameOf } from "@/lib/names";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AddPerson, RemovePerson } from "@/components/leader-actions";
@@ -17,7 +18,7 @@ export default async function Groups() {
   const officer = isOfficer(viewer);
   if (!me || (!officer && !me.headsGroups.length)) return <NotForYou who="Officers and group leaders" what="manage who leads" />;
   const everyone = (await allMembers()).filter((m) => !m.guestContact).sort((a, b) => a.firstName.localeCompare(b.firstName));
-  const name = (m: Member) => `${m.firstName} ${m.lastName}`;
+  const name = (m: Member) => nameOf(m);
   const addable = (has: (m: Member) => boolean) => everyone.filter((m) => !m.hidden && m.category !== "junior" && !has(m)).map((m) => ({ id: m.id, name: name(m) }));
   const shown = (Object.keys(GROUPS) as GroupKey[]).filter((g) => officer || me.headsGroups.includes(g));
   const list = (people: Member[], kind: "group" | "activity", target: string, from: string, editable: boolean) => (

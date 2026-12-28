@@ -1,10 +1,11 @@
+import { nameOf } from "./names";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, max, or, sql } from "drizzle-orm";
 import { cache } from "react";
 import { db, schema } from "@/db";
 import type { ClubEvent } from "@/db/schema";
 import type { EventRow } from "./filters";
-import type { ActivityKey } from "./activities";
-import { groupOpenings, inSlot, slotKey } from "./openings";
+import type { ActivityKey, GroupKey } from "./activities";
+import { canCall, groupOpenings, inSlot, slotKey } from "./openings";
 import { addDays, addWeeks, pacificParts } from "./pacific";
 import { onPaper } from "./waiver";
 
@@ -39,14 +40,14 @@ async function rollDemoDates() {
 export async function upcomingEvents(memberView: boolean): Promise<EventRow[]> {
   await rollDemoDates();
   const rows = await db
-    .select({ e: events, first: members.firstName, last: members.lastName, attending: attendingCount })
+    .select({ e: events, first: members.firstName, last: members.lastName, display: members.displayName, attending: attendingCount })
     .from(events)
     .innerJoin(members, eq(members.id, events.leaderId))
     .where(and(eq(events.status, "approved"), gt(events.startsAt, Date.now()), memberView ? undefined : eq(events.isPublic, true)))
     .orderBy(asc(events.startsAt));
-  return rows.map(({ e, first, last, attending }) => ({
+  return rows.map(({ e, first, last, display, attending }) => ({
     id: e.id, title: e.title, activity: e.activity, kind: e.kind, level: e.level, startsAt: e.startsAt, endsAt: e.endsAt, area: e.area, location: e.location,
-    description: e.description, capacity: e.capacity, attending, mode: e.mode, isPublic: e.isPublic, leaderId: e.leaderId, coLeaders: e.coLeaders, leaderName: e.sourceName ?? `${first} ${last}`, externalUrl: e.externalUrl, sourceName: e.sourceName,
+    description: e.description, capacity: e.capacity, attending, mode: e.mode, isPublic: e.isPublic, leaderId: e.leaderId, coLeaders: e.coLeaders, leaderName: e.sourceName ?? nameOf({ firstName: first, lastName: last, displayName: display }), externalUrl: e.externalUrl, sourceName: e.sourceName,
   }));
 }
 
@@ -149,7 +150,7 @@ export const openSlots = cache(async () => {
     db.select().from(events).where(and(inArray(events.status, ["approved", "pending"]), isNull(events.externalUrl), gt(events.startsAt, Date.now()))).orderBy(asc(events.startsAt)),
   ]);
   const called = new Map(calls.map((c) => [slotKey(c), c]));
-  return groupOpenings(rows.map(({ o, m }) => ({ activity: o.activity, date: o.date, slot: o.slot, memberId: m.id, name: `${m.firstName} ${m.lastName}`, hidden: m.hidden, ...details(o) }))).map((g) => {
+  return groupOpenings(rows.map(({ o, m }) => ({ activity: o.activity, date: o.date, slot: o.slot, memberId: m.id, name: nameOf(m), hidden: m.hidden, ...details(o) }))).map((g) => {
     const call = called.get(slotKey(g));
     const event = planned.find((e) => {
       const start = pacificParts(e.startsAt);
@@ -158,6 +159,11 @@ export const openSlots = cache(async () => {
     return { ...g, asked: g.rows.some((r) => r.place || r.level || r.note), calledAt: call?.sentAt ?? null, calledBy: call?.sentBy ?? null, event: event ?? null };
   });
 });
+
+/** Open to go requests this person could send on to leaders. */
+export async function readyToCall(me: { id: number; leads: ActivityKey[]; headsGroups: GroupKey[] }) {
+  return (await openSlots()).filter((s) => canCall(me, { activity: s.activity, count: s.rows.length, asked: s.asked, called: !!s.calledAt, covered: !!s.event })).length;
+}
 
 /** Calls waiting on this leader: their activity, sent by someone else, and no trip posted yet. */
 export async function callsFor(me: { id: number; leads: ActivityKey[] }) {

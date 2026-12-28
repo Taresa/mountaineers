@@ -1,3 +1,4 @@
+import { nameOf } from "@/lib/names";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -100,7 +101,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   // "Guest of Robin" beside a plus-one's name.
   const hostName = (hostId: number | null) => {
     const host = hostId ? roster.find((r) => r.member.id === hostId)?.member : undefined;
-    return host && <NameLink id={host.id}>{host.firstName}</NameLink>;
+    return host && <NameLink id={host.id}>{nameOf(host).split(" ")[0]}</NameLink>;
   };
   const contact = me ? await lastEmergencyContact(me.id) : null;
   const left = Math.max(0, e.capacity - going.length);
@@ -177,9 +178,9 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
           {assigning && (
             <div className="card p-5">
               <h2 className="font-bold">Co-leaders</h2>
-              <ul className="mt-2 space-y-2">{coLeaders.map((m) => <li key={m.id} className="flex flex-wrap items-center justify-between gap-2"><Person member={m} /><CoLeaderRemove eventId={e.id} memberId={m.id} name={`${m.firstName} ${m.lastName}`} /></li>)}</ul>
+              <ul className="mt-2 space-y-2">{coLeaders.map((m) => <li key={m.id} className="flex flex-wrap items-center justify-between gap-2"><Person member={m} /><CoLeaderRemove eventId={e.id} memberId={m.id} name={nameOf(m)} /></li>)}</ul>
               <AddPerson kind="co-leader" target={String(e.id)} label="Add a co-leader" suggestedLabel={`Leads ${activity.label.toLowerCase()}`}
-                people={everyone.filter((m) => m.category !== "junior" && m.id !== leader.id && !e.coLeaders.includes(m.id)).map((m) => ({ id: m.id, name: `${m.firstName} ${m.lastName}`, suggested: m.leads.includes(e.activity) }))} />
+                people={everyone.filter((m) => m.category !== "junior" && m.id !== leader.id && !e.coLeaders.includes(m.id)).map((m) => ({ id: m.id, name: nameOf(m), suggested: m.leads.includes(e.activity) }))} />
             </div>
           )}
           {e.status === "pending" && canReview(viewer, e) && <div className="card p-5"><h2 className="font-bold">Review this event</h2><ReviewEvent eventId={e.id} /></div>}
@@ -206,7 +207,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
               <p className="mt-3 font-bold">{going.length} attending, plus {leaders.length === 1 ? "the leader" : `${leaders.length} leaders`}. Waivers: {signed} complete, {onTrip - signed} missing.</p>
               <div className="mt-5">
                 <h3 className="text-lg font-bold">{leaders.length === 1 ? "Leader" : "Leaders"}</h3>
-                <ul className="mt-2 space-y-2">{leaders.map(({ member, waiver }) => <li key={member.id} className="card p-4"><Person member={member} /><WaiverStatus waiver={waiver} />{leading && e.status === "approved" && (!waiver || onPaper(waiver)) && <PaperWaiverButton eventId={e.id} memberId={member.id} name={`${member.firstName} ${member.lastName}`} received={!!waiver} />}</li>)}</ul>
+                <ul className="mt-2 space-y-2">{leaders.map(({ member, waiver }) => <li key={member.id} className="card p-4"><Person member={member} record /><WaiverStatus waiver={waiver} />{leading && e.status === "approved" && (!waiver || onPaper(waiver)) && <PaperWaiverButton eventId={e.id} memberId={member.id} name={nameOf(member)} received={!!waiver} />}</li>)}</ul>
               </div>
               {[["Requests", requests], ["Waitlist", waiting], ["Going", [...going].sort((a, b) => Number(!!a.reg.waiver) - Number(!!b.reg.waiver))]].map(([label, list]) => {
                 const rows = list as typeof roster;
@@ -218,10 +219,10 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
                         const flag = levelWarning(e.activity, e.level, member.levels);
                         return (
                           <li key={reg.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-                            <div className="min-w-0"><Person member={member} interests />{hostName(reg.hostId) && <p className="text-sm font-medium">Guest of {hostName(reg.hostId)}</p>}{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}<WaiverStatus waiver={reg.waiver} />
-                              {leading && e.status === "approved" && reg.status === "attending" && (!reg.waiver || onPaper(reg.waiver)) && <PaperWaiverButton eventId={e.id} memberId={member.id} name={`${member.firstName} ${member.lastName}`} received={!!reg.waiver} />}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
-                            {reg.status === "waitlist" && rows.length > 1 && <><p className="font-bold">Number {place + 1} in line</p><WaitlistOrder id={reg.id} name={`${member.firstName} ${member.lastName}`} first={place === 0} last={place === rows.length - 1} /></>}
-                            <RequestButtons id={reg.id} name={`${member.firstName} ${member.lastName}`} status={reg.status} />
+                            <div className="min-w-0"><Person member={member} interests record />{hostName(reg.hostId) && <p className="text-sm font-medium">Guest of {hostName(reg.hostId)}</p>}{member.guestContact && <p className="text-sm break-all text-muted">{member.guestContact}</p>}{reg.note && <p className="text-ink-soft">“{reg.note}”</p>}<WaiverStatus waiver={reg.waiver} />
+                              {leading && e.status === "approved" && reg.status === "attending" && (!reg.waiver || onPaper(reg.waiver)) && <PaperWaiverButton eventId={e.id} memberId={member.id} name={nameOf(member)} received={!!reg.waiver} />}{flag && <p className="font-medium text-glow-ink">Level: {flag.replace("Your profile", "Their profile").replace("your profile", "their profile")}</p>}</div>
+                            {reg.status === "waitlist" && rows.length > 1 && <><p className="font-bold">Number {place + 1} in line</p><WaitlistOrder id={reg.id} name={nameOf(member)} first={place === 0} last={place === rows.length - 1} /></>}
+                            <RequestButtons id={reg.id} name={nameOf(member)} status={reg.status} />
                           </li>
                         );
                       })}

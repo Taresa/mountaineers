@@ -1,3 +1,4 @@
+import { nameOf } from "@/lib/names";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ElectionForm } from "@/components/notice-controls";
@@ -17,7 +18,7 @@ export default async function Leadership() {
   // Officers and chairs who are on the member list get a link to their profile.
   const named = (name: string) => {
     const m = members.find((x) => `${x.firstName} ${x.lastName}` === name);
-    return m ? <NameLink id={m.id}>{name}</NameLink> : name;
+    return m ? <NameLink id={m.id}>{nameOf(m)}</NameLink> : name;
   };
   const [viewer, election] = await Promise.all([getViewer(), nextElection()]);
   const mail = (address: string) => <a href={`mailto:${address}`} className="break-all text-brand-strong underline">{address}</a>;

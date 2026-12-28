@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { Member } from "@/db/schema";
-import { hiddenItems } from "@/lib/profiles";
+import { fullName, nameOf } from "@/lib/names";
+import { hiddenItems, privatePeople } from "@/lib/profiles";
+import { getViewer } from "@/lib/viewer";
 import { ACTIVITIES, GROUPS } from "@/lib/activities";
 import { Avatar } from "./avatar";
 
-type Named = Pick<Member, "firstName" | "lastName" | "officerTitle" | "headsGroups" | "leads" | "interests"> & { id?: number; guestContact?: string | null };
+type Named = Pick<Member, "firstName" | "lastName" | "officerTitle" | "headsGroups" | "leads" | "interests"> & { id?: number; guestContact?: string | null; displayName?: string };
 
 /** Every role someone holds, most senior first. Badges come from the club's records, never from the profile form. */
 export function rolesOf(m: Named) {
@@ -17,13 +19,15 @@ export function rolesOf(m: Named) {
 
 const MAX_ICONS = 3;
 
-export async function Person({ member, interests = false, className = "" }: { member: Named; interests?: boolean; className?: string }) {
+/** With `record`, the full name follows the display name, for trip rosters and applications. */
+export async function Person({ member, interests = false, record = false, className = "" }: { member: Named; interests?: boolean; record?: boolean; className?: string }) {
   const roles = rolesOf(member);
   const all = roles.map((r) => r.label).join("; ");
   const linked = member.id !== undefined && !member.guestContact;
-  const enjoys = member.id !== undefined && (await hiddenItems()).get(member.id)?.has("interests") ? [] : member.interests;
+  const withheld = member.id !== undefined && ((await hiddenItems()).get(member.id)?.has("interests") || ((await privatePeople()).has(member.id) && (await getViewer()).member?.id !== member.id));
+  const enjoys = withheld ? [] : member.interests;
   const extra = enjoys.length - MAX_ICONS;
-  const name = <span className="font-semibold">{member.firstName} {member.lastName}</span>;
+  const name = <span className="font-semibold">{nameOf(member)}{record && nameOf(member) !== fullName(member) && <span className="font-normal text-muted"> ({fullName(member)})</span>}</span>;
   return (
     <span className={`inline-flex flex-wrap items-center gap-x-1.5 ${className}`}>
       {linked ? (

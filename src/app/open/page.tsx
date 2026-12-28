@@ -1,3 +1,4 @@
+import { EventsTabs } from "@/components/events-tabs";
 import { NameLink } from "@/components/name-link";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { subscribers } from "@/lib/notify";
 import { ACTIVITIES, GROUPS } from "@/lib/activities";
 import { canCall, describe, leadersFor, SLOTS, slotKey, THRESHOLD } from "@/lib/openings";
 import { addDays, formatDate, formatDay, pacificParts } from "@/lib/pacific";
-import { allMembers, openSlots } from "@/lib/queries";
+import { allMembers, openSlots, readyToCall } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Open to go" };
@@ -21,6 +22,7 @@ export default async function OpenToGo() {
   const alerting = new Set(await Promise.all(slots.map(async (s) => ((await subscribers(`open:${slotKey(s)}`)).includes(me.id) ? slotKey(s) : ""))));
   return (
     <>
+      <EventsTabs current="open" waiting={await readyToCall(me)} />
       <h1 className="text-3xl font-bold">Open to go</h1>
       <p className="mt-2 max-w-prose text-ink-soft">Ask for a trip or event, or add your name to someone else&apos;s. The group leader can ask the activity&apos;s leaders once a request says what you want, or once {THRESHOLD} people are in.</p>
       <OpeningForm today={today} last={addDays(today, 90)} />

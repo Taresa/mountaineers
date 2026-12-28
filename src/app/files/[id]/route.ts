@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { AVATAR_SPACE } from "@/lib/avatars";
 import { IMAGE_TYPES } from "@/lib/files";
-import { hiddenItems, publicPeople } from "@/lib/profiles";
+import { photoShown, publicPeople } from "@/lib/profiles";
 import { spaceAccess } from "@/lib/spaces";
 import { getViewer } from "@/lib/viewer";
 
@@ -14,7 +14,7 @@ export async function GET(_: Request, ctx: RouteContext<"/files/[id]">) {
   let access;
   if (file?.space.startsWith(AVATAR_SPACE)) {
     const owner = file.memberId!;
-    const shown = viewer.member?.id === owner || (!(await hiddenItems()).get(owner)?.has("photo") && (!!viewer.member || (await publicPeople()).has(owner)));
+    const shown = viewer.member?.id === owner || ((await photoShown(owner)) && (!!viewer.member || (await publicPeople()).has(owner)));
     access = shown && IMAGE_TYPES.includes(file.type) ? { allFiles: true } : null;
   } else access = file && (await spaceAccess(file.space, viewer));
   // Visitors get only the pictures added by whoever posted the event.

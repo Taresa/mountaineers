@@ -1,3 +1,4 @@
+import { nameOf } from "@/lib/names";
 import { isLeading } from "@/lib/activities";
 import Link from "next/link";
 import { AskBar } from "@/components/ask-bar";
@@ -13,7 +14,7 @@ export default async function Home() {
   return (
     <>
       <section className="peaks -mx-4 -mt-8 px-4 pt-10 pb-40 text-spruce-deep sm:-mx-6 sm:px-10 sm:pt-12">
-        <h1 className="max-w-2xl text-4xl leading-tight font-bold sm:text-5xl">{member ? `Where to next, ${member.firstName}?` : "Find your next trail"}</h1>
+        <h1 className="max-w-2xl text-4xl leading-tight font-bold sm:text-5xl">{member ? `Where to next, ${nameOf(member).split(" ")[0]}?` : "Find your next trail"}</h1>
         {!member && <p className="mt-1 text-lg font-bold">Go together and learn as you go</p>}
         <p className="mt-3 mb-6 max-w-xl text-lg">{member ? "Say what you're in the mood for and we'll set the filters." : "A volunteer-run club for hiking, climbing, skiing, biking and paddling. Come along on a public trip, then join."}</p>
         <div className="max-w-2xl"><AskBar examples /></div>

@@ -37,18 +37,20 @@ export function RoleSwitcher({ role }: { role: Role }) {
 }
 
 /** Your own picture, which opens the way to your profile. */
-export function ProfileMenu({ id, name, children }: { id: number; name: string; children: React.ReactNode }) {
+export function ProfileMenu({ id, name, unread, children }: { id: number; name: string; unread: number; children: React.ReactNode }) {
   const path = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === path;
   const item = "flex min-h-11 items-center rounded-md px-3 font-bold hover:bg-brand-soft";
   return (
     <div className="relative shrink-0" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpenOn(null); }} onKeyDown={(e) => { if (e.key === "Escape") setOpenOn(null); }}>
-      <button type="button" aria-expanded={open} aria-label={`Your profile, ${name}`} onClick={() => setOpenOn(open ? null : path)} className="flex size-11 cursor-pointer items-center justify-center rounded-full ring-white/60 hover:ring-2">{children}</button>
+      <button type="button" aria-expanded={open} aria-label={`Your profile, ${name}${unread ? `, ${unread} new ${unread === 1 ? "notification" : "notifications"}` : ""}`} onClick={() => setOpenOn(open ? null : path)} className="relative flex size-11 cursor-pointer items-center justify-center rounded-full ring-white/60 hover:ring-2">{children}{unread > 0 && <span aria-hidden className="absolute top-0 right-0 size-3.5 rounded-full border-2 border-spruce bg-glow" />}</button>
       {open && (
         <div onClick={() => setOpenOn(null)} className="card absolute right-0 top-full z-20 mt-2 w-56 p-1 text-ink shadow-lg">
           <Link href="/profile" className={item}>My profile</Link>
           <Link href={`/members/${id}`} className={item}>See what others see</Link>
+          <Link href="/notifications" className={`${item} justify-between`}>Notifications{unread > 0 && <span className="rounded-full bg-glow px-2 text-sm text-ink">{unread} new</span>}</Link>
+          <Link href="/renew" className={item}>Renew Membership</Link>
         </div>
       )}
     </div>
@@ -56,14 +58,14 @@ export function ProfileMenu({ id, name, children }: { id: number; name: string; 
 }
 
 /** With `full`, the links take a row of their own, which leaves your picture at the top right. */
-export function MainNav({ links, full = false }: { links: { href: string; label: string; count?: number }[]; full?: boolean }) {
+export function MainNav({ links, full = false, eventsWaiting = 0 }: { links: { href: string; label: string; count?: number }[]; full?: boolean; eventsWaiting?: number }) {
   const path = usePathname();
   const under = (href: string) => path === href || path.startsWith(`${href}/`);
   const cls = (on: boolean) => `inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 font-bold ${on ? "bg-glow text-ink" : "text-white/85 hover:bg-white/10 hover:text-white"}`;
   // On a phone the links sit behind a Menu button. Remembering which page it was opened on closes it on the next one.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === path;
-  const waiting = links.reduce((sum, l) => sum + (l.count ?? 0), 0);
+  const waiting = eventsWaiting + links.reduce((sum, l) => sum + (l.count ?? 0), 0);
   return (
     <>
     <button type="button" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpenOn(open ? null : path)}
@@ -72,7 +74,7 @@ export function MainNav({ links, full = false }: { links: { href: string; label:
       {!open && waiting > 0 && <span className="rounded-full bg-white px-1.5 text-sm text-spruce-deep">{waiting}<span className="sr-only"> waiting</span></span>}
     </button>
     <nav id="main-nav" aria-label="Main" onClick={() => setOpenOn(null)} className={`${open ? "grid w-full grid-cols-2" : "hidden"} gap-1 md:flex md:flex-wrap ${full ? "md:w-full" : "md:w-auto"}`}>
-      <EventsLink className={cls(path.startsWith("/events"))} aria-current={path === "/events" ? "page" : undefined}>Events</EventsLink>
+      <EventsLink className={cls(under("/events") || under("/open"))} aria-current={path === "/events" ? "page" : undefined}>Events{eventsWaiting > 0 && <span className="rounded-full bg-white px-1.5 text-sm text-spruce-deep">{eventsWaiting}<span className="sr-only"> waiting</span></span>}</EventsLink>
       {links.map((l) => (
         <Link key={l.href} href={l.href} className={cls(under(l.href))} aria-current={path === l.href ? "page" : undefined}>
           {l.label}

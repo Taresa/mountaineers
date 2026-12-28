@@ -1,3 +1,4 @@
+import { nameOf } from "@/lib/names";
 import Link from "next/link";
 import { ACTIVITIES, levelLabel } from "@/lib/activities";
 import { formatDay } from "@/lib/pacific";
@@ -24,7 +25,7 @@ export async function PastEvents({ memberId, owner = false }: { memberId: number
               <span className="pill bg-sunken text-ink-soft"><span aria-hidden>{ACTIVITIES[e.activity].emoji}</span> {ACTIVITIES[e.activity].label}</span>
               {levelLabel(e.activity, e.level) ? <LevelPill activity={e.activity} level={e.level} /> : <span className="pill bg-sunken text-ink-soft">No difficulty rating</span>}
             </p>
-            <p className="mt-2 text-ink-soft">Led by {leaders.map((m, i) => <span key={m.id}>{i > 0 && ", "}<NameLink id={m.id}>{m.firstName} {m.lastName}</NameLink></span>)}</p>
+            <p className="mt-2 text-ink-soft">Led by {leaders.map((m, i) => <span key={m.id}>{i > 0 && ", "}<NameLink id={m.id}>{nameOf(m)}</NameLink></span>)}</p>
             {owner && <p className="mt-1"><ShowToggle item={`trip:${e.id}`} hidden={hidden.has(`trip:${e.id}`)} what={e.title} /></p>}
           </li>
         ))}

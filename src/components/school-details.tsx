@@ -1,3 +1,4 @@
+import { nameOf } from "@/lib/names";
 import { asc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { BADGES } from "@/content/badges";
@@ -84,11 +85,11 @@ export async function SchoolApplications({ school, open, viewer }: { school: Pic
           <ul className="mt-3 space-y-2">
             {others.map(({ r, m, facts }) => (
               <li key={r.id} className="card p-4">
-                <Person member={m} />
+                <Person member={m} record />
                 <Facts rows={facts.slice(1)} />
                 {r.note && <p className="mt-2 text-ink-soft">“{r.note}”</p>}
                 <p className="mt-2 mb-2 font-medium">{STATUS[r.status]}</p>
-                <DecideButtons id={r.id} name={`${m.firstName} ${m.lastName}`} status={r.status} />
+                <DecideButtons id={r.id} name={nameOf(m)} status={r.status} />
               </li>
             ))}
           </ul>

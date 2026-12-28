@@ -15,7 +15,7 @@ async function latest(key: string): Promise<EditableContent | null> {
 }
 
 export async function history(key: string) {
-  return db.select({ id: pageVersions.id, createdAt: pageVersions.createdAt, first: members.firstName, last: members.lastName }).from(pageVersions)
+  return db.select({ id: pageVersions.id, createdAt: pageVersions.createdAt, first: members.firstName, last: members.lastName, display: members.displayName }).from(pageVersions)
     .innerJoin(members, eq(members.id, pageVersions.authorId)).where(and(eq(pageVersions.key, key), fresh())).orderBy(desc(pageVersions.id)).limit(20);
 }
 

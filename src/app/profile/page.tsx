@@ -1,3 +1,4 @@
+import { fullName, nameOf } from "@/lib/names";
 import type { Metadata } from "next";
 import { NotForYou } from "@/components/not-for-you";
 import { Avatar } from "@/components/avatar";
@@ -23,6 +24,8 @@ export default async function Profile() {
   return (
     <div className="max-w-3xl">
       <h1 className="text-3xl"><Person member={{ ...member, id: undefined }} interests /></h1>
+      {nameOf(member) !== fullName(member) && <p className="mt-2 text-muted">Name on record: {fullName(member)}.</p>}
+      {member.hidden && <p className="mt-2 font-medium">Only you can see your profile, because you left the member directory.</p>}
       <p className="mt-2 text-ink-soft">{CATEGORIES[member.category].label} member since {day(member.joinedOn)}.</p>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <Avatar id={member.id} first={member.firstName} last={member.lastName} size="lg" />
@@ -37,10 +40,10 @@ export default async function Profile() {
       <Badges memberId={member.id} owner />
       <section aria-label="Membership" className="card mt-4 mb-6 p-4">
         <p className="flex flex-wrap items-center gap-2"><span className={`pill ${current ? "bg-brand-soft text-brand-strong" : "bg-glow-soft text-glow-ink"}`}>{current ? "Current" : "Lapsed"}</span>{current ? "Renews on" : "Expired on"} {day(member.renewsOn)}.</p>
-        <p className="mt-2 text-sm text-muted">Online renewal isn&apos;t part of this demo.</p>
+        <p className="mt-2"><Link href="/renew" className="font-semibold text-brand-strong underline">Renew membership</Link></p>
       </section>
       {/* Keyed so that switching roles loads the new person's answers. */}
-      <ProfileForm key={member.id} member={{ bio: member.bio, emergencyName: member.emergencyName, emergencyPhone: member.emergencyPhone, hidden: member.hidden, interests: member.interests, levels: member.levels }} />
+      <ProfileForm key={member.id} member={{ displayName: member.displayName, bio: member.bio, emergencyName: member.emergencyName, emergencyPhone: member.emergencyPhone, hidden: member.hidden, interests: member.interests, levels: member.levels }} />
       <PastEvents memberId={member.id} owner />
     </div>
   );

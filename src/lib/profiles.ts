@@ -9,6 +9,14 @@ const { members, events } = schema;
 /** Member id to the things they keep off their profile. */
 export const hiddenItems = cache(async () => new Map((await db.select({ id: members.id, hidden: members.hiddenItems }).from(members)).map((r) => [r.id, new Set(r.hidden)])));
 
+/** People who left the directory. Their profile is theirs alone. */
+export const privatePeople = cache(async () => new Set((await db.select({ id: members.id }).from(members).where(eq(members.hidden, true))).map((r) => r.id)));
+
+export const displayNames = cache(async () => new Map((await db.select({ id: members.id, name: members.displayName }).from(members)).map((r) => [r.id, r.name])));
+
+/** Whether anyone but its owner may see this person's picture. */
+export const photoShown = async (id: number) => !(await hiddenItems()).get(id)?.has("photo") && !(await privatePeople()).has(id);
+
 /** People a visitor already sees by name: anyone with a club role, school leaders, and leaders of public events. */
 export const publicPeople = cache(async () => {
   const [people, open] = await Promise.all([

@@ -1,3 +1,5 @@
+import { EventsTabs } from "@/components/events-tabs";
+import { nameOf } from "@/lib/names";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Calendar } from "@/components/calendar";
@@ -6,7 +8,7 @@ import { EventCard } from "@/components/event-card";
 import { isLeading } from "@/lib/activities";
 import { applyFilter, parseFilter } from "@/lib/filters";
 import { pacificParts } from "@/lib/pacific";
-import { allMembers, membersOnlyCount, myRegistrations, upcomingEvents } from "@/lib/queries";
+import { allMembers, membersOnlyCount, myRegistrations, readyToCall, upcomingEvents } from "@/lib/queries";
 import { schoolSessions } from "@/lib/school-sessions";
 import { canLead, getViewer, isOfficer } from "@/lib/viewer";
 
@@ -21,12 +23,13 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
   const today = pacificParts(new Date().getTime()).date;
   const [stored, mine, hidden, people] = await Promise.all([upcomingEvents(!!member), myRegistrations(member?.id), member ? 0 : membersOnlyCount(), allMembers()]);
   // School meetings show to everyone, alongside the events.
-  const all = [...stored, ...schoolSessions(today, new Map(people.map((m) => [m.id, `${m.firstName} ${m.lastName}`])))];
+  const all = [...stored, ...schoolSessions(today, new Map(people.map((m) => [m.id, nameOf(m)])))];
   const leading = all.filter((e) => isLeading(member?.id, e)).map((e) => e.id);
   const events = applyFilter(all, filter, { levels: member?.levels ?? {}, myEventIds: new Set([...mine.keys(), ...leading]) });
   const leaders = [...new Map(all.filter((e) => !e.externalUrl).map((e) => [e.leaderId, e.leaderName]))].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
+      {member && <EventsTabs current="events" waiting={await readyToCall(member)} />}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">Events</h1>
         <div className="flex flex-wrap gap-2">{isOfficer(viewer) && <Link href="/import" className="btn btn-outline">Events from partners</Link>}{canLead(viewer) && <Link href="/events/new" className="btn btn-primary">Post an event</Link>}</div>

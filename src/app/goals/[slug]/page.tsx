@@ -1,3 +1,4 @@
+import { nameOf } from "@/lib/names";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NameLink } from "@/components/name-link";
@@ -22,7 +23,7 @@ export default async function GoalPage({ params }: PageProps<"/goals/[slug]">) {
   const me = viewer.member;
   if (!me) return <NotForYou who="Members" what="see the club's goals" />;
   const { goalVolunteers: v, members } = schema;
-  const offers = await db.select({ v, first: members.firstName, last: members.lastName }).from(v).innerJoin(members, eq(members.id, v.memberId)).where(eq(v.goal, goal.slug));
+  const offers = await db.select({ v, first: members.firstName, last: members.lastName, display: members.displayName }).from(v).innerJoin(members, eq(members.id, v.memberId)).where(eq(v.goal, goal.slug));
   const mine = offers.find((o) => o.v.memberId === me.id)?.v ?? null;
   return (
     <>
@@ -39,7 +40,7 @@ export default async function GoalPage({ params }: PageProps<"/goals/[slug]">) {
           <ul className="mt-2 list-disc space-y-1 pl-5">{goal.needs.map((n) => <li key={n}>{n}</li>)}</ul>
           <h2 className="mt-6 text-xl font-bold">Offers of help ({offers.length})</h2>
           {isOfficer(viewer) ? (
-            <ul className="mt-2 space-y-2">{offers.map((o) => <li key={o.v.id} className="card p-3"><span className="font-semibold"><NameLink id={o.v.memberId}>{o.first} {o.last}</NameLink></span>: {o.v.role}{o.v.note && <p className="text-ink-soft">“{o.v.note}”</p>}</li>)}</ul>
+            <ul className="mt-2 space-y-2">{offers.map((o) => <li key={o.v.id} className="card p-3"><span className="font-semibold"><NameLink id={o.v.memberId}>{nameOf({ firstName: o.first, lastName: o.last, displayName: o.display })}</NameLink></span>: {o.v.role}{o.v.note && <p className="text-ink-soft">“{o.v.note}”</p>}</li>)}</ul>
           ) : <p className="mt-2 text-ink-soft">Officers see who has offered.</p>}
         </div>
         <aside className="card self-start p-5">
