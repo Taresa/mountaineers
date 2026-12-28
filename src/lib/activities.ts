@@ -6,7 +6,7 @@ export const GROUPS = {
   paddle: "Paddling",
   ski: "Skiing",
   conservation: "Conservation",
-  chalet: "Chalet",
+  chalet: "Cabin",
   club: "Clubwide",
 } as const;
 export type GroupKey = keyof typeof GROUPS;
@@ -27,7 +27,7 @@ export const ACTIVITIES = {
   paddling: { label: "Paddling", emoji: "🛶", group: "paddle", levels: SKILL },
   skiing: { label: "Skiing", emoji: "⛷️", group: "ski", levels: SKILL },
   conservation: { label: "Conservation", emoji: "🌲", group: "conservation", levels: null },
-  chalet: { label: "Chalet", emoji: "🏠", group: "chalet", levels: null },
+  chalet: { label: "Cabin", emoji: "🏠", group: "chalet", levels: null },
   social: { label: "Social", emoji: "🔥", group: "club", levels: null },
   service: { label: "Service", emoji: "🛠️", group: "club", levels: null },
   meetings: { label: "Meetings", emoji: "📋", group: "club", levels: null },
@@ -37,28 +37,10 @@ export type ActivityKey = keyof typeof ACTIVITIES;
 export const ACTIVITY_KEYS = Object.keys(ACTIVITIES) as ActivityKey[];
 export const isActivity = (v: unknown): v is ActivityKey => typeof v === "string" && Object.hasOwn(ACTIVITIES, v);
 
-/** The Spokane Mountaineers' 13 essentials, from spokanenordic.org/post/the-13-essentials-by-the-spokane-mountaineers. */
-const THIRTEEN_ESSENTIALS = [
-  "Extra food and water (at least 1 quart)",
-  "Extra clothing that stays dry and blocks weather",
-  "Matches in a waterproof case with striker, or a lighter",
-  "Fire starter",
-  "Paper topographic map",
-  "Compass, and know how to use it",
-  "Headlamp and spare batteries",
-  "Whistle or signal mirror",
-  "Pocket knife",
-  "Emergency shelter (tarp, space blanket or bivy)",
-  "First aid kit",
-  "Toilet paper and trowel (blue bags on snow)",
-  "Sun protection",
-];
-const BASIC_ESSENTIALS = ["Water and extra food", "Warm and waterproof layers", "Map and compass", "Headlamp and spare batteries", "Sun protection", "First aid kit", "Fire starter", "Knife", "Whistle", "Emergency shelter"];
-const MOUNTAIN_ACTIVITIES: ActivityKey[] = ["hiking", "backpacking", "snowshoe", "scrambling", "climbing"];
+const ESSENTIALS = ["Water and extra food", "Warm and waterproof layers", "Map and compass", "Headlamp and spare batteries", "Sun protection", "First aid kit", "Fire starter", "Knife", "Whistle", "Emergency shelter"];
 
 /** The packing list an event shows when its leader includes the essentials. */
-export const essentialsFor = (activity: ActivityKey) =>
-  MOUNTAIN_ACTIVITIES.includes(activity) ? { name: "The 13 essentials", items: THIRTEEN_ESSENTIALS } : { name: "The essentials", items: BASIC_ESSENTIALS };
+export const essentials = { name: "The essentials", items: ESSENTIALS };
 
 /** What someone may post. Meetings are for officers; social and service for anyone who leads trips, and officers. */
 export function activitiesFor(m: { leads: ActivityKey[]; officerTitle: string | null; headsGroups: GroupKey[] }): ActivityKey[] {

@@ -22,8 +22,8 @@ Targets: feature complete January 20, live January 30.
 
 ## 2. Decides how we build
 
-6. Should we rebuild the front end in Go with Datastar, or keep my prototype's code? I'm open to either. We didn't discuss it on the call.
-   - Answer:
+6. ~~Should we rebuild the front end in Go with Datastar, or keep my prototype's code?~~ **Decided: Go and Datastar.**
+   - Answer: the real site uses Go and Datastar, and my prototype stays a separate demo (December 27).
 7. Is Salesforce's standard API enough, or will we need our own web service endpoints in Apex (Salesforce's programming language)?
    - So far: the plan is API calls to the existing Salesforce data.
    - Answer:
@@ -33,7 +33,7 @@ Targets: feature complete January 20, live January 30.
 9. How does a contact record (from DonorBox) connect to the user record someone sees when signed in?
    - So far: both exist, and you haven't dug into why.
    - Answer:
-10. Where should the new front end be hosted, and should its code live in the club's GitHub organization?
+10. Where should the new front end be hosted? I plan to work on it in the club's GitHub organization.
     - Answer:
 11. When you commit code, should it deploy to the live site? Vercel's free plan can block that on a private repository. The choices are a paid plan, a public repository, or only I commit to the live version.
     - Answer:

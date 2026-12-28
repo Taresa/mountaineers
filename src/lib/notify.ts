@@ -1,4 +1,5 @@
 // In-app notices, with a phone or desktop alert when OneSignal is set up.
+import { APP_NAME } from "./brand";
 import { and, eq, inArray, isNotNull, lt } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { ClubEvent } from "@/db/schema";
@@ -17,7 +18,7 @@ export async function notify(memberIds: (number | null | undefined)[], actorId: 
     await db.delete(notifications).where(and(eq(notifications.seeded, false), lt(notifications.createdAt, Date.now() - 86_400_000)));
     await db.insert(notifications).values(to.map((memberId) => ({ memberId, body, path, createdAt: Date.now() })));
     // Fixed wording: anyone on the demo can type an event title, and alerts leave the app.
-    await push(to, "Spokane Mountaineers", "You have a new notification.", "/notifications");
+    await push(to, APP_NAME, "You have a new notification.", "/notifications");
   } catch (e) {
     console.error(`Notice not saved: ${e instanceof Error ? e.message : "unknown error"}`);
   }

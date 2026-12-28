@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Resources", description: "About the club: its mission, the Chalet, leadership and useful links." };
+export const metadata: Metadata = { title: "Resources", description: "About the club: its mission, the cabin, leadership and useful links." };
 
 const ITEMS: [string, string, string][] = [
   ["/resources/leadership", "Club leadership", "Officers, the Board, committees and group leaders."],
   ["/resources/mission", "Our mission", "What the club is for."],
   ["/resources/benefits", "Member benefits", "What joining gets you."],
-  ["/resources/newsletter", "Kinnikinnick", "Newsletters. Members only."],
-  ["/resources/chalet", "Our Chalet", "Booking, parking and rules."],
+  ["/resources/newsletter", "Trail Log", "Newsletters. Members only."],
+  ["/resources/cabin", "Our cabin", "Booking, parking and rules."],
   ["/resources/documents", "Member resources", "Documents, forms and policies. Members only."],
   ["/resources/discounts", "Member discounts", "Offers from local businesses. Members only."],
-  ["/resources/history", "History", "Since 1915."],
+  ["/resources/history", "History", "How the club began."],
   ["/resources/logo-gear", "Club logo gear", "Custom apparel."],
   ["/resources/links", "Online resources", "Maps, public lands, avalanche forecasts and other organizations."],
-  ["/goals", "Big hairy audacious goals", "Where the club wants to be in five years. Members only."],
+  ["/goals", "Five-year goals", "Where the club wants to be in five years. Members only."],
 ];
 
 export default function Resources() {

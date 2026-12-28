@@ -1,36 +1,36 @@
 @import "tailwindcss";
 
-/* Green Ring: the club badge's forest green, sun yellow for the one thing to press, and sky behind the peaks. */
+/* Deep lake blue, apricot for the one thing to press, and sky behind the peaks. */
 @theme inline {
-  --font-sans: var(--font-lato);
-  --font-display: var(--font-lato);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-body);
 
-  --color-canvas: #f7f9f6;
+  --color-canvas: #f6f8fa;
   --color-surface: #ffffff;
-  --color-sunken: #e9efe9;
-  --color-ink: #12251a;
-  --color-ink-soft: #34493b;
-  --color-muted: #54695a;
-  --color-line: #cfdcd1;
-  --color-line-strong: #a3b8a7;
-  --color-spruce: #0e5a24;
-  --color-spruce-deep: #093d18;
-  --color-brand: #0e5a24;
-  --color-brand-strong: #093d18;
-  --color-brand-soft: #ddeee0;
-  --color-glow: #ffd23f;
-  --color-glow-soft: #fff3c4;
-  --color-glow-ink: #6b4a00;
+  --color-sunken: #e8eef2;
+  --color-ink: #14232b;
+  --color-ink-soft: #374a55;
+  --color-muted: #566a75;
+  --color-line: #d0dbe2;
+  --color-line-strong: #a2b5c0;
+  --color-spruce: #155e75;
+  --color-spruce-deep: #0c3a4a;
+  --color-brand: #155e75;
+  --color-brand-strong: #0c3a4a;
+  --color-brand-soft: #dcedf3;
+  --color-glow: #ffb86b;
+  --color-glow-soft: #ffe8d1;
+  --color-glow-ink: #7a3e00;
   --color-ice: #dcebf5;
   --color-ice-ink: #1d4f70;
-  --color-sky: #cfeaf4;
+  --color-sky: #e3eef6;
   --radius-card: 0.5rem;
 }
 
-body { font-family: var(--font-lato), system-ui, sans-serif; }
-h1, h2, h3 { font-family: var(--font-lato), system-ui, sans-serif; letter-spacing: -0.015em; text-wrap: balance; }
+body { font-family: var(--font-body), system-ui, sans-serif; }
+h1, h2, h3 { font-family: var(--font-body), system-ui, sans-serif; letter-spacing: -0.015em; text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
-/* Yellow shows on the green bars, green everywhere else. */
+/* Apricot shows on the blue bars, blue everywhere else. */
 header :focus-visible { outline-color: var(--color-glow); }
 /* Headings that take focus after a step change are not controls, so they get no ring. */
 [tabindex="-1"]:focus-visible { outline: none; }
@@ -44,11 +44,11 @@ header :focus-visible { outline-color: var(--color-glow); }
 }
 @utility btn-primary {
   background-color: var(--color-glow); color: var(--color-ink);
-  &:hover:not(:disabled) { background-color: #ffdd6e; }
+  &:hover:not(:disabled) { background-color: #ffcb94; }
 }
 @utility btn-glow {
   background-color: var(--color-glow); color: var(--color-spruce-deep);
-  &:hover:not(:disabled) { background-color: #ffdd6e; }
+  &:hover:not(:disabled) { background-color: #ffcb94; }
 }
 @utility btn-outline {
   border-color: var(--color-line-strong); background-color: var(--color-surface); color: var(--color-ink);
@@ -75,11 +75,11 @@ header :focus-visible { outline-color: var(--color-glow); }
   &:has(:focus-visible) { outline: 3px solid var(--color-brand); outline-offset: 2px; }
 }
 
-/* The home page greeting: sky with the three green ridges along the bottom. */
+/* The home page greeting: sky with the three blue ridges along the bottom. */
 .peaks { background: var(--color-sky) url("/peaks.svg") bottom / 100% 9rem no-repeat; }
 
 dialog.sheet {
   width: 100%; max-width: 100%; max-height: 88dvh; margin: auto 0 0; padding: 0; border: 0; border-radius: 1.25rem 1.25rem 0 0; background: var(--color-surface); color: inherit;
-  &::backdrop { background: rgb(9 61 24 / 0.55); }
+  &::backdrop { background: rgb(12 58 74 / 0.55); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

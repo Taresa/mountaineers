@@ -35,7 +35,7 @@ export default async function Leadership() {
         </section>
       ))}
       <h2 className="mt-8 text-2xl font-bold">Elections and governance</h2>
-      <p className="mt-2 max-w-prose">A Board and four officers govern the club. The President and Vice President serve one year, the others two. Voting is online once a year, results are announced at the annual meeting on the first Monday in October, and any current member can be nominated.</p>
+      <p className="mt-2 max-w-prose">A Board and four officers govern the club. The President and Vice President serve one year, the others two. Voting is online once a year, results are announced at the annual meeting each autumn, and any current member can be nominated.</p>
     </div>
   );
 }

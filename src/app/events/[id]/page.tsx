@@ -10,7 +10,7 @@ import { Person } from "@/components/person";
 import { Space } from "@/components/space";
 import { FollowButton } from "@/components/follow-buttons";
 import { followers } from "@/lib/notify";
-import { ACTIVITIES, activitiesFor, essentialsFor, GROUPS, isLeading, KINDS, levelWarning } from "@/lib/activities";
+import { ACTIVITIES, activitiesFor, essentials, GROUPS, isLeading, KINDS, levelWarning } from "@/lib/activities";
 import { formatDay, formatLongDay, formatTime, hasNoTime, pacificParts, startTime } from "@/lib/pacific";
 import { getEvent, getRoster, lastEmergencyContact, listMembers } from "@/lib/queries";
 import { spaceAccess } from "@/lib/spaces";
@@ -120,7 +120,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
     e.parking ? ["Parking", e.parking] : null,
     e.permit ? ["Permit", e.permit] : null,
   ].filter((f) => f !== null);
-  const gear = [e.gear.length ? { name: "For this event", items: e.gear } : null, e.essentials ? essentialsFor(e.activity) : null].filter((g) => g !== null);
+  const gear = [e.gear.length ? { name: "For this event", items: e.gear } : null, e.essentials ? essentials : null].filter((g) => g !== null);
 
   return (
     <>

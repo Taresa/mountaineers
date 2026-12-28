@@ -58,7 +58,7 @@ export function JoinForm({ today }: { today: string }) {
     <div><label className="flex cursor-pointer items-start gap-2.5"><input {...props(k)} type="checkbox" checked={a[k]} onChange={(e) => set({ [k]: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-brand" /><span>{label}</span></label>{err(k)}</div>
   );
   const cat = a.category;
-  const proof = cat === "student" ? "I have a current college ID." : cat === "military" ? "I have an active military ID." : cat === "associate" ? "I live 90 miles or more from Spokane." : null;
+  const proof = cat === "student" ? "I have a current college ID." : cat === "military" ? "I have an active military ID." : cat === "associate" ? "I live 90 miles or more from town." : null;
   const list = (points: readonly string[]) => <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">{points.map((p) => <li key={p}>{p}</li>)}</ul>;
   const total = totalCents(a);
 

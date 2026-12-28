@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkContent } from "./editable";
 
-const page = (href: string) => ({ title: "Our Chalet", intro: "A cabin.", sections: [{ heading: "", text: [], list: [], links: [{ label: "Link", href }] }] });
+const page = (href: string) => ({ title: "Our cabin", intro: "A cabin.", sections: [{ heading: "", text: [], list: [], links: [{ label: "Link", href }] }] });
 
 test("links can point at this site or a secure address", () => {
   for (const href of ["/schools", "https://example.com/a"]) assert.ok(checkContent("page", page(href)).ok, href);

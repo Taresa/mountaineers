@@ -49,7 +49,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
         {!isAutomatic(group) && <JoinButton group={group} joined={joined.includes(group)} name={GROUPS[group]} />}
       </div>
       <p className="mt-3 max-w-prose text-lg">{GROUP_ABOUT[group]}</p>
-      {group === "chalet" && <p className="mt-2"><Link href="/resources/chalet" className="font-semibold text-brand-strong underline">About the chalet and staying there</Link></p>}
+      {group === "chalet" && <p className="mt-2"><Link href="/resources/cabin" className="font-semibold text-brand-strong underline">About the cabin and staying there</Link></p>}
       <p className="mt-2 text-ink-soft">{heads.length ? "Led by " : "No group leader yet."}{heads.map((m, i) => <span key={m.id}>{i > 0 && ", "}<Person member={m} /></span>)}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {activities.map((a) => <FollowButton key={a} kind="activity" target={a} on={followed.has(a)} label={ACTIVITIES[a].label.toLowerCase()} />)}

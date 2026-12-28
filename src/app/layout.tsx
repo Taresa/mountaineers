@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lato } from "next/font/google";
+import { Nunito_Sans } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AiStatus } from "@/components/ai-status";
@@ -15,11 +15,11 @@ import { canLead, getViewer, isOfficer } from "@/lib/viewer";
 import { and, eq } from "drizzle-orm";
 import "./globals.css";
 
-const lato = Lato({ variable: "--font-lato", subsets: ["latin"], weight: ["400", "700", "900"] });
+const body = Nunito_Sans({ variable: "--font-body", subsets: ["latin"], weight: ["400", "700", "800"] });
 
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
-  description: "Trips, sign-ups and membership for the Spokane Mountaineers. A test version with made-up people and events.",
+  description: "Trips, sign-ups and membership for an outdoor club. A demo with made-up people and events.",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   links.push({ href: "/help", label: "Help" });
   links.push(m ? { href: "/profile", label: "Profile" } : { href: "/join", label: "Join" });
   return (
-    <html lang="en" className={`${lato.variable} h-full antialiased`}>
+    <html lang="en" className={`${body.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:p-3">Skip to content</a>
         <header>
@@ -46,8 +46,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <div className="bg-spruce text-white">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 md:gap-x-8 md:gap-y-1 sm:px-6">
               <Link href="/" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 font-display text-lg leading-tight font-black tracking-tight sm:text-2xl md:flex-none">
-                {/* Stands in for the club badge until we have the logo file. */}
-                <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full border-4 border-glow bg-white text-[0.625rem] font-bold tracking-normal text-spruce">logo</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/icon.svg" alt="" width={44} height={44} className="size-11 shrink-0" />
                 {APP_NAME}
               </Link>
               <MainNav links={links} />
@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </header>
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
         <footer className="border-t border-line bg-surface">
-          <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">A test version, not yet the club&apos;s official site. The people, events, distances and conditions are made up, so don&apos;t use them to plan a real trip.</p>
+          <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted sm:px-6">A demo for an invented club. The people, events, distances and conditions are made up, so don&apos;t use them to plan a real trip.</p>
         </footer>
       </body>
     </html>

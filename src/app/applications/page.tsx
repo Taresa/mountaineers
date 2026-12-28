@@ -13,7 +13,7 @@ function toCheck(a: Application): string | null {
   if (a.category === "student") return "Ask to see a current college ID.";
   if (a.category === "military") return "Ask to see an active military ID.";
   if (a.category === "household") return `Check that ${a.householdMember} is a current member at the same address.`;
-  if (a.category === "associate") return `Check that ${a.city}, ${a.state.toUpperCase()} is 90 miles or more from Spokane.`;
+  if (a.category === "associate") return `Check that ${a.city}, ${a.state.toUpperCase()} is 90 miles or more from town.`;
   if (a.category === "junior") return `Confirm permission with ${a.guardianName}.`;
   return null;
 }

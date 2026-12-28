@@ -2,9 +2,9 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-24. A member can add one guest, who signs their own waiver from a private link.
+**Last updated:** 2026-12-27. This app is now a demo only, under an invented club name, with no link to a real renewal page. The real site is built separately.
 
-**Target:** January 20, 2027, as a branded version tested with made-up member data. See the [roadmap](ROADMAP.md).
+**Scope:** this records how the demo differs. It isn't the plan for the real site, which is built in the Spokane Mountaineers GitHub organization.
 
 **Status:** ✅ Met · 🟡 Partly · ❌ Missing · ⏸️ Left out on purpose · ➡️ In the [roadmap](ROADMAP.md)
 
@@ -15,27 +15,27 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Topic | Requirements | App today |
 |---|---|---|
 | System of record | Salesforce keeps members, memberships, events, schools, approvals and cases. Only the website is replaced. | Its own database with sample data. **Open decision.** |
-| Payment | DonorBox | None in the app. The profile links to the club's real DonorBox renewal page. |
-| Content and look | The club's real content and its Alpine Field Guide look | Mostly invented content. Group descriptions are rewritten from the club's public Activity Groups page. The club's name and a Green Ring look, not Alpine Field Guide. No club logo yet. Board approval to use the name, logo, wording and photos is still needed. |
-| Sign-in | Real accounts | A role switcher. Google, Microsoft and emailed-link sign-in planned before Jan 20. |
+| Payment | DonorBox | None in the app. |
+| Content and look | The club's real content and its Alpine Field Guide look | Invented content, name, mark and colors. Not the club's brand or Alpine Field Guide. |
+| Sign-in | Real accounts | A role switcher. Google, Microsoft and emailed-link sign-in planned for the real site. |
 
 ## Public pages
 
 | Requirement | Status | Difference |
 |---|---|---|
-| Content pages that non-technical staff can edit | 🟡 ➡️ | Officers can edit the resource pages that share one layout (mission, benefits, Chalet, history and others) with version history. Home, leadership, documents, links and goals are still edited in code. No 100 years, privacy, wildfire relief or Slack pages (planned before Jan 20). No image library. |
+| Content pages that non-technical staff can edit | 🟡 ➡️ | Officers can edit the resource pages that share one layout (mission, benefits, cabin, history and others) with version history. Home, leadership, documents, links and goals are still edited in code. No 100 years, privacy, wildfire relief or Slack pages (planned for the real site). No image library. |
 | School pages built from records, with sections, apply link, active status | 🟡 | Officers can edit fields and sections. No apply link or active/inactive setting. |
 | Leadership page built from the live roster | ❌ ➡️ | A fixed, invented list |
 | Public events showing only approved public fields | ✅ | A members-only event shows visitors nothing about it, including in link previews |
 | Search titles and descriptions for every page | 🟡 | Public pages have their own, and member pages are marked not to be listed. No sitemap yet. |
-| Old `/s/...` addresses redirect | ❌ ➡️ | Needed when this replaces the real site, after Jan 20 |
+| Old `/s/...` addresses redirect | ❌ ➡️ | Needed when this replaces the real site, not in this demo |
 
 ## Accounts and sign-in
 
 | Requirement | Status | Difference |
 |---|---|---|
 | One login per Salesforce Contact | ❌ | No logins, no Salesforce |
-| Google or Microsoft sign-in, with a password or emailed link | ❌ ➡️ | Planned before Jan 20: Google, Microsoft or an emailed link. No passwords. |
+| Google or Microsoft sign-in, with a password or emailed link | ❌ ➡️ | Planned for the real site: Google, Microsoft or an emailed link. No passwords. |
 | Access ends when a membership lapses | ❌ ➡️ | A renewal date is shown but not enforced |
 | Accept terms at first sign-in | 🟡 ➡️ | Accepted on the membership form only. Planned with sign-in. |
 | Join through DonorBox | ❌ ➡️ | An application form that officers review, with no payment |
@@ -68,7 +68,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Requirement | Status | Difference |
 |---|---|---|
 | Update contact details and profile | 🟡 ➡️ | Profile and emergency contact. No email, phone or address.  Profile picture added. |
-| Membership status, expiry and a renew link | ✅ | Current or lapsed, the date, and a link to the club's DonorBox page. A renewal there doesn't update the app. |
+| Membership status, expiry and a renew link | 🟡 | Current or lapsed, and the date. No renew link. |
 | Member documents, resources, discounts | ✅ | Sample text |
 | Activity feed and notifications | 🟡 | A notifications list. No combined feed. |
 
@@ -76,7 +76,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 
 | Requirement | Status | Difference |
 |---|---|---|
-| Help center with step-by-step articles | ✅ | Ten articles about this app, plus answers that cite them. The AI answers have not been run against a real model. |
+| Help center with step-by-step articles | ✅ | Eleven articles about this app, plus answers that cite them. The AI answers were tested against real models on December 24. |
 | Support requests with attachments, replies and email | ⏸️ | Salesforce or email already handles cases |
 
 ## Editor and admin tools
@@ -98,7 +98,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Same visibility rules as Salesforce | 🟡 | Checked on the server, but anyone can switch roles. Not compared with Salesforce. |
 | Audit trail for edits and approvals | ❌ ➡️ | Page versions record who saved, for a day |
 | Stays within Salesforce API limits | ❌ | No Salesforce connection |
-| Works on phones, accessible, club's look | 🟡 ➡️ | No sideways scrolling at phone width on the pages checked. No accessibility audit. Green Ring look. |
+| Works on phones, accessible, club's look | 🟡 ➡️ | No sideways scrolling at phone width on the pages checked. No accessibility audit. The demo's own look, not the club's. |
 | Reproducible builds and a staging site on the Salesforce sandbox | 🟡 | Locked package versions. No staging or sandbox. |
 | Two or three volunteers can maintain it | ✅ | Setup and deploy are documented. Untested with volunteers. |
 

@@ -1,6 +1,12 @@
 # Roadmap
 
-Updated 2026-12-24, after the December 23 call with Jason Adams.
+Updated 2026-12-27.
+
+## Decision, December 27
+
+**This app stays a demo prototype. The real member site is built in the Spokane Mountaineers GitHub organization.** This app is not converted or connected to Salesforce. It keeps made-up data, the role switcher and its own invented name.
+
+The dates, decisions, questions and weekly plan below describe the real site. They were written on December 24, when this app was still a candidate for it, and are kept here until they move to the club's repositories. "After launch" doubles as a list of ideas for the demo.
 
 **Targets:** infrastructure in place and feature complete on **Wednesday, January 20, 2027**; live for members on **Saturday, January 30**, when the club wants to cancel its Salesforce member licenses. How the app compares with the requirements is in [REQUIREMENTS-GAP.md](REQUIREMENTS-GAP.md). Section numbers refer to [SPEC.md](SPEC.md). The technical plan is in [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md), and open questions are in [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md).
 
@@ -8,10 +14,11 @@ Updated 2026-12-24, after the December 23 call with Jason Adams.
 
 - **Salesforce stays as the database.** It is free to the club as a nonprofit. A new front end calls it, so there is no big data migration.
 - **What we replace is the paid member sign-in**, about $16,000 a year.
-- **Brand:** the club's [style guide](https://docs.spokanemountaineers.org/brand/style-guide/).
+- **Brand:** the club's [style guide](https://docs.spokanemountaineers.org/brand/style-guide/), for the real site. This demo has its own invented brand.
 - **A proof of concept is built against Salesforce staging** (the test copy).
 - **Taresa is product manager for Website 2.0:** user acceptance testing and feedback from each role. Testers come from the Website Testing and Feedback activity group.
 - **Every change comes with documentation.**
+- **The real site uses Go and Datastar** (December 27).
 
 ## Not decided
 
@@ -19,13 +26,12 @@ Updated 2026-12-24, after the December 23 call with Jason Adams.
 |---|---|---|
 | Do calls from our own front end still use paid logins? | If they do, the plan saves nothing | Dec 30 |
 | Is January 30 the last day to cancel, and what is the shortest renewal if we miss it? | Sets the real deadline and the fallback. January 30 is a Saturday. | Dec 30 |
-| Rebuild in Go and Datastar, or keep this app's code? | Decides most of the work to January 20 | Jan 3 |
 | Sign-in: Google, Microsoft, emailed link, or our own accounts? | Accounts take time to set up | Jan 3 |
 
 ## Two apps
 
-- **This prototype** stays on made-up data, keeps the role switcher and remains a portfolio piece.
-- **The member site** signs people in for real and reads Salesforce.
+- **This prototype** (this repository) stays on made-up data, keeps the role switcher and remains a portfolio piece.
+- **The member site** (the club's repositories) signs people in for real and reads Salesforce.
 
 **Never connect this prototype to Salesforce.** Anyone can switch roles in it, and staging may hold copies of real member records.
 
@@ -34,7 +40,7 @@ Updated 2026-12-24, after the December 23 call with Jason Adams.
 | When | Work | Done when |
 |---|---|---|
 | Dec 24–30 | Staging access, send questions, find out about billable logins | Both Dec 30 answers are in |
-| Dec 31–Jan 3 | Proof of concept: sign in, list events from staging, write one sign-up back | Build path chosen |
+| Dec 31–Jan 3 | Proof of concept in Go and Datastar: sign in, list events from staging, write one sign-up back | It runs against staging |
 | Jan 4–10 | Real sign-in, matching each person to their contact record, access rules | Each role tested |
 | **Jan 11** | **Jason's Website 2.0 session for members** | A demo is ready |
 | Jan 11–17 | Events, sign-ups, waitlist, waivers, approvals, the pages members use today | The club can run a trip end to end |
@@ -106,7 +112,7 @@ A suggested order, with no dates.
 ### 4. Grow the community
 - Feedback (4.18), trip reports and GPX export (4.20), share previews and QR codes (4.17).
 - Committee spaces, polls and likes, editable goals and volunteer follow-up.
-- Gear swap (4.10), gear lists (4.14), library loans, Chalet booking.
+- Gear swap (4.10), gear lists (4.14), library loans, cabin booking.
 - Scanned historic newsletters made searchable.
 - Partner events checked on a schedule and updated when they change.
 - More AI help (4.11, see [AI.md](AI.md)) and the remaining role badges (4.13).

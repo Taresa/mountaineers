@@ -169,7 +169,7 @@ A group leader can approve events they posted themselves.
 | Remove someone else's group message or file | No | No | In their group | Yes |
 | Edit school and club pages, restore versions | No | No | No | Yes |
 
-There are nine groups, one per approval route: Hiking, Climbing, Mountain biking, Road biking, Paddling, Skiing, Conservation, Chalet and Clubwide. Every member is in Conservation. Groups other than Hiking and Clubwide have group leaders in the sample data, but the role switcher can't act as them, so their new events stay waiting.
+There are nine groups, one per approval route: Hiking, Climbing, Mountain biking, Road biking, Paddling, Skiing, Conservation, Cabin and Clubwide. Every member is in Conservation. Groups other than Hiking and Clubwide have group leaders in the sample data, but the role switcher can't act as them, so their new events stay waiting.
 
 ## Where the rules live
 

@@ -2,34 +2,28 @@
 
 Updated 2026-12-24, after the December 23 call with Jason Adams. A plan, not a record of work: none of it is built or tried.
 
+**Decided December 27:** the real Spokane Mountaineers site uses **Go and Datastar**, and is built in the club's GitHub organization. This app stays a demo and won't be converted.
+
 **Targets:** infrastructure in place and feature complete on **Wednesday, January 20, 2027**; live for members on **Saturday, January 30**. Dates and work by week are in [ROADMAP.md](ROADMAP.md).
 
 ## 1. Summary
 
 - **Salesforce stays as the database.** The new front end reads and writes it through the API. Fast-changing app data stays in the app's own database (section 4).
 - **The saving comes from replacing member sign-in**, about $16,000 a year in licenses. The platform and 10 admin licenses are free to the club.
-- **Go is not settled.** It didn't come up on the call. Section 2 compares it with keeping this app's code.
+- **The front end is Go and Datastar.** That means rewriting the pages and rules; this app is a reference for how they behave.
 - **One thing could stop the plan:** if calls from our front end still count as paid logins, it saves nothing. Jason is looking into it.
 - **The dates are very tight.** About four weeks to feature complete, over the holidays.
 
-## 2. Two ways to build it
+## 2. Stack
 
-| | Rebuild in Go and Datastar | Keep this app (Next.js) |
-|---|---|---|
-| Work | All 31 pages and the rules, rewritten | Swap the data layer for Salesforce and add real sign-in |
-| Meets January 20 | Doubtful | More likely |
-| Requirements document | Matches its Go and Nix choices | Departs from them |
-| Who can maintain it | Depends on who knows Go | Depends on who knows TypeScript |
-| Portfolio app and real site | Two codebases | Parts carry across |
-
-**Suggestion:** keep this app's code to launch, unless Jason wants Go. Sections 3 to 7 apply either way, except where they name Go.
+Go serves the HTML and Datastar updates the page, which matches the Go and Nix choices in the requirements document. The cost is a rewrite of all 31 pages and their rules, so January 20 is doubtful. Decide early what can wait.
 
 ## 3. Target setup
 
 | Part | Choice | Notes |
 |---|---|---|
-| Server | Go serving HTML, or Next.js | See section 2 |
-| Page updates (Go only) | [Datastar](https://github.com/starfederation/datastar-go) | The server sends page changes to the browser over server-sent events (a one-way live stream). Pin a release on day one. |
+| Server | Go serving HTML | |
+| Page updates | [Datastar](https://github.com/starfederation/datastar-go) | The server sends page changes to the browser over server-sent events (a one-way live stream). Pin a release on day one. |
 | Records | Salesforce REST API | Signs in as a dedicated integration user with no screen access, using the [client credentials flow](https://developer.salesforce.com/docs/platform/api-rest/guide/intro-oauth-and-connected-apps.html) through an External Client App |
 | App data | PostgreSQL or SQLite (Turso can stay), or Salesforce custom objects | Chat, notifications, follows, page versions, sessions, cache |
 | Files | Object storage, or Salesforce Files | Today they sit in the app database and clear after a day |
@@ -40,7 +34,7 @@ Updated 2026-12-24, after the December 23 call with Jason Adams. A plan, not a r
 
 The server owns every access rule. The integration user can see far more than any one member, so each request must be filtered for the signed-in person.
 
-### If rebuilding in Go
+### Go notes
 
 | Carries over | Rewritten |
 |---|---|

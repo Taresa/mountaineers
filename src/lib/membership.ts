@@ -1,6 +1,6 @@
 /**
  * Membership application rules. The form and the server both call validateApplication, so a rule can't be
- * enforced in one place and forgotten in the other. Fees and categories follow the club's paper form.
+ * enforced in one place and forgotten in the other. Fees and categories are sample values.
  */
 export const CATEGORIES = {
   regular: { label: "Regular", dues: 50, rule: "Adults 18 and older" },
@@ -8,7 +8,7 @@ export const CATEGORIES = {
   military: { label: "Active military", dues: 35, rule: "With an active military ID" },
   senior: { label: "Senior", dues: 35, rule: "67 or older" },
   junior: { label: "Junior", dues: 25, rule: "Ages 15 to 17, with a parent or guardian" },
-  associate: { label: "Associate", dues: 35, rule: "Living 90 miles or more from Spokane" },
+  associate: { label: "Associate", dues: 35, rule: "Living 90 miles or more from town" },
   household: { label: "Additional household member", dues: 25, rule: "Same address as a current member" },
 } as const;
 export type CategoryKey = keyof typeof CATEGORIES;
@@ -20,7 +20,7 @@ export const INTERESTS = {
   "On wheels and water": ["Road biking", "Mountain biking", "Canoeing and kayaking", "Rafting"],
   "On skis": ["Downhill skiing", "Backcountry skiing", "Cross-country skiing"],
   Together: ["Social events", "Summer outing", "Annual banquet", "Schools and clinics", "Family activities", "Photography"],
-  "Helping out": ["Conservation", "Trail building", "Trip planning", "Hosting at the lodge", "Lodge upkeep", "Newsletter", "Website", "Membership", "Club leadership"],
+  "Helping out": ["Conservation", "Trail building", "Trip planning", "Hosting at the cabin", "Cabin upkeep", "Newsletter", "Website", "Membership", "Club leadership"],
 } as const;
 export const ALL_INTERESTS: readonly string[] = Object.values(INTERESTS).flat();
 
@@ -144,9 +144,6 @@ export function validateApplication(a: Application, today: string): Errors {
   }
   return e;
 }
-
-/** The club's public renewal page. Payments happen there, not in this app. */
-export const RENEW_URL = "https://donorbox.org/spokane-mountaineers-membership";
 
 /** Membership runs through its renewal date. Both dates are "2027-01-31" in Pacific time. */
 export const membershipStatus = (renewsOn: string, today: string): "current" | "lapsed" => (renewsOn >= today ? "current" : "lapsed");

@@ -1,14 +1,14 @@
 # Putting the demo online (Turso and Vercel)
 
-Vercel runs the app. Its file system is read-only, so the database lives on Turso instead of in `local.db`. This app has its own repository (`Taresa/spokane-mountaineers`), database and Vercel project, separate from the Mountaineers and Save the Noms apps, so none of them can affect each other.
+Vercel runs the app. Its file system is read-only, so the database lives on Turso instead of in `local.db`. This app has its own repository (`Taresa/mountaineers`), database and Vercel project, separate from your other apps, so none of them can affect each other.
 
-It is already set up at https://spokane-mountaineers.vercel.app/. Steps 1 to 3 are only for setting it up again; for a schema or sample data change, see **Good to know**.
+It is already set up. Steps 1 to 3 are only for setting it up again; for a schema or sample data change, see **Good to know**.
 
 Signing in, and creating or pasting tokens, is for the account owner to do. Don't paste a token into chat, a commit or any file except `.env.turso`.
 
 ## 1. Create the database (Turso)
 
-1. Sign in at https://app.turso.tech and create a new, empty database named `spokane-mountaineers`. Don't copy another app's database (step 2 fills this one), and leave the others alone.
+1. Sign in at https://app.turso.tech and create a new, empty database named `trailhead-club`. Don't copy another app's database (step 2 fills this one), and leave the others alone.
 2. Pick a US East (Virginia) location if it's offered. New Vercel projects run there by default, so pages load faster.
 3. Open the new database. Copy its URL, which starts with `libsql://`.
 4. Create a token for this database with read and write access, and copy it.
@@ -29,13 +29,13 @@ Signing in, and creating or pasting tokens, is for the account owner to do. Don'
 
 The data comes from the files in your folder, not from GitHub. Load from the same version that is deployed, with no unfinished changes.
 
-The command stops if it finds another project's tables, so it won't wipe Save the Noms by mistake. It **can't** tell the Mountaineers database apart, because the tables look alike, so check the address. Don't put these values in `.env.local`, or `npm run dev` will use the live database.
+The command stops if it finds another project's tables, so it won't wipe an unrelated app by mistake. It **can't** tell apart a database from another copy of this app, because the tables look alike, so check the address. Don't put these values in `.env.local`, or `npm run dev` will use the live database.
 
 ## 3. Create the project (Vercel)
 
 Vercel publishes the `main` branch, so the app has to be merged there first.
 
-1. At https://vercel.com, choose **Add New**, then **Project**, and import `Taresa/spokane-mountaineers`. If it isn't listed, use the link there to adjust the GitHub app's permissions and give it access to this repository.
+1. At https://vercel.com, choose **Add New**, then **Project**, and import `Taresa/mountaineers`. If it isn't listed, use the link there to adjust the GitHub app's permissions and give it access to this repository.
 2. Vercel should detect Next.js. Leave the build settings alone. The project name becomes the web address.
 3. Add these environment variables before deploying:
 
@@ -77,4 +77,4 @@ On an iPhone, the site has to be added to the Home Screen before alerts work.
 - Anyone with the link can switch roles and change the data. Run `npm run db:reset:live` to put it back.
 - After this, every push to `main` redeploys the site.
 - The database is in US West. If pages feel slow, set the Vercel function region to match.
-- The site can be public while the repository stays private. `docs/` summarizes members-only club documents, so read the note in `HANDOFF.md` before making the repository public.
+- The repository is public, and `docs/` summarizes members-only club documents. See the content rules in `HANDOFF.md`.

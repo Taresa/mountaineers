@@ -4,7 +4,6 @@ export const LINK_GROUPS: { title: string; links: [string, string][] }[] = [
     ["USDA Forest Service regional series online maps", "https://experience.arcgis.com/experience/9ab8d03e2bec4d7fbfc27ba836e70aed/page/Regional-Series"],
     ["Idaho Panhandle Avalanche Center", "https://www.idahopanhandleavalanche.org/"], ["Northwest Avalanche Center", "https://nwac.us/"], ["Inland NW Routes", "https://www.inlandnwroutes.com/"],
   ] },
-  { title: "Club library", links: [["Library catalog on LibraryThing", "https://www.librarything.com/profile/SpokaneMountaineers"]] },
   { title: "Maps and trails", links: [
     ["USDA Forest Service regional series online maps", "https://experience.arcgis.com/experience/9ab8d03e2bec4d7fbfc27ba836e70aed/page/Regional-Series"],
     ["USGS topo maps", "https://ngmdb.usgs.gov/topoview/"], ["MyTopo", "https://mapstore.mytopo.com/"], ["AllTrails", "https://www.alltrails.com/"],

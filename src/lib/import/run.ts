@@ -7,7 +7,7 @@ import { fromTribe, robotsAllows, type Listing } from "./parse";
 import { SOURCES, type Source } from "./sources";
 
 // A generic name, with nothing personal in it.
-const AGENT = "MountaineersDemoBot/1.0";
+const AGENT = "TrailheadDemoBot/1.0";
 const AI_PAGES_PER_DAY = 40;
 export type SourceReport = { name: string; added: number; note: string };
 

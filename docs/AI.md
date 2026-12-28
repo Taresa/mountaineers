@@ -4,7 +4,7 @@ What AI does in this app today and what is planned. **AI assists and suggests. P
 
 ## Built
 
-All use Claude through the Anthropic SDK, and all are off unless `ANTHROPIC_API_KEY` is set (and `AI_MODE` isn't `sample`). All three were run against the real model between December 22 and 24, 2026, in test runs listed with their cost in [AI-SPEND.md](AI-SPEND.md).
+All use Claude through the Anthropic SDK, and all are off unless `ANTHROPIC_API_KEY` is set (and `AI_MODE` isn't `sample`). All three were run against the real model between December 22 and 24, 2026, in test runs listed with their cost in [AI-SPEND.md](AI-SPEND.md). [The README](../README.md#choosing-the-model-with-evidence) compares Haiku 5.5 with the Opus 5.6 default.
 
 | | Plain-language search | Reading partner event pages |
 |---|---|---|
@@ -45,7 +45,7 @@ None of these is built. Section numbers refer to [SPEC.md](SPEC.md), and phases 
 | Fit check (4.11) | Compare a member's qualifications with an event's level and explain gaps | Advice only. It warns and never blocks. | 4 |
 | Event drafting (4.11) | Draft a description, gear list and prerequisites from notes or a past event | The leader edits before submitting | 5 |
 | Suggested trips and weekly digest (4.11) | Point members to events matching their level, interests and availability | Members can tune it or turn it off | 5 |
-| Club Q&A (4.11) | Extend help answers to questions about bylaws, Chalet rules, school requirements and newsletters | Cites the documents, and says when it doesn't know | 5 |
+| Club Q&A (4.11) | Extend help answers to questions about bylaws, cabin rules, school requirements and newsletters | Cites the documents, and says when it doesn't know | 5 |
 | Feedback summary (4.18) | Summarize event feedback for leaders over time | Never reveals anonymous authors. Leaders can read the originals. | 5 |
 | Gear listing assistant (4.10) | Draft a swap listing from photos, suggest a price range, flag possibly recalled or expired safety gear | The seller confirms every field | 5 |
 

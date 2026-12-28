@@ -1,10 +1,12 @@
-# Handoff: Spokane Mountaineers (separate app, live)
+# Handoff: Trailhead Club demo (and the move to the club's repositories)
 
-Updated 2026-12-24. Repo https://github.com/Taresa/spokane-mountaineers (**private** when checked on 2026-12-22; see the content rules below). Live: https://spokane-mountaineers.vercel.app/, with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
+Updated 2026-12-27. Repo https://github.com/Taresa/mountaineers (**public** when checked on December 27; see the content rules below). Live: https://spokane-mountaineers.vercel.app/, with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
 
-This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, also public, live at https://mountaineers.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
+This app is separate from the original demo (https://github.com/Taresa/Mountaineers-old, live at https://mountaineers.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
 
 ## 0. Start here
+
+**Decided December 27: this app stays a demo prototype, and the real site is worked on in the Spokane Mountaineers GitHub organization.** Don't build the real site here. The Salesforce setup, meeting outcomes and open questions below belong to that work.
 
 **The working session with Jason Adams happened on December 23.** The user offered to be product manager for the club's "Website 2.0" (user testing, feedback from each role, the usual product work), and Jason welcomed it. The source is the meeting notes in the user's Granola ("Spokane Mountaineers website w/ Jason") and Jason's email.
 
@@ -14,7 +16,7 @@ This app is separate from Mountaineers (https://github.com/Taresa/mountaineers, 
 
 1. **Wait for Jason to resend the Salesforce verification email.** Click only the newest one, set a password, then connect staging (commands below).
 2. **Send Jason the open questions.** A Gmail draft, "Open questions from our December 23 call", is ready and not sent. It follows [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md), and its line 12 says the user isn't into staging yet, so change that line if access works first. The file marks question 12 as provided, meaning Jason sent the login.
-3. **Settle the build path with Jason** by January 3: rebuild in Go and Datastar, or keep this app. The call didn't cover it. The user told Jason by email they are open to either. The recommendation given: keep this app unless Jason wants Go, and if Go is tried, limit it to the proof of concept (sign in, list events from staging, save one sign-up). [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md) compares the two.
+3. **Start work in the club's repositories.** Begin with `agents/index.md` in `~/salesforce`. The real site uses **Go and Datastar** (decided December 27); [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md) has notes. The unsent Gmail draft still asks which to use, so update it to match question 6 before sending.
 
 **Set up on the user's computer (December 24)**
 
@@ -75,8 +77,6 @@ sf org login web --alias staging --instance-url https://spokanemountaineers--sta
 **GitHub issues:** 81 open. #80 and #81 are closed with notes. #34 is open (no sitemap, by the user's choice). #83 is open, asking Jason to confirm. #43, #46, #52, #55 and #59 are untouched; they were written for the Go and Salesforce rebuild, so ask before commenting or closing.
 
 **Before shipping, know that**
-- The renew link opens the club's **real** DonorBox page, which takes real money. The page says so.
-- Group descriptions add club text to the app before Board approval (see the content rules). Pages for individual groups on the club site need sign-in and were not read.
 - The calendar shows upcoming events only, so past days are empty.
 - The lapsed membership state has a unit test but was not seen in a browser.
 - **AI appears to be on at the live site.** On December 24 the officer partner page showed no "AI is off" notice. `docs/DEPLOY.md` still says `AI_MODE=sample`. If it is on, any visitor's use spends money, up to the daily limits in `docs/AI.md`. Confirm that's intended.
@@ -88,9 +88,9 @@ Another agent session has also edited, committed and pushed in this folder. Run 
 Next.js in this repo differs from older versions: read `AGENTS.md` and `node_modules/next/dist/docs/` before writing Next code.
 
 **User's decisions**
-- A portfolio prototype that may never be a real product. Free tiers.
+- A demo prototype for the portfolio, not the club's real site (confirmed December 27). Free tiers.
 - A role switcher instead of sign-in; Google sign-in if it becomes real. Sample data, invented people.
-- The app is called **Mountaineers** (`src/lib/brand.ts`), with its own wording and look.
+- The app is called **Trailhead Club** (`src/lib/brand.ts`), an invented club. The user asked on December 27 to remove the Spokane Mountaineers name and branding. This file, SPEC.md and QUESTIONS-FOR-JASON.md still name the club as records of the real project.
 - The header says when AI is off and points to the user's GitHub.
 - OneSignal for alerts, with no account needed to try the demo.
 - Demo content that people add is cleared after a day. **A production version must keep pictures, files and chat.**
@@ -126,7 +126,7 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 **Content rules**
 - The club's terms of use bar publishing site information (term 10) and using its content without written Board permission (term 17). Some app pages are rewritten from members-only pages. The user has been told and chose to publish.
 - **Do not copy real member names, messages or the member-only discount code into the repo.** Don't download files without permission, and work read-only on the club site.
-- Before making the repo public: `docs/SPEC.md` and this file summarize members-only documents, and this file now records club costs from the December 23 meeting. Remove them, including from git history, or get the Board's permission. The user raised going public with Jason, who wants a check for personal or protected information first; no decision yet.
+- **The repo is public.** `docs/SPEC.md` and this file summarize members-only documents, and this file records club costs from the December 23 meeting. Removing them, including from git history, or getting the Board's permission is still open. The user raised going public with Jason, who wants a check for personal or protected information first; no decision yet.
 - The club's own site links "Washington Environmental Council" to a Connecticut group (`wec-ct.org`). The app uses `wecprotects.org`, which is unverified.
 
 ## 1. Goal
