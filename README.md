@@ -23,10 +23,15 @@ There's no sign-in. A role switcher at the top of every page changes who you are
 - **Read the club's pages:** resources, leadership, member documents and five-year goals, where members can offer to help.
 - **Bring in partner events** as an officer. They link to the other organization and take no sign-ups here.
 - **Join an activity group** to post in its discussion, share files and search them by name.
-- **Follow an activity or an event**, then approve an event or sign up and watch Notifications.
+- **Follow an activity or an event**, then approve an event or sign up and watch the number on your picture.
 - **Ask the Help page** a question, like "how do I sign the waiver?"
 - **Edit a school or club page** as an officer, then restore an earlier version.
-- **Open your profile** to add a picture, see whether your membership is current and look back at school badges and past events.
+- **Open your profile** from your picture at the top, to add a photo, a display name or a phone number, and to hide anything you don't want others to see.
+- **Select any name** to open that person's profile. Visitors get only the name, photo and club roles of people they can already see.
+- **Share a phone number on an event** as a trip leader, for all members or only those with a spot. Owners see who asked for it.
+- **Search** the box at the top for pages, people and upcoming events.
+- **Renew a membership** from your picture. The demo adds a year and takes no payment.
+- **See ways to help** under Get involved, including offering a presentation at a meeting.
 - **Choose your notices,** including new events that match your profile. As an officer, mark a school as accepting applications or announce an election date.
 - **Apply for membership** as a visitor, then review the application as an officer. Rules for each membership type, fees and guardian signatures are checked in the browser and again on the server.
 

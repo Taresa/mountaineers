@@ -1,6 +1,6 @@
 # Handoff: Trailhead Club demo (and the move to the club's repositories)
 
-Updated 2026-12-27. Repo https://github.com/Taresa/mountaineers (**public**, and staying public; see the content rules below). Live: https://mountaineers.vercel.app/ (the old spokane-mountaineers address redirects there), with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
+Updated 2026-12-28. Repo https://github.com/Taresa/mountaineers (**public**, and staying public; see the content rules below). Live: https://mountaineers.vercel.app/ (the old spokane-mountaineers address redirects there), with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
 
 This app is separate from the original demo (https://github.com/Taresa/Mountaineers-old, live at https://mountaineers-old.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
 
@@ -99,6 +99,14 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 - Demo content that people add is cleared after a day. **A production version must keep pictures, files and chat.**
 - Whoever posts an activity can add pictures, and visitors see those (public events only). Visitors never upload. They chat only where the public can register.
 
+**Added December 28** (on `main`)
+- Get involved page, with an invitation to present at a meeting.
+- Profiles open from any name. Owners hide items, set a display name and a phone number, and leaving the directory makes a profile private. Visitors see name, photo and roles.
+- Header search for pages, people and upcoming events. Open to go is a tab on Events. My trips, Review, Applications, notifications, renewal and Open to go listings are behind the profile picture, which carries a count.
+- Phone numbers: hidden until asked for, optional on an event (all members or those with a spot), no lapsed or junior exposure, 10 people a day, and owners see who asked. A help popup says what a real site would still need.
+- Tested locally in the browser; on the live site mostly by requesting pages.
+- Issue drafts for the club's `member-site` (not filed) are in the private Claude doc "Feature comparison: demo site and spokanemountaineers.org".
+
 **What's built** (on `main`, including the changes above)
 - Events with filters, sign-ups, waitlist that leaders can reorder, approval-only trips, public viewing and guest registration. Members-only events are hidden from visitors.
 - Trip waivers: online, leaders' own, and paper check-off. Co-leaders. Group leaders approve events; officers manage group leaders.
@@ -123,8 +131,8 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 
 **How work ships**
 - Commit or push only when the user asks. A push to `main` deploys through Vercel.
-- **If `src/db/schema.ts` changed, don't push `main` until the live database has been reset.** The user runs `npm run db:reset:live` and types `RESET`; it erases live demo data. Check the new columns exist (read-only, never print `.env.turso` values) before merging.
-- `npm test` (76 tests), `npm run typecheck` and `npm run lint` passed on 2026-12-24; GitHub checks passed for `a86213a`.
+- **If `src/db/schema.ts` changed, don't push `main` until the live database matches.** Either the user runs `npm run db:reset:live` (erases live demo data), or, with the user's OK, add only the new columns or tables to the live database, which keeps the data (done three times on December 28). Never print `.env.turso` values.
+- `npm test` (87 tests), `npm run typecheck`, `npm run lint` and the build passed on 2026-12-28.
 
 **Content rules**
 - The club's terms of use bar publishing site information (term 10) and using its content without written Board permission (term 17). Some app pages are rewritten from members-only pages. The user has been told and chose to publish.

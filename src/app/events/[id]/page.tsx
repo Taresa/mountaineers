@@ -146,7 +146,9 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
         <span className="pill bg-sunken text-ink-soft">{e.openSignup ? "Open to the public" : e.isPublic ? "Public can view, members register" : "Members only"}</span>
       </div>
       <p className="mt-4">Led by <Person member={leader} />{coLeaders.map((m) => <span key={m.id}>, <Person member={m} /></span>)}</p>
-      {phoneOnEvent(me?.id, e, leader, new Date().getTime()) && <p className="mt-2"><RevealPhone key={e.id} of="event" id={e.id} label={`Show ${nameOf(leader).split(" ")[0]}'s phone number`} /></p>}
+      {phoneOnEvent(me?.id, e, leader, new Date().getTime(), true) && (phoneOnEvent(me?.id, e, leader, new Date().getTime(), leading || mine === "attending")
+        ? <p className="mt-2"><RevealPhone key={e.id} of="event" id={e.id} label={`Show ${nameOf(leader).split(" ")[0]}'s phone number`} /></p>
+        : <p className="mt-2 text-sm text-muted">{nameOf(leader).split(" ")[0]} shares a phone number with people who have a spot on this one.</p>)}
       {/* The sign-up box comes first so it is near the top on a phone. */}
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <aside className="space-y-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:self-start">

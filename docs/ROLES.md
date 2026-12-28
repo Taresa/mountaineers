@@ -4,13 +4,15 @@ What each role in the prototype can and can't do, as the code enforces it today.
 
 There's no sign-in. The role switcher at the top of each page sets who you are, and each role is one made-up person. Anyone can switch to any role, so these rules show how the app would behave but don't protect anything.
 
-| Role | Person | Leads | Heads | Menu |
-|---|---|---|---|---|
-| 👋 Visitor | not a member | | | Events, Join |
-| 🥾 Member | Robin Vale | | | Events, Open to go, Members, Profile |
-| 🧭 Trip leader | Marisol Quint | Hiking, snowshoeing, backpacking | | adds My trips |
-| 🛡️ Group leader | Theo Lindqvist | Hiking, scrambling | Hiking group (hiking, backpacking, snowshoeing, scrambling) | adds My trips, Review |
-| 🎖️ Officer | June Okafor, Secretary | Meetings, social, service | Clubwide group (social, service, meetings) | adds My trips, Review, Applications |
+| Role | Person | Leads | Heads | Main menu | Behind their picture |
+|---|---|---|---|---|---|
+| 👋 Visitor | not a member | | | Events, Schools, Get involved, Resources, Help, Join | none |
+| 🥾 Member | Robin Vale | | | adds Members, Groups; loses Join | Profile, Notifications, Renew, their Open to go listings |
+| 🧭 Trip leader | Marisol Quint | Hiking, snowshoeing, backpacking | | same as Member | adds My trips |
+| 🛡️ Group leader | Theo Lindqvist | Hiking, scrambling | Hiking group (hiking, backpacking, snowshoeing, scrambling) | same as Member | adds My trips, Review |
+| 🎖️ Officer | June Okafor, Secretary | Meetings, social, service | Clubwide group (social, service, meetings) | same as Member | adds My trips, Review, Applications |
+
+Open to go is a tab on the Events page.
 
 Trip leaders and group leaders can also host social and service events, and edit or cancel the ones they post.
 
@@ -192,3 +194,16 @@ There are nine groups, one per approval route: Hiking, Climbing, Mountain biking
 Whoever posted an event can add pictures while it waits for approval. Visitors who chat type a name, and see other members as "A member" unless they lead the event.
 
 In this demo, messages, files and goal offers that people add are cleared after a day. A real version would keep them. Partner events have no sign-ups; they link to the organization's page.
+
+## Profiles and phone numbers
+
+| Who | Sees on a profile |
+|---|---|
+| Visitor | Name, photo and club roles, only for people they already see by name |
+| Member | Photo, introduction, interests, badges and past events, unless hidden |
+| The owner | Everything, including their full name and who asked for their number |
+
+A person who left the member directory has a profile only they can see. A display name replaces the full name except on waivers, a trip leader's roster and applications.
+
+Phone numbers go only to members with a current membership, one request at a time, up to 10 people a day. Junior members' numbers are never shown to others. A leader can offer theirs on an event they posted, to all members or only those with a spot, until it ends.
+

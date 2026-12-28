@@ -1,3 +1,4 @@
+import { PhoneAsks } from "@/components/phone-asks";
 import { fullName, nameOf } from "@/lib/names";
 import type { Metadata } from "next";
 import { NotForYou } from "@/components/not-for-you";
@@ -37,6 +38,7 @@ export default async function Profile() {
         <p className="mt-1 text-ink-soft">Hide anything you don&apos;t want on your profile. Your name and club roles always show. You can also hide single badges and past events below.</p>
         <ul className="mt-2">{([["photo", "Photo"], ["phone", "Phone number"], ["bio", "Introduction"], ["interests", "What I enjoy"]] as const).map(([key, label]) => <li key={key} className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{label}</span><ShowToggle item={key} hidden={member.hiddenItems.includes(key)} what={key === "interests" ? "what I enjoy" : label.toLowerCase()} /></li>)}</ul>
       </section>
+      {member.phone && <PhoneAsks memberId={member.id} />}
       <Badges memberId={member.id} owner />
       <section aria-label="Membership" className="card mt-4 mb-6 p-4">
         <p className="flex flex-wrap items-center gap-2"><span className={`pill ${current ? "bg-brand-soft text-brand-strong" : "bg-glow-soft text-glow-ink"}`}>{current ? "Current" : "Lapsed"}</span>{current ? "Renews on" : "Expired on"} {day(member.renewsOn)}.</p>

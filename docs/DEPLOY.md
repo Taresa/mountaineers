@@ -73,7 +73,7 @@ On an iPhone, the site has to be added to the Home Screen before alerts work.
 
 ## Good to know
 
-- When `src/db/schema.ts` or the sample data changes, run `npm run db:reset:live` **right before** pushing to `main`, and push straight away. The new code needs the new tables and columns, and the old code can crash on the new data.
+- When `src/db/schema.ts` or the sample data changes, run `npm run db:reset:live` **right before** pushing to `main`, and push straight away. The new code needs the new tables and columns, and the old code can crash on the new data. If the change only adds columns or tables, adding just those to the live database keeps what people entered.
 - Anyone with the link can switch roles and change the data. Run `npm run db:reset:live` to put it back.
 - After this, every push to `main` redeploys the site.
 - The database is in US West. If pages feel slow, set the Vercel function region to match.

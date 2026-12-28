@@ -20,7 +20,7 @@ export default async function NewEvent({ searchParams }: PageProps<"/events/new"
   const source = await getEvent(Number(params.from));
   let draft: EventDraft = {
     title: "", activity: mine[0], kind: "day", level: "", startDate: "", startTime: "09:00", endDate: "", endTime: "14:00", area: "", location: "", miles: "", gainFt: "", capacity: "12",
-    mode: "open", isPublic: false, openSignup: false, description: "", parking: "", permit: "", essentials: true, gear: "", showPhone: false,
+    mode: "open", isPublic: false, openSignup: false, description: "", parking: "", permit: "", essentials: true, gear: "", showPhone: false, phoneSignupsOnly: false,
   };
   // Coming from an "open to go" call: start with its activity, date and time.
   const activity = mine.find((a) => a === params.activity);

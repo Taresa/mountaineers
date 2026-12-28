@@ -61,6 +61,8 @@ export const events = sqliteTable(
     isPublic: bool("is_public").notNull(),
   /** The poster chose to offer their phone number to members on this event. */
   showPhone: bool("show_phone").notNull().default(false),
+  /** ...and only to members who have a spot, or who lead it. */
+  phoneSignupsOnly: bool("phone_signups_only").notNull().default(false),
     /** Visitors can register as guests. Only ever true when isPublic is. */
     openSignup: bool("open_signup").notNull().default(false),
     description: text("description").notNull(),
@@ -259,4 +261,16 @@ export const schoolApplications = sqliteTable(
     submittedAt: ms("submitted_at").notNull(),
   },
   (t) => [uniqueIndex("school_applications_one").on(t.school, t.memberId)],
+);
+
+/** Who asked to see whose phone number. The owner can read it, and it caps how many one account can ask for. */
+export const phoneReveals = sqliteTable(
+  "phone_reveals",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    viewerId: integer("viewer_id").notNull().references(() => members.id),
+    ownerId: integer("owner_id").notNull().references(() => members.id),
+    at: ms("at").notNull(),
+  },
+  (t) => [index("phone_reveals_viewer").on(t.viewerId, t.at)],
 );

@@ -1,10 +1,10 @@
 "use server";
 
-import { phoneOnEvent, phoneOnProfile, validPhone } from "@/lib/phone";
+import { DAILY_REVEALS, overRevealLimit, phoneOnEvent, phoneOnProfile, validPhone } from "@/lib/phone";
 import { fullName, nameOf } from "@/lib/names";
 import { taggable } from "@/lib/taggable";
 import { taggedIds } from "@/lib/mentions";
-import { and, asc, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
+import { gt, and, asc, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -16,10 +16,10 @@ import { readWithRules } from "@/lib/ai/search-rules";
 import { readWithModel } from "@/lib/ai/search";
 import { sampleModeForced } from "@/lib/ai/sample-mode";
 import { toQuery } from "@/lib/filters";
-import { ALL_INTERESTS, CATEGORIES, totalCents, validateApplication, type Application, type CategoryKey, type Errors } from "@/lib/membership";
+import { membershipStatus, ALL_INTERESTS, CATEGORIES, totalCents, validateApplication, type Application, type CategoryKey, type Errors } from "@/lib/membership";
 import { canCall, leadersFor, OPENING_ACTIVITIES, SLOT_KEYS, slotKey, type Slot, type SlotKey, inSlot } from "@/lib/openings";
 import { addDays, formatDate, pacificParts, pacificToMs } from "@/lib/pacific";
-import { allMembers, getEvent, openSlots, upcomingEvents } from "@/lib/queries";
+import { getRoster, allMembers, getEvent, openSlots, upcomingEvents } from "@/lib/queries";
 import { isRole } from "@/lib/roles";
 import { checkWaiver, onPaper, type WaiverInput } from "@/lib/waiver";
 import { audience, followers, leadersOf, notify, unmuted, subscribers } from "@/lib/notify";
@@ -569,7 +569,7 @@ export async function saveEvent(_: EventFormState, form: FormData): Promise<Even
     let promoted: number[] = [];
     await db.transaction(async (tx) => {
       // Only the poster decides about their own number; someone else editing leaves the choice alone.
-      await tx.update(events).set({ ...values, status, ...(current.event.leaderId === me.id ? { showPhone: form.has("showPhone") } : {}) }).where(eq(events.id, editing));
+      await tx.update(events).set({ ...values, status, ...(current.event.leaderId === me.id ? { showPhone: form.has("showPhone"), phoneSignupsOnly: form.has("phoneSignupsOnly") } : {}) }).where(eq(events.id, editing));
       promoted = await fillFromWaitlist(tx, editing, values.capacity);
     });
     eventId = editing;
@@ -581,7 +581,7 @@ export async function saveEvent(_: EventFormState, form: FormData): Promise<Even
   } else {
     if (!activitiesFor(me).includes(d.activity)) return { errors: { activity: "You can't post this kind of event." }, message: "Check the highlighted fields." };
     const from = Number(form.get("duplicatedFrom")) || null;
-    const [row] = await db.insert(events).values({ ...values, showPhone: form.has("showPhone"), leaderId: me.id, status: "pending", duplicatedFrom: from }).returning({ id: events.id });
+    const [row] = await db.insert(events).values({ ...values, showPhone: form.has("showPhone"), phoneSignupsOnly: form.has("phoneSignupsOnly"), leaderId: me.id, status: "pending", duplicatedFrom: from }).returning({ id: events.id });
     eventId = row.id;
     await tellReviewers(d.activity, me.id, values.title, eventId);
   }
@@ -663,17 +663,30 @@ export async function setProfileItem(item: string, hide: boolean): Promise<Resul
 export type PhoneResult = { ok: true; phone: string } | { ok: false; error: string };
 const noPhone: PhoneResult = { ok: false, error: "That number isn't available." };
 
+/** The last checks before a number is sent: a current membership, the daily limit, and a note of who asked. */
+async function givePhone(viewer: { id: number; renewsOn: string }, ownerId: number, phone: string): Promise<PhoneResult> {
+  if (viewer.id === ownerId) return { ok: true, phone };
+  if (membershipStatus(viewer.renewsOn, today()) !== "current") return { ok: false, error: "Renew your membership to see phone numbers." };
+  const { phoneReveals } = schema;
+  const recent = (await db.select({ owner: phoneReveals.ownerId }).from(phoneReveals).where(and(eq(phoneReveals.viewerId, viewer.id), gt(phoneReveals.at, Date.now() - 86_400_000)))).map((r) => r.owner);
+  if (overRevealLimit(recent, ownerId)) return { ok: false, error: `You've asked for ${DAILY_REVEALS} numbers today. Try again tomorrow.` };
+  if (!recent.includes(ownerId)) await db.insert(phoneReveals).values({ viewerId: viewer.id, ownerId, at: Date.now() });
+  return { ok: true, phone };
+}
+
 export async function revealPhone(memberId: number): Promise<PhoneResult> {
   const { member } = await getViewer();
   if (!member || !id.safeParse(memberId).success) return noPhone;
   const [owner] = await db.select().from(members).where(eq(members.id, memberId));
-  return owner && phoneOnProfile(member.id, owner) ? { ok: true, phone: owner.phone } : noPhone;
+  return owner && phoneOnProfile(member.id, owner) ? givePhone(member, owner.id, owner.phone) : noPhone;
 }
 
 export async function revealEventPhone(eventId: number): Promise<PhoneResult> {
   const { member } = await getViewer();
   const row = member && id.safeParse(eventId).success ? await getEvent(eventId) : null;
-  return row && phoneOnEvent(member!.id, row.event, row.leader, Date.now()) ? { ok: true, phone: row.leader.phone } : noPhone;
+  if (!member || !row) return noPhone;
+  const onTrip = isLeading(member.id, row.event) || (await getRoster(eventId)).some((r) => r.member.id === member.id && r.reg.status === "attending");
+  return phoneOnEvent(member.id, row.event, row.leader, Date.now(), onTrip) ? givePhone(member, row.leader.id, row.leader.phone) : noPhone;
 }
 
 /* ---- Membership ---- */

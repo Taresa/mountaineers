@@ -214,7 +214,7 @@ for (let week = 1; week <= 16; week++) {
 }
 
 async function seed() {
-  for (const t of [schema.schoolApplications, schema.pageVersions, schema.notifications, schema.follows, schema.groupMembers, schema.aiCalls, schema.posts, schema.uploads, schema.goalVolunteers, schema.leaderCalls, schema.openings, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
+  for (const t of [schema.phoneReveals, schema.schoolApplications, schema.pageVersions, schema.notifications, schema.follows, schema.groupMembers, schema.aiCalls, schema.posts, schema.uploads, schema.goalVolunteers, schema.leaderCalls, schema.openings, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
   await db.insert(schema.members).values(members);
   await db.insert(schema.events).values([...events, ...history.map((h) => h.event)]);
   await db.insert(schema.registrations).values(registrations);
