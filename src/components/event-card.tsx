@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NameLink } from "./name-link";
 import { ACTIVITIES, GROUPS, KINDS, levelLabel, type KindKey } from "@/lib/activities";
 import type { EventRow } from "@/lib/filters";
 import { GROUP_COLORS } from "@/lib/group-colors";
@@ -31,7 +32,7 @@ export function EventCard({ event: e, status, showUnrated }: { event: EventRow; 
           </Link>
         </h3>
         <p className="mt-0.5 text-ink-soft">
-          {startTime(e)}{e.area && `, ${e.area}`}. {e.externalUrl ? "Listed by" : "Led by"} {e.leaderName}.
+          {startTime(e)}{e.area && `, ${e.area}`}. {e.externalUrl ? <>Listed by {e.leaderName}.</> : <>Led by <NameLink id={e.leaderId}>{e.leaderName}</NameLink>.</>}
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           <span className={`pill ${GROUP_COLORS[ACTIVITIES[e.activity].group].tint}`}>{GROUPS[ACTIVITIES[e.activity].group]}</span>

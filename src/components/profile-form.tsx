@@ -46,6 +46,7 @@ export function ProfileForm({ member }: { member: Pick<Member, "bio" | "emergenc
         <h2 className="text-xl font-bold">In the directory</h2>
         <label className="block font-semibold">Introduction<textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} rows={2} className="field mt-1 font-normal" /></label>
         <label className="flex items-center gap-2.5"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} className="size-5 accent-brand" />Leave me out of the member directory</label>
+        <p className="text-sm text-muted">People who click your name then see only your name, photo and club roles.</p>
       </section>
       <div className="flex flex-wrap items-center gap-3"><button type="submit" disabled={pending} className="btn btn-primary">{pending ? "Saving…" : "Save profile"}</button>{message}</div>
     </form>

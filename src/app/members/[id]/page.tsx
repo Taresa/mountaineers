@@ -7,27 +7,32 @@ import { NotForYou } from "@/components/not-for-you";
 import { PastEvents } from "@/components/past-events";
 import { Person, rolesOf } from "@/components/person";
 import { db, schema } from "@/db";
+import { hiddenItems, publicPeople } from "@/lib/profiles";
 import { getViewer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Member" };
 
-/** One person as other members see them. Never shows their emergency contact or renewal date. */
+/**
+ * One person as others see them. Never shows their emergency contact or renewal date.
+ * Visitors, and anyone looking up someone outside the directory, get the name, picture and club roles only.
+ */
 export default async function MemberPage({ params }: PageProps<"/members/[id]">) {
   const { member: viewer } = await getViewer();
-  if (!viewer) return <NotForYou who="Members" what="see member profiles" />;
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
+  if (!viewer && !(await publicPeople()).has(id)) return <NotForYou who="Members" what="see this profile" />;
   const member = await db.query.members.findFirst({ where: eq(schema.members.id, id) });
-  // Guests aren't members, and opting out of the directory hides the profile from everyone else.
-  if (!member || member.guestContact || (member.hidden && member.id !== viewer.id)) notFound();
+  if (!member || member.guestContact) notFound();
+  const hidden = (await hiddenItems()).get(member.id) ?? new Set<string>();
+  const full = !!viewer && (!member.hidden || member.id === viewer.id);
   return (
     <div className="max-w-3xl">
-      <h1 className="text-3xl"><Person member={{ ...member, id: undefined }} interests /></h1>
-      <div className="mt-4"><Avatar id={member.id} first={member.firstName} last={member.lastName} size="lg" /></div>
+      <h1 className="text-3xl"><Person member={{ ...member, id: undefined }} interests={full && !hidden.has("interests")} /></h1>
+      <div className="mt-4"><Avatar id={member.id} first={member.firstName} last={member.lastName} size="lg" asOthers /></div>
       {rolesOf(member).length > 0 && <p className="mt-3 font-medium text-ink-soft">{rolesOf(member).map((r) => r.label).join(". ")}</p>}
-      {member.bio && <p className="mt-2 text-ink-soft">{member.bio}</p>}
-      <Badges memberId={member.id} />
-      <PastEvents memberId={member.id} />
+      {full && member.bio && !hidden.has("bio") && <p className="mt-2 text-ink-soft">{member.bio}</p>}
+      {full && <><Badges memberId={member.id} /><PastEvents memberId={member.id} /></>}
+      {!viewer && <p className="mt-6 text-muted">Members see more of this profile.</p>}
     </div>
   );
 }

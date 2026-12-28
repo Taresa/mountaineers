@@ -640,6 +640,17 @@ export async function saveProfile(input: { bio: string; emergencyName: string; e
   return { ok: true, message: "Profile saved." };
 }
 
+export async function setProfileItem(item: string, hide: boolean): Promise<Result> {
+  const { member } = await getViewer();
+  if (!member) return fail("Visitors don't have a profile yet.");
+  const ok = z.string().regex(/^(photo|bio|interests|badge:[a-z0-9-]+|trip:-?\d+)$/).safeParse(item);
+  if (!ok.success) return fail("That can't be hidden.");
+  const rest = member.hiddenItems.filter((x) => x !== item);
+  await db.update(members).set({ hiddenItems: hide === true ? [...rest, item] : rest }).where(eq(members.id, member.id));
+  refresh();
+  return { ok: true };
+}
+
 /* ---- Membership ---- */
 
 const str = z.string().trim().max(200);

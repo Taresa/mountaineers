@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NameLink } from "@/components/name-link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { VolunteerForm } from "@/components/community-forms";
@@ -38,7 +39,7 @@ export default async function GoalPage({ params }: PageProps<"/goals/[slug]">) {
           <ul className="mt-2 list-disc space-y-1 pl-5">{goal.needs.map((n) => <li key={n}>{n}</li>)}</ul>
           <h2 className="mt-6 text-xl font-bold">Offers of help ({offers.length})</h2>
           {isOfficer(viewer) ? (
-            <ul className="mt-2 space-y-2">{offers.map((o) => <li key={o.v.id} className="card p-3"><span className="font-semibold">{o.first} {o.last}</span>: {o.v.role}{o.v.note && <p className="text-ink-soft">“{o.v.note}”</p>}</li>)}</ul>
+            <ul className="mt-2 space-y-2">{offers.map((o) => <li key={o.v.id} className="card p-3"><span className="font-semibold"><NameLink id={o.v.memberId}>{o.first} {o.last}</NameLink></span>: {o.v.role}{o.v.note && <p className="text-ink-soft">“{o.v.note}”</p>}</li>)}</ul>
           ) : <p className="mt-2 text-ink-soft">Officers see who has offered.</p>}
         </div>
         <aside className="card self-start p-5">

@@ -38,7 +38,7 @@ export function AvatarForm({ has }: { has: boolean }) {
       <label className="w-full min-w-0 text-sm font-semibold">Profile picture<input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="field mt-1" /></label>
       <button type="submit" disabled={pending} className="btn btn-outline">{pending ? "Saving…" : "Save picture"}</button>
       {has && <button type="button" disabled={pending} onClick={() => run(removeAvatar)} className="cursor-pointer text-sm font-semibold text-brand-strong underline">Remove picture</button>}
-      <p className="w-full text-sm text-muted">Members can see it. It&apos;s cut to a square, and in this public demo it clears after a day, so don&apos;t use a photo of a real person.</p>
+      <p className="w-full text-sm text-muted">Members can see it, and so can visitors if you hold a club role or lead something they can see. It&apos;s cut to a square, and in this public demo it clears after a day, so don&apos;t use a photo of a real person.</p>
       {problem || message}
     </form>
   );

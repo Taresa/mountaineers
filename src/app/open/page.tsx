@@ -1,3 +1,4 @@
+import { NameLink } from "@/components/name-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NotForYou } from "@/components/not-for-you";
@@ -39,11 +40,11 @@ export default async function OpenToGo() {
                 </div>
                 <span className={`pill ${count >= THRESHOLD ? "bg-glow-soft text-glow-ink" : "bg-sunken"}`}>{count >= THRESHOLD ? `${count} people` : `${count} of ${THRESHOLD}`}</span>
               </div>
-              <p className="mt-2 text-ink-soft">{s.rows.map((r) => (r.memberId === me.id ? "You" : r.hidden ? "A member not in the directory" : r.name)).join(", ")}</p>
+              <p className="mt-2 text-ink-soft">{s.rows.map((r, i) => <span key={r.memberId}>{i > 0 && ", "}{r.memberId === me.id ? "You" : r.hidden ? "A member not in the directory" : <NameLink id={r.memberId}>{r.name}</NameLink>}</span>)}</p>
               {s.asked && (
                 <ul className="mt-2 space-y-1">
                   {s.rows.filter((r) => r.place || r.level || r.note).map((r) => (
-                    <li key={r.memberId} className="break-words"><span className="font-semibold">{r.memberId === me.id ? "You" : r.hidden ? "A member" : r.name}:</span> {describe(activity, r)}</li>
+                    <li key={r.memberId} className="break-words"><span className="font-semibold">{r.memberId === me.id ? "You" : r.hidden ? "A member" : <NameLink id={r.memberId}>{r.name}</NameLink>}:</span> {describe(activity, r)}</li>
                   ))}
                 </ul>
               )}

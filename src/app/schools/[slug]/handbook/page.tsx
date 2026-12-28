@@ -20,7 +20,7 @@ export default async function Handbook({ params }: PageProps<"/schools/[slug]/ha
   const run = cycle(school.slug, pacificParts(new Date().getTime()).date);
   const director = (await allMembers()).find((m) => m.id === info.director);
   const body: Section[] = [
-    { heading: "Welcome", text: [school.about, director ? `${director.firstName} ${director.lastName} leads this school.` : ""] },
+    { heading: "Welcome", text: [school.about, director ? `${director.firstName} ${director.lastName} leads this school.` : ""], links: director ? [{ label: `${director.firstName} ${director.lastName}'s profile`, href: `/members/${director.id}` }] : [] },
     { heading: "Before you apply", list: [`You need: ${school.needs}.`, `Minimum age: ${school.minAge}.`, `Class size: ${school.size}.`, `Tuition: ${school.tuition}.`] },
     { heading: "Schedule", ...(run ? { text: [`Applications open ${formatFullDate(run.opens)}. The school runs ${formatFullDate(run.first)} to ${formatFullDate(run.last)}. Days and times are subject to change.`], list: info.meets.map((m) => meetingLine(m, info.dates?.everyWeeks)) } : { text: ["Not scheduled right now."] }) },
     { heading: "What you'll learn", list: info.learn },

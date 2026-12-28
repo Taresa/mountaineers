@@ -36,7 +36,27 @@ export function RoleSwitcher({ role }: { role: Role }) {
   );
 }
 
-export function MainNav({ links }: { links: { href: string; label: string; count?: number }[] }) {
+/** Your own picture, which opens the way to your profile. */
+export function ProfileMenu({ id, name, children }: { id: number; name: string; children: React.ReactNode }) {
+  const path = usePathname();
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === path;
+  const item = "flex min-h-11 items-center rounded-md px-3 font-bold hover:bg-brand-soft";
+  return (
+    <div className="relative shrink-0" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpenOn(null); }} onKeyDown={(e) => { if (e.key === "Escape") setOpenOn(null); }}>
+      <button type="button" aria-expanded={open} aria-label={`Your profile, ${name}`} onClick={() => setOpenOn(open ? null : path)} className="flex size-11 cursor-pointer items-center justify-center rounded-full ring-white/60 hover:ring-2">{children}</button>
+      {open && (
+        <div onClick={() => setOpenOn(null)} className="card absolute right-0 top-full z-20 mt-2 w-56 p-1 text-ink shadow-lg">
+          <Link href="/profile" className={item}>My profile</Link>
+          <Link href={`/members/${id}`} className={item}>See what others see</Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** With `full`, the links take a row of their own, which leaves your picture at the top right. */
+export function MainNav({ links, full = false }: { links: { href: string; label: string; count?: number }[]; full?: boolean }) {
   const path = usePathname();
   const under = (href: string) => path === href || path.startsWith(`${href}/`);
   const cls = (on: boolean) => `inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 font-bold ${on ? "bg-glow text-ink" : "text-white/85 hover:bg-white/10 hover:text-white"}`;
@@ -51,7 +71,7 @@ export function MainNav({ links }: { links: { href: string; label: string; count
       {open ? "Close" : "Menu"}
       {!open && waiting > 0 && <span className="rounded-full bg-white px-1.5 text-sm text-spruce-deep">{waiting}<span className="sr-only"> waiting</span></span>}
     </button>
-    <nav id="main-nav" aria-label="Main" onClick={() => setOpenOn(null)} className={`${open ? "grid w-full grid-cols-2" : "hidden"} gap-1 md:flex md:w-auto md:flex-wrap`}>
+    <nav id="main-nav" aria-label="Main" onClick={() => setOpenOn(null)} className={`${open ? "grid w-full grid-cols-2" : "hidden"} gap-1 md:flex md:flex-wrap ${full ? "md:w-full" : "md:w-auto"}`}>
       <EventsLink className={cls(path.startsWith("/events"))} aria-current={path === "/events" ? "page" : undefined}>Events</EventsLink>
       {links.map((l) => (
         <Link key={l.href} href={l.href} className={cls(under(l.href))} aria-current={path === l.href ? "page" : undefined}>

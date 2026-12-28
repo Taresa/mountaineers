@@ -1,15 +1,19 @@
 import { avatars } from "@/lib/avatars";
+import { hiddenItems, publicPeople } from "@/lib/profiles";
 import { getViewer } from "@/lib/viewer";
 
-const SIZES = { sm: "size-7 text-xs", lg: "size-20 text-2xl" };
+const SIZES = { sm: "size-7 text-xs", md: "size-10 text-sm", lg: "size-20 text-2xl" };
 
-/** A member's picture, or their initials. Only members see either. The name is always written beside it. */
-export async function Avatar({ id, first, last, size = "sm" }: { id: number; first: string; last: string; size?: keyof typeof SIZES }) {
-  if (!(await getViewer()).member) return null;
-  const file = (await avatars()).get(id);
+/** A member's picture, or their initials. Visitors see them only for people they already see by name. */
+export async function Avatar({ id, first, last, size = "sm", asOthers = false }: { id: number; first: string; last: string; size?: keyof typeof SIZES; asOthers?: boolean }) {
+  const { member } = await getViewer();
+  if (!member && !(await publicPeople()).has(id)) return null;
+  // A hidden picture still shows to its owner, except where they are previewing what others see.
+  const own = member?.id === id && !asOthers;
+  const file = own || !(await hiddenItems()).get(id)?.has("photo") ? (await avatars()).get(id) : undefined;
   const shape = `${SIZES[size]} shrink-0 rounded-full`;
   return file ? (
-    // Served from the database to members only, so the image optimizer can't fetch it.
+    // Served from the database with its own access check, so the image optimizer can't fetch it.
     // eslint-disable-next-line @next/next/no-img-element
     <img src={`/files/${file}`} alt="" className={`${shape} object-cover`} />
   ) : (

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { Member } from "@/db/schema";
+import { hiddenItems } from "@/lib/profiles";
 import { ACTIVITIES, GROUPS } from "@/lib/activities";
 import { Avatar } from "./avatar";
 
@@ -15,14 +17,20 @@ export function rolesOf(m: Named) {
 
 const MAX_ICONS = 3;
 
-export function Person({ member, interests = false, className = "" }: { member: Named; interests?: boolean; className?: string }) {
+export async function Person({ member, interests = false, className = "" }: { member: Named; interests?: boolean; className?: string }) {
   const roles = rolesOf(member);
   const all = roles.map((r) => r.label).join("; ");
-  const extra = member.interests.length - MAX_ICONS;
+  const linked = member.id !== undefined && !member.guestContact;
+  const enjoys = member.id !== undefined && (await hiddenItems()).get(member.id)?.has("interests") ? [] : member.interests;
+  const extra = enjoys.length - MAX_ICONS;
+  const name = <span className="font-semibold">{member.firstName} {member.lastName}</span>;
   return (
     <span className={`inline-flex flex-wrap items-center gap-x-1.5 ${className}`}>
-      {member.id !== undefined && !member.guestContact && <Avatar id={member.id} first={member.firstName} last={member.lastName} />}
-      <span className="font-semibold">{member.firstName} {member.lastName}</span>
+      {linked ? (
+        <Link href={`/members/${member.id}`} className="relative z-10 inline-flex items-center gap-x-1.5 hover:underline">
+          <Avatar id={member.id!} first={member.firstName} last={member.lastName} />{name}
+        </Link>
+      ) : name}
       {member.guestContact && <span className="text-sm text-muted">(guest)</span>}
       {roles[0] && (
         <span title={all}>
@@ -30,10 +38,10 @@ export function Person({ member, interests = false, className = "" }: { member: 
           <span className="sr-only">({all})</span>
         </span>
       )}
-      {interests && member.interests.length > 0 && (
-        <span className="text-sm" title={`Enjoys ${member.interests.map((a) => ACTIVITIES[a].label.toLowerCase()).join(", ")}`}>
-          <span aria-hidden>{member.interests.slice(0, MAX_ICONS).map((a) => ACTIVITIES[a].emoji).join(" ")}{extra > 0 && <span className="text-xs text-muted"> +{extra}</span>}</span>
-          <span className="sr-only">Enjoys {member.interests.map((a) => ACTIVITIES[a].label.toLowerCase()).join(", ")}</span>
+      {interests && enjoys.length > 0 && (
+        <span className="text-sm" title={`Enjoys ${enjoys.map((a) => ACTIVITIES[a].label.toLowerCase()).join(", ")}`}>
+          <span aria-hidden>{enjoys.slice(0, MAX_ICONS).map((a) => ACTIVITIES[a].emoji).join(" ")}{extra > 0 && <span className="text-xs text-muted"> +{extra}</span>}</span>
+          <span className="sr-only">Enjoys {enjoys.map((a) => ACTIVITIES[a].label.toLowerCase()).join(", ")}</span>
         </span>
       )}
     </span>

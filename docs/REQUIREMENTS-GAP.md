@@ -67,9 +67,9 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 
 | Requirement | Status | Difference |
 |---|---|---|
-| Update contact details and profile | 🟡 ➡️ | Profile and emergency contact. No email, phone or address.  Profile picture added. |
-| Past events on profiles (not in the requirements) | ✅ | Each profile lists finished events with activity, difficulty and leader. Signed-in members see each other's, except people who left the directory. History is sample data, and being signed up counts as having gone. |
-| School badges on profiles (not in the requirements) | 🟡 | Round patches with the school and year finished. The records are sample data in the code; nothing in the app records a graduation. |
+| Update contact details and profile | 🟡 ➡️ | Profile and emergency contact. No email, phone or address. Profile picture added. Opened from your picture in the header. |
+| Past events on profiles (not in the requirements) | ✅ | Each profile lists finished events with activity, difficulty and leader. Signed-in members see each other's, except people who left the directory, and each event can be hidden. History is sample data, and being signed up counts as having gone. |
+| School badges on profiles (not in the requirements) | 🟡 | Round patches with the school and year finished, each of which can be hidden. The records are sample data in the code; nothing in the app records a graduation. |
 | Membership status, expiry and a renew link | 🟡 | Current or lapsed, and the date. No renew link. |
 | Member documents, resources, discounts | ✅ | Sample text |
 | Activity feed and notifications | 🟡 | A notifications list, with a switch for each kind. New events that match a profile, school applications opening and elections. No combined feed and no reminders. |
@@ -134,4 +134,4 @@ The requirements' second tab asks for a narrow build against the Salesforce sand
 
 ## In the app but not asked for
 
-Online trip waivers, tagging people in chats, plain-language search, Open to go, five-year goals, events from partner organizations, guest registration, a membership application form and a Get involved page on ways to help run the club.
+Online trip waivers, tagging people in chats, plain-language search, Open to go, five-year goals, events from partner organizations, guest registration, a membership application form, a Get involved page on ways to help run the club, and control over what shows on your own profile (names link to profiles; visitors see only name, photo and club roles).

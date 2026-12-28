@@ -40,7 +40,7 @@ export default async function SchoolPage({ params }: PageProps<"/schools/[slug]"
         {[["Tuition", school.tuition], ["Class size", school.size], ["Minimum age", school.minAge], ["You need", school.needs]].map(([k, v]) => <div key={k} className="grid gap-x-4 py-3 sm:grid-cols-[9rem_1fr]"><dt className="font-bold">{k}</dt><dd>{v}</dd></div>)}
       </dl>
       <Sections sections={school.sections} />
-      <SchoolSchedule slug={school.slug} member={me} />
+      <SchoolSchedule slug={school.slug} />
       <SchoolApplications school={school} open={open} viewer={viewer} />
       {space ? <Space space={`school:${school.slug}`} viewer={viewer} access={space} /> : <p className="mt-6 text-ink-soft">Members can chat and share files here. <Link href="/join" className="font-semibold text-brand-strong underline">Join the club</Link>.</p>}
     </div>

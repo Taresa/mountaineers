@@ -28,6 +28,8 @@ export const members = sqliteTable("members", {
   leads: json<ActivityKey[]>("leads").notNull(),
   /** Set only for guests: a non-member who registered for a public event. */
   guestContact: text("guest_contact"),
+  /** Things this person keeps off their profile: "photo", "bio", "interests", "badge:<school>" or "trip:<event id>". */
+  hiddenItems: json<string[]>("hidden_items").notNull().default([]),
   /** Used to fill in the trip waiver. Only the member sees it here. */
   emergencyName: text("emergency_name").notNull().default(""),
   emergencyPhone: text("emergency_phone").notNull().default(""),

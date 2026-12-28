@@ -7,6 +7,7 @@ import type { Viewer } from "@/lib/viewer";
 import { taggable } from "@/lib/taggable";
 import { Avatar } from "./avatar";
 import { MessageBody } from "./message-body";
+import { NameLink } from "./name-link";
 import { PostForm, Remove, UploadForm } from "./space-forms";
 
 /** Pictures, files and chat for one event or school. */
@@ -60,7 +61,7 @@ export async function Space({ space, viewer, access, chatTitle = "Chat", fileQue
         <ul className="mt-3 space-y-2">
           {messages.map((m) => { const { p } = m; return (
             <li key={p.id} className="card p-3">
-              <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted">{p.memberId !== null && m.first && m.last && <Avatar id={p.memberId} first={m.first} last={m.last} />}<span className="font-semibold text-ink">{author(m)}</span> · {formatDay(p.createdAt)}, {formatTime(p.createdAt)}</p>
+              <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted">{p.memberId !== null && m.first && m.last && <Avatar id={p.memberId} first={m.first} last={m.last} />}<span className="font-semibold text-ink">{p.memberId !== null && !p.guestName && (me || access.leaderIds?.includes(p.memberId)) ? <NameLink id={p.memberId}>{author(m)}</NameLink> : author(m)}</span> · {formatDay(p.createdAt)}, {formatTime(p.createdAt)}</p>
               <MessageBody body={p.body} people={me && !p.guestName ? people : []} />
               {mayRemove(p.memberId) && <Remove kind="post" id={p.id} what="message" />}
             </li>

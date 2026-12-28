@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { hiddenItems } from "@/lib/profiles";
+import { ShowToggle } from "./show-toggle";
 import { BADGES } from "@/content/badges";
 import { SCHOOLS } from "@/content/schools";
 
@@ -100,11 +102,12 @@ const ART: Record<Kind, { rim: string; sky: [string, string]; art: ReactNode }> 
   </> },
 };
 
-export function Badges({ memberId }: { memberId: number }) {
+export async function Badges({ memberId, owner = false }: { memberId: number; owner?: boolean }) {
+  const hidden = (await hiddenItems()).get(memberId) ?? new Set<string>();
   const earned = (BADGES[memberId] ?? []).flatMap(([slug, year]) => {
     const school = SCHOOLS.find((s) => s.slug === slug);
     return school ? [{ school, year, patch: PATCHES[slug] }] : [];
-  }).sort((a, b) => a.year - b.year);
+  }).filter((b) => owner || !hidden.has(`badge:${b.school.slug}`)).sort((a, b) => a.year - b.year);
   if (!earned.length) return null;
   return (
     <section className="mt-6">
@@ -114,7 +117,7 @@ export function Badges({ memberId }: { memberId: number }) {
           const { rim, sky, art } = ART[kind];
           const id = school.slug;
           return (
-            <li key={id}>
+            <li key={id} className="flex flex-col items-center gap-1">
               <Link href={`/schools/${id}`} title={`${school.name}, ${year}`} className="block rounded-full">
                 {/* 96 CSS pixels is one inch. */}
                 <svg viewBox="0 0 100 100" width="96" height="96" role="img" aria-label={`${school.name}, ${year}`} className="transition-transform hover:scale-110 motion-reduce:transform-none">
@@ -139,6 +142,7 @@ export function Badges({ memberId }: { memberId: number }) {
                   </g>
                 </svg>
               </Link>
+              {owner && <ShowToggle item={`badge:${id}`} hidden={hidden.has(`badge:${id}`)} what={`the ${school.name} badge`} />}
             </li>
           );
         })}

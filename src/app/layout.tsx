@@ -4,7 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AiStatus } from "@/components/ai-status";
 import { Alerts } from "@/components/alerts";
-import { MainNav, RoleSwitcher } from "@/components/site-nav";
+import { Avatar } from "@/components/avatar";
+import { MainNav, ProfileMenu, RoleSwitcher } from "@/components/site-nav";
 import { db, schema } from "@/db";
 import { ACTIVITIES, ACTIVITY_KEYS } from "@/lib/activities";
 import { APP_NAME } from "@/lib/brand";
@@ -36,7 +37,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   links.push({ href: "/get-involved", label: "Get involved" }, { href: "/resources", label: "Resources" });
   if (m) links.push({ href: "/groups", label: "Groups" }, { href: "/notifications", label: "Notifications", count: await db.$count(schema.notifications, and(eq(schema.notifications.memberId, m.id), eq(schema.notifications.read, false))) });
   links.push({ href: "/help", label: "Help" });
-  links.push(m ? { href: "/profile", label: "Profile" } : { href: "/join", label: "Join" });
+  if (!m) links.push({ href: "/join", label: "Join" });
   return (
     <html lang="en" className={`${body.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
@@ -45,12 +46,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <RoleSwitcher role={viewer.role} />
           <div className="bg-spruce text-white">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 md:gap-x-8 md:gap-y-1 sm:px-6">
-              <Link href="/" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 font-display text-lg leading-tight font-black tracking-tight sm:text-2xl md:flex-none">
+              <Link href="/" className={`flex min-h-11 min-w-0 flex-1 items-center gap-2.5 font-display text-lg leading-tight font-black tracking-tight sm:text-2xl ${m ? "" : "md:flex-none"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/icon.svg" alt="" width={44} height={44} className="size-11 shrink-0" />
                 {APP_NAME}
               </Link>
-              <MainNav links={links} />
+              {m && <ProfileMenu key={m.id} id={m.id} name={`${m.firstName} ${m.lastName}`}><Avatar id={m.id} first={m.firstName} last={m.lastName} size="md" /></ProfileMenu>}
+              <MainNav links={links} full={!!m} />
             </div>
           </div>
           <AiStatus />

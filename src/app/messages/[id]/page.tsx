@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NameLink } from "@/components/name-link";
 import NotFound from "@/app/not-found";
 import { MessageBody } from "@/components/message-body";
 import { db, schema } from "@/db";
@@ -33,7 +34,7 @@ export default async function Message({ params }: PageProps<"/messages/[id]">) {
     <div className="max-w-2xl">
       <h1 className="text-3xl font-bold">Message</h1>
       <div className="card mt-4 p-4">
-        <p className="text-sm text-muted"><span className="font-semibold text-ink">{p.guestName ? `${p.guestName} (visitor)` : `${row.first} ${row.last}`}</span> · {formatDay(p.createdAt)}, {formatTime(p.createdAt)}</p>
+        <p className="text-sm text-muted"><span className="font-semibold text-ink">{p.guestName ? `${p.guestName} (visitor)` : p.memberId !== null ? <NameLink id={p.memberId}>{row.first} {row.last}</NameLink> : `${row.first} ${row.last}`}</span> · {formatDay(p.createdAt)}, {formatTime(p.createdAt)}</p>
         <MessageBody body={p.body} people={p.guestName ? [] : people} />
       </div>
       {access?.chat ? <p className="mt-4"><Link href={`${WHERE[kind]}/${key}`} className="font-semibold text-brand-strong underline">Open the conversation</Link></p> : <p className="mt-4 text-ink-soft">You can see this message because you were tagged in it. The rest of the conversation isn&apos;t open to you.</p>}

@@ -34,7 +34,7 @@ function Facts({ rows }: { rows: string[][] }) {
 }
 
 /** Dates, meeting times, who leads it and the handbook. */
-export async function SchoolSchedule({ slug, member }: { slug: string; member: Member | null }) {
+export async function SchoolSchedule({ slug }: { slug: string }) {
   const info = SCHOOL_INFO[slug];
   const run = cycle(slug, pacificParts(new Date().getTime()).date);
   const director = (await allMembers()).find((m) => m.id === info.director);
@@ -49,7 +49,7 @@ export async function SchoolSchedule({ slug, member }: { slug: string; member: M
           <p className="mt-2 text-sm text-muted">Meeting days and times are subject to change.</p>
         </>
       ) : <p className="mt-2 text-ink-soft">Not scheduled right now.</p>}
-      {director && <p className="mt-4"><span className="font-bold">Led by:</span> {member ? <Link href={`/members/${director.id}`} className="hover:underline"><Person member={director} /></Link> : <Person member={{ ...director, id: undefined }} />}</p>}
+      {director && <p className="mt-4"><span className="font-bold">Led by:</span> <Person member={director} /></p>}
       <Link href={`/schools/${slug}/handbook`} className="btn btn-outline mt-3">Read the handbook</Link>
     </section>
   );

@@ -7,6 +7,7 @@ import { LevelPill } from "@/components/event-card";
 import { BackToResults } from "@/components/last-search";
 import { AddPerson, CoLeaderRemove } from "@/components/leader-actions";
 import { Person } from "@/components/person";
+import { NameLink } from "@/components/name-link";
 import { Space } from "@/components/space";
 import { FollowButton } from "@/components/follow-buttons";
 import { followers } from "@/lib/notify";
@@ -97,7 +98,10 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
   const plusOne = me ? roster.find((r) => r.reg.hostId === me.id) : undefined;
   const guestName = plusOne && `${plusOne.member.firstName} ${plusOne.member.lastName}`;
   // "Guest of Robin" beside a plus-one's name.
-  const hostName = (hostId: number | null) => hostId ? roster.find((r) => r.member.id === hostId)?.member.firstName : undefined;
+  const hostName = (hostId: number | null) => {
+    const host = hostId ? roster.find((r) => r.member.id === hostId)?.member : undefined;
+    return host && <NameLink id={host.id}>{host.firstName}</NameLink>;
+  };
   const contact = me ? await lastEmergencyContact(me.id) : null;
   const left = Math.max(0, e.capacity - going.length);
   const past = e.startsAt <= new Date().getTime();

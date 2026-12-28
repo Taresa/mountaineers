@@ -7,6 +7,8 @@ import { PastEvents } from "@/components/past-events";
 import { Person } from "@/components/person";
 import { avatars } from "@/lib/avatars";
 import { ProfileForm } from "@/components/profile-form";
+import { ShowToggle } from "@/components/show-toggle";
+import Link from "next/link";
 import { CATEGORIES, membershipStatus } from "@/lib/membership";
 import { formatLongDay, pacificParts } from "@/lib/pacific";
 import { getViewer } from "@/lib/viewer";
@@ -26,14 +28,20 @@ export default async function Profile() {
         <Avatar id={member.id} first={member.firstName} last={member.lastName} size="lg" />
         <AvatarForm key={member.id} has={(await avatars()).has(member.id)} />
       </div>
-      <Badges memberId={member.id} />
+      <p className="mt-2"><Link href={`/members/${member.id}`} className="font-semibold text-brand-strong underline">See what others see</Link></p>
+      <section aria-label="What others see" className="card mt-4 p-4">
+        <h2 className="text-xl font-bold">What others see</h2>
+        <p className="mt-1 text-ink-soft">Hide anything you don&apos;t want on your profile. Your name and club roles always show. You can also hide single badges and past events below.</p>
+        <ul className="mt-2">{([["photo", "Photo"], ["bio", "Introduction"], ["interests", "What I enjoy"]] as const).map(([key, label]) => <li key={key} className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{label}</span><ShowToggle item={key} hidden={member.hiddenItems.includes(key)} what={key === "interests" ? "what I enjoy" : label.toLowerCase()} /></li>)}</ul>
+      </section>
+      <Badges memberId={member.id} owner />
       <section aria-label="Membership" className="card mt-4 mb-6 p-4">
         <p className="flex flex-wrap items-center gap-2"><span className={`pill ${current ? "bg-brand-soft text-brand-strong" : "bg-glow-soft text-glow-ink"}`}>{current ? "Current" : "Lapsed"}</span>{current ? "Renews on" : "Expired on"} {day(member.renewsOn)}.</p>
         <p className="mt-2 text-sm text-muted">Online renewal isn&apos;t part of this demo.</p>
       </section>
       {/* Keyed so that switching roles loads the new person's answers. */}
       <ProfileForm key={member.id} member={{ bio: member.bio, emergencyName: member.emergencyName, emergencyPhone: member.emergencyPhone, hidden: member.hidden, interests: member.interests, levels: member.levels }} />
-      <PastEvents memberId={member.id} />
+      <PastEvents memberId={member.id} owner />
     </div>
   );
 }

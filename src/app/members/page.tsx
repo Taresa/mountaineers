@@ -4,6 +4,7 @@ import { NotForYou } from "@/components/not-for-you";
 import { Person, rolesOf } from "@/components/person";
 import { ACTIVITIES, ACTIVITY_KEYS, isActivity } from "@/lib/activities";
 import { listMembers } from "@/lib/queries";
+import { hiddenItems } from "@/lib/profiles";
 import { getViewer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Members" };
@@ -14,8 +15,9 @@ export default async function Members({ searchParams }: PageProps<"/members">) {
   const { activity, leaders } = await searchParams;
   const only = isActivity(activity) ? activity : null;
   const leadersOnly = leaders === "1";
-  const all = await listMembers();
-  const people = all.filter((m) => (!leadersOnly || m.leads.length) && (!only || (leadersOnly ? m.leads : m.interests).includes(only)));
+  const [all, hidden] = await Promise.all([listMembers(), hiddenItems()]);
+  const shows = (id: number, item: string) => !hidden.get(id)?.has(item);
+  const people = all.filter((m) => (!leadersOnly || m.leads.length) && (!only || (leadersOnly ? m.leads : shows(m.id, "interests") ? m.interests : []).includes(only)));
   const href = (a: string | null, l: boolean) => { const p = new URLSearchParams(); if (a) p.set("activity", a); if (l) p.set("leaders", "1"); return `/members${p.size ? `?${p}` : ""}`; };
   const tab = (on: boolean) => `inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold ${on ? "border-spruce bg-spruce text-white" : "border-line-strong bg-surface hover:border-brand"}`;
   return (
@@ -32,9 +34,9 @@ export default async function Members({ searchParams }: PageProps<"/members">) {
       <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {people.map((m) => (
           <li key={m.id} className="card p-4">
-            <Link href={`/members/${m.id}`} className="hover:underline"><Person member={m} interests className="text-lg" /></Link>
+            <Person member={m} interests className="text-lg" />
             {rolesOf(m).length > 0 && <p className="mt-1 text-sm font-medium text-ink-soft">{rolesOf(m).map((r) => r.label).join(". ")}</p>}
-            {m.bio && <p className="mt-1 text-ink-soft">{m.bio}</p>}
+            {m.bio && shows(m.id, "bio") && <p className="mt-1 text-ink-soft">{m.bio}</p>}
           </li>
         ))}
       </ul>
