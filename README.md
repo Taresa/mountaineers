@@ -8,7 +8,7 @@ This repository is a demo prototype and stays that way. It isn't any club's live
 
 There's no sign-in. A role switcher at the top of every page changes who you are: visitor, member, trip leader, group leader or officer.
 
-Anyone can use the live demo, so earlier visitors may have changed the sample data.
+**Live demo: [mountaineers.vercel.app](https://mountaineers.vercel.app/).** Anyone can use it, so earlier visitors may have changed the sample data.
 
 ## What to try
 

@@ -1,8 +1,8 @@
 # Handoff: Trailhead Club demo (and the move to the club's repositories)
 
-Updated 2026-12-27. Repo https://github.com/Taresa/mountaineers (**public** when checked on December 27; see the content rules below). Live: https://spokane-mountaineers.vercel.app/, with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
+Updated 2026-12-27. Repo https://github.com/Taresa/mountaineers (**public** when checked on December 27; see the content rules below). Live: https://mountaineers.vercel.app/ (the old spokane-mountaineers address redirects there), with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
 
-This app is separate from the original demo (https://github.com/Taresa/Mountaineers-old, live at https://mountaineers.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
+This app is separate from the original demo (https://github.com/Taresa/Mountaineers-old, live at https://mountaineers-old.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
 
 ## 0. Start here
 
