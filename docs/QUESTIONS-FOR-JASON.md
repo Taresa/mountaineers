@@ -38,35 +38,38 @@ Targets: feature complete January 20, live January 30.
 11. When you commit code, should it deploy to the live site automatically, or should one of us release it?
     - Answer:
 
+12. How should we tell apart changes for the current site and changes for the new one you're building? For example, is `salesforce` for the current site and `member-site` for the new one, or should we use labels? And when something changes on the current site, who makes sure the new site picks it up?
+    - Answer:
+
 ## 3. Takes time to get, so worth starting now
 
-12. ~~Staging access: can you add me as an admin and send my username?~~ **Provided, but I still need help getting in.**
+13. ~~Staging access: can you add me as an admin and send my username?~~ **Provided, but I still need help getting in.**
     - Answer: you emailed the admin login steps and username on December 23.
-13. Does the Board need to approve using the name, logo, wording and photos on the new site? If so, when does it next meet?
+14. Does the Board need to approve using the name, logo, wording and photos on the new site? If so, when does it next meet?
     - Answer:
-14. Which web address can the site and its sign-in emails use?
+15. Which web address can the site and its sign-in emails use?
     - Answer:
-15. Who should own the accounts for sign-in, email, hosting, AI and alerts: the club or me?
+16. Who should own the accounts for sign-in, email, hosting, AI and alerts: the club or me?
     - Answer:
-16. Who pays for those, and is there a budget limit?
+17. Who pays for those, and is there a budget limit?
     - Answer:
 
 ## 4. Needed before January 20
 
-17. How clean are member email addresses? Are there duplicates, or members with none?
+18. How clean are member email addresses? Are there duplicates, or members with none?
     - Answer:
-18. Should chairs approve events on the new site or in Salesforce?
+19. Should chairs approve events on the new site or in Salesforce?
     - Answer:
-19. If January 20 gets tight, what can wait? Candidates: Open to go (finding trip partners), five-year goals, partner events, page editing, AI search and AI help.
+20. If January 20 gets tight, what can wait? Candidates: Open to go (finding trip partners), five-year goals, partner events, page editing, AI search and AI help.
     - Answer:
 
 ## 5. Can wait, or be answered by email
 
-20. In my prototype, anyone tagged in a chat can read that message, even outside the group. Is that acceptable to the club?
+21. In my prototype, anyone tagged in a chat can read that message, even outside the group. Is that acceptable to the club?
     - Answer:
-21. When a members-only event is shared, should outsiders see nothing (as in my prototype), or the title, date and general area (as the spec says)?
+22. When a members-only event is shared, should outsiders see nothing (as in my prototype), or the title, date and general area (as the spec says)?
     - Answer:
-22. Should member messages stay on the site, or move to Slack?
+23. Should member messages stay on the site, or move to Slack?
     - Answer:
 
 ## Covered on the call

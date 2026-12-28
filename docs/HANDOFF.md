@@ -15,7 +15,7 @@ This app is separate from the original demo (https://github.com/Taresa/Mountaine
 **Next, in order** (the first two are the user's to do)
 
 1. **Get into staging**, with Jason's help if needed. Set a password, then connect staging (commands below).
-2. **Send Jason the open questions.** A Gmail draft, "Open questions from our December 23 call", was updated on December 27 and is not sent. It follows [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md). Its line 12 says the user still needs help getting into staging, so change that line if access works first.
+2. **Send Jason the open questions.** A Gmail draft, "Open questions from our December 23 call", was updated on December 28 and is not sent. It follows [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md). Its line 13 says the user still needs help getting into staging, so change that line if access works first.
 3. **Start work in the club's repositories.** Begin with `agents/index.md` in `~/salesforce`. The real site uses **Go and Datastar** (decided December 27); [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md) has notes.
 
 **Set up on the user's computer (December 24)**
