@@ -10,13 +10,13 @@ This app is separate from the original demo (https://github.com/Taresa/Mountaine
 
 **The working session with Jason Adams happened on December 23.** The user offered to be product manager for the club's "Website 2.0" (user testing, feedback from each role, the usual product work), and Jason welcomed it. The source is the meeting notes in the user's Granola ("Spokane Mountaineers website w/ Jason") and Jason's email.
 
-**Paused on December 24: Salesforce staging.** The user clicked the first verification message instead of the last, so their staging login isn't confirmed. They replied to Jason's login email on December 24 asking for a new one. No reply was seen later that day.
+**Salesforce staging is not connected (last checked December 27).** The user clicked the first verification message instead of the last. Jason replied "Check again" on December 24; the user wrote on December 26 that they still needed help, and Jason offered a call or text that evening. No outcome is recorded.
 
 **Next, in order** (the first two are the user's to do)
 
-1. **Wait for Jason to resend the Salesforce verification email.** Click only the newest one, set a password, then connect staging (commands below).
-2. **Send Jason the open questions.** A Gmail draft, "Open questions from our December 23 call", is ready and not sent. It follows [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md), and its line 12 says the user isn't into staging yet, so change that line if access works first. The file marks question 12 as provided, meaning Jason sent the login.
-3. **Start work in the club's repositories.** Begin with `agents/index.md` in `~/salesforce`. The real site uses **Go and Datastar** (decided December 27); [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md) has notes. The unsent Gmail draft still asks which to use, so update it to match question 6 before sending.
+1. **Get into staging**, with Jason's help if needed. Set a password, then connect staging (commands below).
+2. **Send Jason the open questions.** A Gmail draft, "Open questions from our December 23 call", was updated on December 27 and is not sent. It follows [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md). Its line 12 says the user still needs help getting into staging, so change that line if access works first.
+3. **Start work in the club's repositories.** Begin with `agents/index.md` in `~/salesforce`. The real site uses **Go and Datastar** (decided December 27); [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md) has notes.
 
 **Set up on the user's computer (December 24)**
 

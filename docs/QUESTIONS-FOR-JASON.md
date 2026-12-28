@@ -33,14 +33,14 @@ Targets: feature complete January 20, live January 30.
 9. How does a contact record (from DonorBox) connect to the user record someone sees when signed in?
    - So far: both exist, and you haven't dug into why.
    - Answer:
-10. Where should the new front end be hosted? I plan to work on it in the club's GitHub organization.
+10. Where should we host the Go server? It needs hosting that keeps it running. I'll do the work in the club's GitHub organization.
     - Answer:
-11. When you commit code, should it deploy to the live site? Vercel's free plan can block that on a private repository. The choices are a paid plan, a public repository, or only I commit to the live version.
+11. When you commit code, should it deploy to the live site automatically, or should one of us release it?
     - Answer:
 
 ## 3. Takes time to get, so worth starting now
 
-12. ~~Staging access: can you add me as an admin and send my username?~~ **Provided.**
+12. ~~Staging access: can you add me as an admin and send my username?~~ **Provided, but I still need help getting in.**
     - Answer: you emailed the admin login steps and username on December 23.
 13. Does the Board need to approve using the name, logo, wording and photos on the new site? If so, when does it next meet?
     - Answer:
