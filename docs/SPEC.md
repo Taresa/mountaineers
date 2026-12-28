@@ -429,6 +429,16 @@ AI assists and suggests. People decide.
 
 AI principles: no autonomous approvals; no AI-generated endorsements or waiver decisions; show why a suggestion was made; log AI-assisted actions; keep member data out of third-party model training; allow members to opt out of AI features.
 
+#### Club Q&A: RAG path (planned, not built)
+
+RAG (retrieval-augmented generation) means the app finds the relevant passages first, then the model answers from them. The current Help answers feature is not RAG: it sends every help article with each question. Start this after the Save the Noms model-choice analysis.
+
+1. **Documents:** done with invented ones in [`rag/corpus/`](../rag/README.md). No real club material goes in this public repository.
+2. **Test questions:** 26 are in `rag/questions.jsonl`, including 4 the documents can't answer.
+3. **Build two versions:** send everything (run December 28: 26 of 26 correct), then retrieve only the top passages (not built).
+4. **Score separately:** whether it found the right passage, and whether it answered correctly from it.
+5. **Decide whether retrieval is worth it,** comparing accuracy, cost and speed. With a small document set it may not be.
+
 ### 4.12 Leader pipeline
 
 Seen in the Hiking Leaders group: new leaders complete a leadership seminar, become **leaders in training**, then complete **mentored co-leads** (documented on a Mentored Lead Report Form) before reaching full leader status. An **Active Hike Leader** list (a spreadsheet today) tracks active leaders and a Prospective list tracks candidates.

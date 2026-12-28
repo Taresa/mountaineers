@@ -14,3 +14,4 @@ Calls on the project's Anthropic key. Add a row each time money is spent, and te
 | 2026-12-24 | Retest after prompt changes: Haiku on all features plus one more import run, Sonnet 5.6 on import | $0.148 | about $1.80 | Measured from the API's token counts |
 | 2026-12-24 | Model eval: Haiku 5.5, 5 runs of 8 searches, 6 help questions and 9 partner pages | $0.054 | about $1.85 | Measured from the API's token counts |
 | 2026-12-24 | Help prompt fix: Haiku 5.5, 6 help questions, 5 runs | $0.006 | about $1.86 | Measured from the API's token counts |
+| 2026-12-28 | RAG baseline: 26 questions with all 17 documents in the prompt, Opus 5.6 | $0.130 | about $1.99 | Measured from the API's token counts |

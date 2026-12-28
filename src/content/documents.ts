@@ -68,6 +68,6 @@ export const DOCUMENTS: ClubDoc[] = [
   { slug: "code-of-conduct", title: "Code of conduct and ethics", group: "guides", summary: "How members and leaders behave.", body: [{ list: ["Put the group's safety first.", "Treat people with respect.", "Be honest about your experience and fitness.", "Look after public land and private property.", "Declare conflicts of interest when acting for the club."] }] },
   { slug: "non-discrimination", title: "Non-discrimination and anti-harassment", group: "guides", summary: "How to raise a concern.", body: [
     { text: ["Everyone who meets the membership requirements is welcome, whatever their race, religion, sex, national origin, sexual orientation, gender identity, age or disability. Harassment isn't tolerated."] },
-    { heading: "Raising a concern", list: ["Tell any officer or group leader, in person or in writing.", "They'll listen, keep it as private as they can and say what happens next.", "Nobody may retaliate against someone for raising a concern.", "Email concerns@trailhead.example (a made-up address)."] },
+    { heading: "Raising a concern", list: ["Tell any officer or group leader, in person or in writing.", "They'll listen, keep it as private as they can and say what happens next.", "Nobody may retaliate against someone for raising a concern.", "Email concerns@mountaineers.example (a made-up address)."] },
   ] },
 ];

@@ -7,7 +7,7 @@ audience: members
 
 # Membership terms and conditions
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 ## Assumption of risk
 Outdoor activities carry real risks, including weather, terrain, remote places far from medical help and other people's mistakes. By joining, you choose to take those risks.

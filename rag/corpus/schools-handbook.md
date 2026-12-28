@@ -7,7 +7,7 @@ audience: members
 
 # Schools and seminars handbook
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 Tuition and limits are sample values. All students sign the trip waiver for field days.
 

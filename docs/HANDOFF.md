@@ -1,4 +1,4 @@
-# Handoff: Trailhead Club demo (and the move to the club's repositories)
+# Handoff: Mountaineers demo (and the move to the club's repositories)
 
 Updated 2026-12-28. Repo https://github.com/Taresa/mountaineers (**public**, and staying public; see the content rules below). Live: https://mountaineers.vercel.app/ (the old spokane-mountaineers address redirects there), with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
 
@@ -6,16 +6,23 @@ This app is separate from the original demo (https://github.com/Taresa/Mountaine
 
 ## 0. Start here
 
+**Work from `C:\Users\tares\orca\projects\mountaineers`** (from December 28). The old `spokane-mountaineers` folder is a second copy of the same repository, to be deleted once nothing is missing.
+
+- **`.env.turso` differs between the two folders, and the user chose not to change the one in `mountaineers`.** Its database is not the one in the old folder. Before `npm run db:reset:live` or any script that reads it, confirm with the user which database it points to; this site's is named `spokane-mountaineers`.
+- **OneSignal keys differ between the user's computers.** Some copies are probably old; which are current is not confirmed.
+
+**December 28:** the demo's name changed from Trailhead Club to **Mountaineers**. The RAG baseline ran: 26 of 26 correct with every document in the prompt, $0.13 ([rag/README.md](../rag/README.md)). No retrieval is built. The test set needs harder questions or many more documents before retrieval could improve accuracy. Recorded AI spend is about $1.99.
+
 **Decided December 27: this app stays a demo prototype, and the real site is worked on in the Spokane Mountaineers GitHub organization.** Don't build the real site here. The Salesforce setup, meeting outcomes and open questions below belong to that work.
 
 **The working session with Jason Adams happened on December 23.** The user offered to be product manager for the club's "Website 2.0" (user testing, feedback from each role, the usual product work), and Jason welcomed it. The source is the meeting notes in the user's Granola ("Spokane Mountaineers website w/ Jason") and Jason's email.
 
-**Salesforce staging is not connected (last checked December 27).** The user clicked the first verification message instead of the last. Jason replied "Check again" on December 24; the user wrote on December 26 that they still needed help, and Jason offered a call or text that evening. No outcome is recorded.
+**Salesforce staging: signed in, not yet connected from the command line.** The user said on December 27 that they got into staging. On December 28 `sf org list` in Ubuntu showed no connected org.
 
 **Next, in order** (the first two are the user's to do)
 
-1. **Get into staging**, with Jason's help if needed. Set a password, then connect staging (commands below).
-2. **Send Jason the open questions.** A Gmail draft, "Open questions from our December 23 call", was updated on December 28 and is not sent. It follows [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md). Its line 13 says the user still needs help getting into staging, so change that line if access works first.
+1. **Connect staging to the command line** (commands below).
+2. **Send Jason the open questions.** A Gmail draft, "Open questions from our December 23 call", was updated on December 28 and is not sent. It follows [QUESTIONS-FOR-JASON.md](QUESTIONS-FOR-JASON.md). Its line 13 says the user still needs help getting into staging, which is out of date: fix or delete it before sending.
 3. **Start work in the club's repositories.** Begin with `agents/index.md` in `~/salesforce`. The real site uses **Go and Datastar** (decided December 27); [GO-DATASTAR-SALESFORCE.md](GO-DATASTAR-SALESFORCE.md) has notes.
 
 **Set up on the user's computer (December 24)**
@@ -93,7 +100,7 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 **User's decisions**
 - A demo prototype for the portfolio, not the club's real site (confirmed December 27). Free tiers.
 - A role switcher instead of sign-in; Google sign-in if it becomes real. Sample data, invented people.
-- The app is called **Trailhead Club** (`src/lib/brand.ts`), an invented club. The user asked on December 27 to remove the Spokane Mountaineers name and branding. This file, SPEC.md and QUESTIONS-FOR-JASON.md still name the club as records of the real project.
+- The app is called **Mountaineers** (`src/lib/brand.ts`), an invented club. It was Trailhead Club until December 28. The user asked on December 27 to remove the Spokane Mountaineers name and branding. This file, SPEC.md and QUESTIONS-FOR-JASON.md still name the club as records of the real project.
 - The header says when AI is off and points to the user's GitHub.
 - OneSignal for alerts, with no account needed to try the demo.
 - Demo content that people add is cleared after a day. **A production version must keep pictures, files and chat.**

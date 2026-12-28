@@ -7,10 +7,10 @@ audience: members
 
 # Bylaws, amended October 2026
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 ## Article 1. Name and purpose
-The organization is Trailhead Club. It brings together people who love the outdoors, runs trips with capable leaders, teaches mountain skills and safety, and works to protect wild places. It is run by volunteers and does not operate for private profit.
+The organization is Mountaineers. It brings together people who love the outdoors, runs trips with capable leaders, teaches mountain skills and safety, and works to protect wild places. It is run by volunteers and does not operate for private profit.
 
 ## Article 2. Membership
 Categories are regular, college student, active military, senior (67 and older), junior (15 to 17), associate (living 90 miles or more from town), additional household member, honorary and corporate. Membership renews each year on the date the member joined. Junior and associate members may not hold office or chair a committee.

@@ -1,4 +1,4 @@
-# Trailhead Club
+# Mountaineers
 
 A trips, sign-ups and membership app for an outdoor club, built as a portfolio demo. Members find events that suit them and sign up, trip leaders run their rosters, group leaders approve new events, and officers review membership applications.
 

@@ -35,7 +35,7 @@ export default async function Documents({ searchParams }: PageProps<"/resources/
       {GROUPS.map(([key, title]) => list(title, found.filter((d) => d.group === key)))}
       <section className="mt-8">
         <h2 className="text-2xl font-bold">Nonprofit filings</h2>
-        <p className="mt-2 text-ink-soft">None are posted here. A real club would share its IRS letter and annual returns; ask treasurer@trailhead.example (made up).</p>
+        <p className="mt-2 text-ink-soft">None are posted here. A real club would share its IRS letter and annual returns; ask treasurer@mountaineers.example (made up).</p>
       </section>
       {links.length > 0 && <section className="mt-8"><h2 className="text-2xl font-bold">Online resources</h2><OnlineResources groups={links} /></section>}
       {q && !found.length && !links.length && <p className="mt-6 font-medium">Nothing matches “{q}”.</p>}

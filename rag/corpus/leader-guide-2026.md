@@ -7,7 +7,7 @@ audience: trip leaders
 
 # Leader and activity guide, May 2026
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 ## Before the trip
 Pick the trip and check permits, road conditions and weather. Post the event and wait for the group leader's approval before inviting people. Choose participants whose experience fits the trip. File a trip plan with someone who is not going, with your route and the time they should start worrying.

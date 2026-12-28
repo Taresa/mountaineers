@@ -7,7 +7,7 @@ audience: members
 
 # Reimbursement policy and request
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 ## What can be claimed
 Money you spent on a club activity or committee that was budgeted or approved in advance. Personal gear, fuel for your own trip and fines are not reimbursed.

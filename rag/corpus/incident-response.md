@@ -7,7 +7,7 @@ audience: trip leaders
 
 # Accident and incident procedure
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 ## At the scene
 1. Make the scene safe.

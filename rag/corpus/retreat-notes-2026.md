@@ -7,7 +7,7 @@ audience: members
 
 # Leadership retreat outcomes, 2026
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 ## Working well
 Schools turn beginners into confident partners. The cabin gives the club a home on the mountain.

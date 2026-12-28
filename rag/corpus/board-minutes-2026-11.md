@@ -7,7 +7,7 @@ audience: members
 
 # Board minutes, November 2026
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 **Present:** 11 of 15 directors, so a quorum was met. The President chaired and the Secretary took minutes.
 

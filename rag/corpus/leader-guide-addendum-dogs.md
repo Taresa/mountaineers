@@ -7,7 +7,7 @@ audience: trip leaders
 
 # Leader guide addendum: dogs on trips
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 This addendum adds to the May 2026 Leader and activity guide.
 

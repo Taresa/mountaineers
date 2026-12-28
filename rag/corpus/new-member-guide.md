@@ -1,13 +1,13 @@
 ---
-title: Guide to Trailhead Club
+title: Guide to Mountaineers
 status: current
 effective: 2026-09-01
 audience: members
 ---
 
-# Guide to Trailhead Club
+# Guide to Mountaineers
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 ## Welcome
 This guide is a short introduction for new members. It does not replace the bylaws or the leader guide.

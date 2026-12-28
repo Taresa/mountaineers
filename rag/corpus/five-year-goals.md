@@ -7,7 +7,7 @@ audience: members
 
 # Five-year goals
 
-*Invented document for Trailhead Club, a made-up club. Not any real club's wording, and not legal advice.*
+*Invented document for Mountaineers, a made-up club. Not any real club's wording, and not legal advice.*
 
 All figures are invented.
 

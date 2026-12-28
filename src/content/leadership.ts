@@ -1,5 +1,5 @@
 // Everyone named here is invented, and the addresses don't receive mail.
-const mail = (name: string) => `${name}@trailhead.example`;
+const mail = (name: string) => `${name}@mountaineers.example`;
 
 export const OFFICERS = [
   { title: "President", name: "Noor Haddad", email: mail("president") }, { title: "Vice President", name: "Sasha Imbert", email: mail("vicepresident") },
