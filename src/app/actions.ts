@@ -18,7 +18,8 @@ import { addDays, formatDate, pacificParts, pacificToMs } from "@/lib/pacific";
 import { allMembers, getEvent, openSlots, upcomingEvents } from "@/lib/queries";
 import { isRole } from "@/lib/roles";
 import { checkWaiver, onPaper, type WaiverInput } from "@/lib/waiver";
-import { audience, followers, leadersOf, notify } from "@/lib/notify";
+import { audience, followers, leadersOf, notify, unmuted } from "@/lib/notify";
+import { matchesProfile } from "@/lib/notify-rules";
 import { push } from "@/lib/push";
 import { canAddLeaders, canLead, canManage, canReview, getViewer, isOfficer } from "@/lib/viewer";
 
@@ -74,14 +75,14 @@ async function tellLeaders(eventId: number, memberId: number | null, who: string
   const row = await getEvent(eventId);
   if (!row) return;
   const did = status === "requested" ? "asked to join" : status === "waitlist" ? "joined the waitlist for" : "signed up for";
-  await notify(leadersOf(row.event), memberId, `${who} ${did} ${row.event.title}.`, `/events/${eventId}`);
+  await notify(leadersOf(row.event), memberId, `${who} ${did} ${row.event.title}.`, `/events/${eventId}`, "leading");
 }
 
 /** Tells the people who moved off the waitlist. */
 async function tellPromoted(eventId: number, memberIds: number[]) {
   if (!memberIds.length) return;
   const row = await getEvent(eventId);
-  if (row) await notify(memberIds, null, `A spot opened up. You're now going to ${row.event.title}.`, `/events/${eventId}`);
+  if (row) await notify(memberIds, null, `A spot opened up. You're now going to ${row.event.title}.`, `/events/${eventId}`, "changes");
 }
 
 // This is a public demo with no sign-in, so what visitors type is cleared out a day later.
@@ -314,7 +315,7 @@ export async function cancelSignUp(eventId: number): Promise<Result> {
   });
   if (left) {
     const row = await getEvent(eventId);
-    if (row) await notify(leadersOf(row.event), member.id, `${member.firstName} ${member.lastName} gave up their spot on ${row.event.title}.`, `/events/${eventId}`);
+    if (row) await notify(leadersOf(row.event), member.id, `${member.firstName} ${member.lastName} gave up their spot on ${row.event.title}.`, `/events/${eventId}`, "leading");
   }
   await tellPromoted(eventId, promoted);
   refresh();
@@ -351,7 +352,7 @@ export async function decideRequest(registrationId: number, decision: "attending
   if (told) {
     const t = told as { memberId: number; eventId: number; title: string };
     const what = { attending: "You're going to", waitlist: "You're on the waitlist for", declined: "The leader couldn't fit you on" }[decision];
-    await notify([t.memberId], viewer.member?.id, `${what} ${t.title}.`, `/events/${t.eventId}`);
+    await notify([t.memberId], viewer.member?.id, `${what} ${t.title}.`, `/events/${t.eventId}`, "changes");
   }
   await tellPromoted(eventId, promoted);
   refresh();
@@ -386,7 +387,7 @@ export async function setCoLeader(eventId: number, memberId: number, add: boolea
     } else await tx.update(registrations).set({ status: "cancelled" }).where(and(theirs, eq(registrations.status, "leading")));
     return true;
   });
-  if (changed && add) await notify([memberId], viewer.member?.id, `You've been added to lead ${row.event.title}.`, `/events/${eventId}`);
+  if (changed && add) await notify([memberId], viewer.member?.id, `You've been added to lead ${row.event.title}.`, `/events/${eventId}`, "leading");
   refresh();
   return { ok: true };
 }
@@ -449,7 +450,7 @@ export async function addOpening(input: Slot & { place?: string; level?: number;
   ).returning({ id: openings.id });
   if (asked) {
     const heads = (await allMembers()).filter((m) => m.headsGroups.includes(ACTIVITIES[s.activity].group));
-    await notify(heads.map((m) => m.id), member.id, `${member.firstName} ${member.lastName} asked for ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open");
+    await notify(heads.map((m) => m.id), member.id, `${member.firstName} ${member.lastName} asked for ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open", "leading");
   }
   refresh();
   if (!added.length) return fail("Your name is already on that one.");
@@ -479,8 +480,8 @@ export async function callLeaders(input: Slot): Promise<Result> {
   const sent = await db.insert(leaderCalls).values({ ...s, sentBy: member.id, sentAt: Date.now() }).onConflictDoNothing().returning({ id: leaderCalls.id });
   if (sent.length) {
     const count = found.rows.length === 1 ? "1 person wants" : `${found.rows.length} people want`;
-    await push(leaders.map((l) => l.id), "Leaders wanted", `${count} ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/lead");
-    await notify(found.rows.map((r) => r.memberId), member.id, `Leaders were asked about ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open");
+    await push(await unmuted(leaders.map((l) => l.id), "leading"), "Leaders wanted", `${count} ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/lead");
+    await notify(found.rows.map((r) => r.memberId), member.id, `Leaders were asked about ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open", "changes");
   }
   refresh();
   return { ok: true };
@@ -514,7 +515,7 @@ export type EventFormState = { errors: Record<string, string>; message?: string 
 
 async function tellReviewers(activity: ActivityKey, actorId: number, title: string, eventId: number) {
   const group = ACTIVITIES[activity].group;
-  await notify((await allMembers()).filter((m) => m.headsGroups.includes(group)).map((m) => m.id), actorId, `${title} is waiting for your review.`, `/events/${eventId}`);
+  await notify((await allMembers()).filter((m) => m.headsGroups.includes(group)).map((m) => m.id), actorId, `${title} is waiting for your review.`, `/events/${eventId}`, "leading");
 }
 
 export async function saveEvent(_: EventFormState, form: FormData): Promise<EventFormState> {
@@ -564,7 +565,7 @@ export async function saveEvent(_: EventFormState, form: FormData): Promise<Even
     const e = current.event;
     const changed = e.startsAt !== values.startsAt || e.endsAt !== values.endsAt || e.location !== values.location || e.area !== values.area;
     if (status === "pending" && e.status !== "pending") await tellReviewers(d.activity, me.id, values.title, editing);
-    if (status === "approved" && changed) await notify(await audience(e), me.id, `The time or place changed for ${values.title}.`, `/events/${editing}`);
+    if (status === "approved" && changed) await notify(await audience(e), me.id, `The time or place changed for ${values.title}.`, `/events/${editing}`, "changes");
     await tellPromoted(editing, promoted);
   } else {
     if (!activitiesFor(me).includes(d.activity)) return { errors: { activity: "You can't post this kind of event." }, message: "Check the highlighted fields." };
@@ -581,7 +582,7 @@ export async function cancelEvent(eventId: number): Promise<Result> {
   const row = await getEvent(eventId);
   if (!row || !canManage(viewer, row.event)) return fail("Only this event's leaders can cancel it.");
   const changed = await db.update(events).set({ status: "cancelled" }).where(and(eq(events.id, eventId), ne(events.status, "cancelled"))).returning({ id: events.id });
-  if (changed.length) await notify(await audience(row.event), viewer.member?.id, `${row.event.title} was cancelled.`, `/events/${eventId}`);
+  if (changed.length) await notify(await audience(row.event), viewer.member?.id, `${row.event.title} was cancelled.`, `/events/${eventId}`, "changes");
   refresh();
   return { ok: true };
 }
@@ -598,10 +599,14 @@ export async function reviewEvent(eventId: number, decision: "approved" | "retur
   if (changed.length) {
     const { event: e } = row;
     const path = `/events/${eventId}`;
-    await notify(leadersOf(e), viewer.member?.id, decision === "approved" ? `${e.title} was approved.` : `${e.title} was sent back for changes.`, path);
+    await notify(leadersOf(e), viewer.member?.id, decision === "approved" ? `${e.title} was approved.` : `${e.title} was sent back for changes.`, path, "leading");
     if (decision === "approved") {
       const told = new Set(leadersOf(e));
-      await notify((await followers("activity", e.activity)).filter((m) => !told.has(m)), viewer.member?.id, `New ${ACTIVITIES[e.activity].label.toLowerCase()} event: ${e.title}.`, path);
+      const following = (await followers("activity", e.activity)).filter((m) => !told.has(m));
+      await notify(following, viewer.member?.id, `New ${ACTIVITIES[e.activity].label.toLowerCase()} event: ${e.title}.`, path);
+      // Followers have just heard, so they aren't told a second time.
+      const matched = (await allMembers()).filter((m) => !told.has(m.id) && !following.includes(m.id) && matchesProfile(m, e)).map((m) => m.id);
+      await notify(matched, viewer.member?.id, `New event that matches your profile: ${e.title}.`, path, "matches");
     }
   }
   refresh();

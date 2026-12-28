@@ -23,6 +23,7 @@ export default async function Lead() {
       {calls.length > 0 && (
         <section aria-labelledby="wanted" className="mt-6">
           <h2 id="wanted" className="text-xl font-bold">Leaders wanted</h2>
+          <p className="text-sm text-muted"><Link href="/notifications#settings" className="underline">Manage notifications</Link></p>
           <ul className="mt-3 space-y-3">
             {calls.map((c) => {
               const sender = people.find((p) => p.id === c.calledBy);

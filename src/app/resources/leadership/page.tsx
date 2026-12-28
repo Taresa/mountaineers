@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
+import { ElectionForm } from "@/components/notice-controls";
 import { Person } from "@/components/person";
 import { GROUPS, type GroupKey } from "@/lib/activities";
 import { BOARD, BOARD_EMAIL, COMMITTEES, OFFICERS, PATH } from "@/content/leadership";
+import { nextElection } from "@/lib/announcements";
+import { formatDate } from "@/lib/pacific";
 import { listMembers } from "@/lib/queries";
+import { getViewer, isOfficer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Club leadership", description: "Who runs the club: officers, board and committees." };
 
 export default async function Leadership() {
   const members = await listMembers();
+  const [viewer, election] = await Promise.all([getViewer(), nextElection()]);
   const mail = (address: string) => <a href={`mailto:${address}`} className="break-all text-brand-strong underline">{address}</a>;
   return (
     <div className="max-w-4xl">
@@ -36,6 +41,8 @@ export default async function Leadership() {
       ))}
       <h2 className="mt-8 text-2xl font-bold">Elections and governance</h2>
       <p className="mt-2 max-w-prose">A Board and four officers govern the club. The President and Vice President serve one year, the others two. Voting is online once a year, results are announced at the annual meeting each autumn, and any current member can be nominated.</p>
+      {election && <p className="mt-3 font-bold">Next election: {formatDate(election)}.</p>}
+      {isOfficer(viewer) && <ElectionForm key={election} date={election} />}
     </div>
   );
 }

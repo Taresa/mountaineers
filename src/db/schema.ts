@@ -199,7 +199,9 @@ export const follows = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     memberId: integer("member_id").notNull().references(() => members.id),
-    kind: text("kind").$type<"activity" | "event">().notNull(),
+    /** "activity" or "event": following one. "on" or "off": a notification switch. "applications" (a school slug) and
+     * "election" (a date): what an officer has announced, under their id. */
+    kind: text("kind").$type<"activity" | "event" | "on" | "off" | "applications" | "election">().notNull(),
     target: text("target").notNull(),
   },
   (t) => [uniqueIndex("follows_one").on(t.memberId, t.kind, t.target)],

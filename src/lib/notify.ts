@@ -3,16 +3,28 @@ import { APP_NAME } from "./brand";
 import { and, eq, inArray, isNotNull, lt } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { ClubEvent } from "@/db/schema";
-import { recipients } from "./notify-rules";
+import { recipients, type Topic } from "./notify-rules";
 import { push } from "./push";
 
 const { notifications, follows, registrations, members } = schema;
 
+/** Leaves out anyone who switched this kind of notice off. */
+export async function unmuted(memberIds: number[], topic: Topic): Promise<number[]> {
+  const off = new Set((await db.select({ id: follows.memberId }).from(follows).where(and(eq(follows.kind, "off"), eq(follows.target, topic)))).map((r) => r.id));
+  return memberIds.filter((id) => !off.has(id));
+}
+
+/** Everyone who switched on any of these: "elections", "school:rock-school", "school:all". */
+export async function subscribers(...targets: string[]): Promise<number[]> {
+  return (await db.select({ id: follows.memberId }).from(follows).where(and(eq(follows.kind, "on"), inArray(follows.target, targets)))).map((r) => r.id);
+}
+
 /** Never fails the action that asked for it. */
-export async function notify(memberIds: (number | null | undefined)[], actorId: number | null | undefined, body: string, path: string): Promise<void> {
+export async function notify(memberIds: (number | null | undefined)[], actorId: number | null | undefined, body: string, path: string, topic?: Topic): Promise<void> {
   try {
     const guests = await db.select({ id: members.id }).from(members).where(isNotNull(members.guestContact));
-    const to = recipients(memberIds, actorId, new Set(guests.map((g) => g.id)));
+    const all = recipients(memberIds, actorId, new Set(guests.map((g) => g.id)));
+    const to = topic ? await unmuted(all, topic) : all;
     if (!to.length) return;
     // This is a public demo, so notices people trigger are cleared out a day later.
     await db.delete(notifications).where(and(eq(notifications.seeded, false), lt(notifications.createdAt, Date.now() - 86_400_000)));

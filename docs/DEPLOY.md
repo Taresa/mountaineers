@@ -59,7 +59,7 @@ If a page fails, open the deployment's **Logs** in Vercel. The usual cause is a 
 
 ## Phone and desktop alerts (optional)
 
-The app sends alerts through OneSignal when a group leader asks for trip leaders, and when someone is added as a co-leader. Without the keys below, those still show inside the app. People using the demo don't need an account: they choose **Turn on alerts** and allow notifications in the browser.
+The app sends each notification as an alert through OneSignal as well, including school applications opening, new events that match a profile and election announcements. Members switch kinds off or on under Notifications. Without the keys below, everything still shows inside the app. People using the demo don't need an account: they choose **Turn on alerts** and allow notifications in the browser.
 
 You need a OneSignal account for the app itself.
 

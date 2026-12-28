@@ -54,7 +54,7 @@ export function Alerts({ appId, memberId }: { appId: string; memberId: number | 
       {sdk && memberId && !on && (
         <div className="border-b border-line bg-surface">
           <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 px-4 py-2 text-sm text-ink-soft sm:px-6">
-            Get an alert on this device when leaders are wanted.
+            Get your notifications as alerts on this device.
             <button type="button" onClick={() => sdk.User.PushSubscription.optIn()} className="min-h-9 cursor-pointer font-semibold text-brand-strong underline">Turn on alerts</button>
           </p>
         </div>

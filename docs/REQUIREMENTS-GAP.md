@@ -72,7 +72,8 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | School badges on profiles (not in the requirements) | 🟡 | Round patches with the school and year finished. The records are sample data in the code; nothing in the app records a graduation. |
 | Membership status, expiry and a renew link | 🟡 | Current or lapsed, and the date. No renew link. |
 | Member documents, resources, discounts | ✅ | Sample text |
-| Activity feed and notifications | 🟡 | A notifications list. No combined feed. |
+| Activity feed and notifications | 🟡 | A notifications list, with a switch for each kind. New events that match a profile, school applications opening and elections. No combined feed and no reminders. |
+| School applications and election announcements | 🟡 | Officers mark a school as accepting applications, or announce an election date. There are no applications or voting in the app. |
 
 ## Help and support
 
