@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NotForYou } from "@/components/not-for-you";
+import { TopicSwitch } from "@/components/notice-controls";
 import { CallButton, NameToggle, OpeningForm } from "@/components/opening-actions";
+import { subscribers } from "@/lib/notify";
 import { ACTIVITIES, GROUPS } from "@/lib/activities";
 import { canCall, describe, leadersFor, SLOTS, slotKey, THRESHOLD } from "@/lib/openings";
 import { addDays, formatDate, formatDay, pacificParts } from "@/lib/pacific";
@@ -15,6 +17,7 @@ export default async function OpenToGo() {
   if (!me) return <NotForYou who="Members" what="see who's open to a trip" />;
   const [slots, people] = await Promise.all([openSlots(), allMembers()]);
   const today = pacificParts(new Date().getTime()).date;
+  const alerting = new Set(await Promise.all(slots.map(async (s) => ((await subscribers(`open:${slotKey(s)}`)).includes(me.id) ? slotKey(s) : ""))));
   return (
     <>
       <h1 className="text-3xl font-bold">Open to go</h1>
@@ -52,6 +55,7 @@ export default async function OpenToGo() {
                   <CallButton slot={{ activity: s.activity, date: s.date, slot: s.slot }} label={`Notify ${leaders.length} ${activity.label.toLowerCase()} ${leaders.length === 1 ? "leader" : "leaders"}`} what={what} />
                 )}
               </div>
+              {s.rows.some((r) => r.memberId === me.id) && <TopicSwitch target={`open:${slotKey(s)}`} label="Alert me about this one" hint="When someone joins or a trip is posted." on={alerting.has(slotKey(s))} />}
             </li>
           );
         })}

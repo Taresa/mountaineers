@@ -6,7 +6,8 @@ import { EventCard } from "@/components/event-card";
 import { isLeading } from "@/lib/activities";
 import { applyFilter, parseFilter } from "@/lib/filters";
 import { pacificParts } from "@/lib/pacific";
-import { membersOnlyCount, myRegistrations, upcomingEvents } from "@/lib/queries";
+import { allMembers, membersOnlyCount, myRegistrations, upcomingEvents } from "@/lib/queries";
+import { schoolSessions } from "@/lib/school-sessions";
 import { canLead, getViewer, isOfficer } from "@/lib/viewer";
 
 export const metadata: Metadata = { title: "Events", description: "Upcoming club trips, classes and socials that are open to the public." };
@@ -17,11 +18,13 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
   const parsed = parseFilter(await searchParams);
   // A visitor has no level or sign-ups, so a member's shared link simply skips those two filters.
   const filter = member ? parsed : { ...parsed, fits: false, mine: false };
-  const [all, mine, hidden] = await Promise.all([upcomingEvents(!!member), myRegistrations(member?.id), member ? 0 : membersOnlyCount()]);
+  const today = pacificParts(new Date().getTime()).date;
+  const [stored, mine, hidden, people] = await Promise.all([upcomingEvents(!!member), myRegistrations(member?.id), member ? 0 : membersOnlyCount(), allMembers()]);
+  // School meetings show to everyone, alongside the events.
+  const all = [...stored, ...schoolSessions(today, new Map(people.map((m) => [m.id, `${m.firstName} ${m.lastName}`])))];
   const leading = all.filter((e) => isLeading(member?.id, e)).map((e) => e.id);
   const events = applyFilter(all, filter, { levels: member?.levels ?? {}, myEventIds: new Set([...mine.keys(), ...leading]) });
   const leaders = [...new Map(all.filter((e) => !e.externalUrl).map((e) => [e.leaderId, e.leaderName]))].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
-  const today = pacificParts(new Date().getTime()).date;
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

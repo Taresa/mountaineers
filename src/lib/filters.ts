@@ -52,6 +52,8 @@ export type EventRow = {
   leaderId: number;
   coLeaders?: number[];
   externalUrl?: string | null;
+  /** Set for a school meeting: it links to the school instead of an event. */
+  school?: string;
   sourceName?: string | null;
   leaderName: string;
 };

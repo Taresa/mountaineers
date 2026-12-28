@@ -154,6 +154,13 @@ const joinedGroups = members.flatMap((x) =>
     .map((group) => ({ group, memberId: x.id! })),
 );
 
+// Schools whose application date has passed, opened by the officer.
+const openedSchools = ["backcountry-skiing-101", "backcountry-ski-school", "ice-climbing-seminar"].map((target) => ({ memberId: 4, kind: "applications" as const, target }));
+const schoolApps = [
+  { school: "backcountry-skiing-101", memberId: 1, note: "I ski groomed runs and want to learn touring.", seeded: true, submittedAt: Date.now() - 40 * 3_600_000 },
+  { school: "backcountry-ski-school", memberId: 16, note: "Avalanche Level 1 done last winter.", seeded: true, submittedAt: Date.now() - 30 * 3_600_000 },
+];
+
 const followed = [{ memberId: 1, kind: "activity" as const, target: "hiking" }, { memberId: 1, kind: "activity" as const, target: "snowshoe" }];
 const notice = (memberId: number, hoursAgo: number, body: string, path: string) => ({ memberId, body, path, createdAt: Date.now() - hoursAgo * 3_600_000, seeded: true });
 const notices = [
@@ -178,15 +185,44 @@ const volunteers = [offered("chalet", 14, "Work parties"), offered("chalet", 6, 
 const OPEN_TO_PUBLIC = ["Tuesday river walk", "New member welcome hike", "Trail work party: brush and drains", "Trivia night"];
 for (const ev of events) if (OPEN_TO_PUBLIC.includes(ev.title)) ev.openSignup = ev.isPublic = true;
 
+// At least five events that visitors can see in each of the next sixteen weeks. These come last so the ids above don't change.
+type Template = [title: string, activity: ActivityKey, level: number | null, day: number, start: string, end: string, area: string, location: string, leader: number, description: string];
+const TEMPLATES: Template[] = [
+  ["Riverside morning hike", "hiking", 1, 0, "09:30", "12:00", "Riverside State Park", "Bowl and Pitcher", 2, "An easy loop along the river."],
+  ["Dishman Hills ridge hike", "hiking", 2, 5, "09:00", "13:00", "Dishman Hills", "Camp Caro", 3, "Up to the ridge and back through the pines."],
+  ["Forest snowshoe loop", "snowshoe", 1, 6, "10:00", "13:00", "Mount Spokane", "Selkirk trailhead", 8, "A quiet loop for new snowshoers."],
+  ["Gym climbing evening", "climbing", 1, 2, "18:00", "20:30", "Spokane", "Climbing gym, downtown", 5, "Top-rope climbing with patient belayers."],
+  ["Gravel social ride", "biking", 1, 6, "11:00", "13:30", "Spokane", "Mirabeau trailhead", 6, "Easy miles and a coffee stop."],
+  ["Pool practice night", "paddling", 1, 3, "19:00", "21:00", "Spokane", "Community pool", 7, "Braces and rescues in warm water."],
+  ["Cross-country ski tour", "skiing", 2, 5, "09:30", "13:30", "Mount Spokane", "Nordic area", 8, "Groomed trails at a steady pace."],
+  ["Club social and map night", "social", null, 3, "18:30", "20:30", "Spokane", "Taproom, north side", 9, "Trade trip ideas over maps."],
+  ["Trail work morning", "service", null, 5, "09:00", "12:00", "Dishman Hills", "Camp Caro", 9, "Brush, drains and doughnuts."],
+  ["Invasive weed patrol", "conservation", null, 6, "09:00", "11:30", "Riverside State Park", "Bowl and Pitcher", 10, "Pull weeds and pick up litter."],
+  ["Scrambling practice", "scrambling", 2, 6, "09:00", "13:00", "Dishman Hills", "Stevens Creek trailhead", 3, "Boulders, footing and downclimbing."],
+  ["Overnight gear shakedown", "backpacking", 1, 1, "18:00", "20:00", "Spokane", "Community hall", 2, "Bring your pack and get advice."],
+  ["Trail skills ride", "mtb", 1, 5, "10:00", "12:30", "Beacon Hill", "Camp Sekani", 6, "Flowy trails and a few skills stops."],
+  ["Cabin work day", "chalet", null, 6, "10:00", "15:00", "Mount Spokane", "Club cabin", 12, "Split wood and tidy the bunks."],
+];
+let template = 0;
+for (let week = 1; week <= 16; week++) {
+  const from = at(week, 0, "00:00");
+  const to = at(week + 1, 0, "00:00");
+  for (let have = events.filter((x) => x.status === "approved" && x.isPublic && x.startsAt >= from && x.startsAt < to).length; have < 5; have++) {
+    const [title, activity, level, day, start, end, area, location, leader, description] = TEMPLATES[template++ % TEMPLATES.length];
+    events.push(e(title, activity, level, week, day, start, end, area, location, 12, leader, description, { isPublic: true }));
+  }
+}
+
 async function seed() {
-  for (const t of [schema.pageVersions, schema.notifications, schema.follows, schema.groupMembers, schema.aiCalls, schema.posts, schema.uploads, schema.goalVolunteers, schema.leaderCalls, schema.openings, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
+  for (const t of [schema.schoolApplications, schema.pageVersions, schema.notifications, schema.follows, schema.groupMembers, schema.aiCalls, schema.posts, schema.uploads, schema.goalVolunteers, schema.leaderCalls, schema.openings, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
   await db.insert(schema.members).values(members);
   await db.insert(schema.events).values([...events, ...history.map((h) => h.event)]);
   await db.insert(schema.registrations).values(registrations);
   await db.insert(schema.openings).values(openings);
   await db.insert(schema.posts).values(posts);
   await db.insert(schema.groupMembers).values(joinedGroups);
-  await db.insert(schema.follows).values(followed);
+  await db.insert(schema.follows).values([...followed, ...openedSchools]);
+  await db.insert(schema.schoolApplications).values(schoolApps);
   await db.insert(schema.notifications).values(notices);
   await db.insert(schema.goalVolunteers).values(volunteers);
   await db.insert(schema.applications).values(applications.map((data, i) => ({ data, totalCents: totalCents(data), seeded: true, submittedAt: Date.now() - (i + 1) * 7 * 3_600_000 })));

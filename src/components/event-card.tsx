@@ -26,7 +26,7 @@ export function EventCard({ event: e, status, showUnrated }: { event: EventRow; 
       </div>
       <div className="min-w-0 flex-1">
         <h3 className="text-lg leading-snug font-bold">
-          <Link href={`/events/${e.id}`} className="after:absolute after:inset-0 after:rounded-card">
+          <Link href={e.school ? `/schools/${e.school}` : `/events/${e.id}`} className="after:absolute after:inset-0 after:rounded-card">
             <span aria-hidden>{ACTIVITIES[e.activity].emoji}</span> {e.title}
           </Link>
         </h3>
@@ -37,9 +37,9 @@ export function EventCard({ event: e, status, showUnrated }: { event: EventRow; 
           <span className={`pill ${GROUP_COLORS[ACTIVITIES[e.activity].group].tint}`}>{GROUPS[ACTIVITIES[e.activity].group]}</span>
           <LevelPill activity={e.activity} level={e.level} />
           {showUnrated && !e.level && <span className="pill bg-sunken text-ink-soft">Unrated</span>}
-          {e.kind !== "day" && <span className="pill bg-sunken text-ink-soft">{KINDS[e.kind as KindKey]}</span>}
-          {e.mode === "approval" && <span className="pill bg-sunken text-ink-soft">Leader approves</span>}
-          {e.externalUrl ? <span className="pill bg-ice text-ice-ink">{hasNoTime(e) ? "Learn more on their site" : "Sign up on their site"}</span> : <span className={`text-sm font-medium ${left > 0 ? "text-muted" : "text-glow-ink"}`}>{left > 0 ? `${left} of ${e.capacity} spots left` : "Full, waitlist open"}</span>}
+          {e.kind !== "day" && !e.school && <span className="pill bg-sunken text-ink-soft">{KINDS[e.kind as KindKey]}</span>}
+          {e.mode === "approval" && !e.school && <span className="pill bg-sunken text-ink-soft">Leader approves</span>}
+          {e.school ? <span className="pill bg-ice text-ice-ink">School session, time may change</span> : e.externalUrl ? <span className="pill bg-ice text-ice-ink">{hasNoTime(e) ? "Learn more on their site" : "Sign up on their site"}</span> : <span className={`text-sm font-medium ${left > 0 ? "text-muted" : "text-glow-ink"}`}>{left > 0 ? `${left} of ${e.capacity} spots left` : "Full, waitlist open"}</span>}
           {status && <span className="pill bg-spruce text-white">{STATUS_LABEL[status]}</span>}
         </div>
       </div>

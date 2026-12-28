@@ -6,19 +6,22 @@ import { SCHOOLS } from "@/content/schools";
 import { db, schema } from "@/db";
 import { notify, subscribers } from "@/lib/notify";
 import { isTopic, TOPICS } from "@/lib/notify-rules";
+import { slotKey } from "@/lib/openings";
 import { formatDate, pacificParts } from "@/lib/pacific";
 import { getViewer, isOfficer } from "@/lib/viewer";
 import type { Result } from "./actions";
 
-const { follows } = schema;
+const { follows, openings } = schema;
 const fail = (error: string): Result => ({ ok: false, error });
 const isSchool = (slug: string) => SCHOOLS.some((s) => s.slug === slug);
 
-/** One notification switch: a topic, "school:all" or "school:<slug>". */
+/** One notification switch: a topic, "school:all", "school:<slug>" or "open:<an Open to go request you are in>". */
 export async function setTopic(target: string, on: boolean): Promise<Result> {
   const { member } = await getViewer();
   const school = typeof target === "string" && target.startsWith("school:") ? target.slice(7) : null;
-  if (!member || typeof on !== "boolean" || !(isTopic(target) || school === "all" || (school && isSchool(school)))) return fail("Only members can change notifications.");
+  const slot = typeof target === "string" && target.startsWith("open:") ? target.slice(5) : null;
+  const inSlot = !!slot && !!member && (await db.select().from(openings).where(eq(openings.memberId, member.id))).some((o) => slotKey(o) === slot);
+  if (!member || typeof on !== "boolean" || !(isTopic(target) || school === "all" || (school && isSchool(school)) || inSlot)) return fail("Only members can change notifications.");
   // Topics that are on by default store the "no"; the rest store the "yes".
   const byDefault = isTopic(target) && TOPICS[target].byDefault;
   const row = { memberId: member.id, kind: byDefault ? ("off" as const) : ("on" as const), target };

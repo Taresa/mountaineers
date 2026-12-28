@@ -237,3 +237,18 @@ export const pageVersions = sqliteTable(
 
 export type Member = typeof members.$inferSelect;
 export type ClubEvent = typeof events.$inferSelect;
+
+/** A member asking for a place in a school. The rest of what the leader sees comes from their profile. */
+export const schoolApplications = sqliteTable(
+  "school_applications",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    school: text("school").notNull(),
+    memberId: integer("member_id").notNull().references(() => members.id),
+    note: text("note").notNull().default(""),
+    status: text("status").$type<"submitted" | "accepted" | "declined">().notNull().default("submitted"),
+    seeded: bool("seeded").notNull().default(false),
+    submittedAt: ms("submitted_at").notNull(),
+  },
+  (t) => [uniqueIndex("school_applications_one").on(t.school, t.memberId)],
+);

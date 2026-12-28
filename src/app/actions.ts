@@ -1,5 +1,7 @@
 "use server";
 
+import { taggable } from "@/lib/taggable";
+import { taggedIds } from "@/lib/mentions";
 import { and, asc, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
@@ -13,12 +15,12 @@ import { readWithModel } from "@/lib/ai/search";
 import { sampleModeForced } from "@/lib/ai/sample-mode";
 import { toQuery } from "@/lib/filters";
 import { ALL_INTERESTS, CATEGORIES, totalCents, validateApplication, type Application, type CategoryKey, type Errors } from "@/lib/membership";
-import { canCall, leadersFor, OPENING_ACTIVITIES, SLOT_KEYS, slotKey, type Slot, type SlotKey } from "@/lib/openings";
+import { canCall, leadersFor, OPENING_ACTIVITIES, SLOT_KEYS, slotKey, type Slot, type SlotKey, inSlot } from "@/lib/openings";
 import { addDays, formatDate, pacificParts, pacificToMs } from "@/lib/pacific";
 import { allMembers, getEvent, openSlots, upcomingEvents } from "@/lib/queries";
 import { isRole } from "@/lib/roles";
 import { checkWaiver, onPaper, type WaiverInput } from "@/lib/waiver";
-import { audience, followers, leadersOf, notify, unmuted } from "@/lib/notify";
+import { audience, followers, leadersOf, notify, unmuted, subscribers } from "@/lib/notify";
 import { matchesProfile } from "@/lib/notify-rules";
 import { push } from "@/lib/push";
 import { canAddLeaders, canLead, canManage, canReview, getViewer, isOfficer } from "@/lib/viewer";
@@ -448,6 +450,11 @@ export async function addOpening(input: Slot & { place?: string; level?: number;
     ? insert.onConflictDoUpdate({ target: [openings.memberId, openings.activity, openings.date, openings.slot], set: { place, level, note, detailsAt: Date.now() } })
     : insert.onConflictDoNothing()
   ).returning({ id: openings.id });
+  if (added.length) {
+    const others = (await openSlots()).find((o) => slotKey(o) === slotKey(s))?.rows.length ?? 1;
+    await notify(await subscribers(`open:${slotKey(s)}`), member.id, `${others} people are now open to ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open");
+  }
+  await notify(taggedIds(note, await taggable()), member.id, `${member.firstName} ${member.lastName} tagged you in an Open to go request.`, "/open", "mentions");
   if (asked) {
     const heads = (await allMembers()).filter((m) => m.headsGroups.includes(ACTIVITIES[s.activity].group));
     await notify(heads.map((m) => m.id), member.id, `${member.firstName} ${member.lastName} asked for ${ACTIVITIES[s.activity].label.toLowerCase()} on ${formatDate(s.date)}.`, "/open", "leading");
@@ -463,6 +470,7 @@ export async function removeOpening(input: Slot): Promise<Result> {
   if (!member || !parsed.success) return fail("That request can't be found.");
   const s = parsed.data;
   await db.delete(openings).where(and(eq(openings.memberId, member.id), eq(openings.activity, s.activity), eq(openings.date, s.date), eq(openings.slot, s.slot)));
+  await db.delete(schema.follows).where(and(eq(schema.follows.memberId, member.id), eq(schema.follows.kind, "on"), eq(schema.follows.target, `open:${slotKey(s)}`)));
   refresh();
   return { ok: true };
 }
@@ -607,6 +615,9 @@ export async function reviewEvent(eventId: number, decision: "approved" | "retur
       // Followers have just heard, so they aren't told a second time.
       const matched = (await allMembers()).filter((m) => !told.has(m.id) && !following.includes(m.id) && matchesProfile(m, e)).map((m) => m.id);
       await notify(matched, viewer.member?.id, `New event that matches your profile: ${e.title}.`, path, "matches");
+      const start = pacificParts(e.startsAt);
+      const slots = SLOT_KEYS.filter((k) => inSlot(k, start.time)).map((k) => `open:${slotKey({ activity: e.activity, date: start.date, slot: k })}`);
+      await notify(await subscribers(...slots), viewer.member?.id, `A trip is on the calendar for a date you're open to: ${e.title}.`, path);
     }
   }
   refresh();

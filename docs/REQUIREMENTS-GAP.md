@@ -73,7 +73,9 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Membership status, expiry and a renew link | 🟡 | Current or lapsed, and the date. No renew link. |
 | Member documents, resources, discounts | ✅ | Sample text |
 | Activity feed and notifications | 🟡 | A notifications list, with a switch for each kind. New events that match a profile, school applications opening and elections. No combined feed and no reminders. |
-| School applications and election announcements | 🟡 | Officers mark a school as accepting applications, or announce an election date. There are no applications or voting in the app. |
+| School applications | 🟡 | Members apply with their profile details and the school's leader or an officer answers. No fees, waiting list, prerequisites check or attendance. |
+| School dates, meeting times, leader and handbook | 🟡 | Sample schedules and handbooks kept in the code. Meetings show on the events list and calendar. |
+| Election announcements | 🟡 | Officers announce a date. No voting in the app. |
 
 ## Help and support
 

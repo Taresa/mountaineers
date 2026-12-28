@@ -34,7 +34,7 @@ export function Calendar({ events, filter, today }: { events: EventRow[]; filter
     const group = ACTIVITIES[e.activity].group;
     const color = GROUP_COLORS[group];
     return (
-      <Link key={e.id} href={`/events/${e.id}`} className={`block rounded-md border-l-4 px-2 py-1 text-sm leading-snug font-medium hover:underline ${color.tint} ${color.edge}`}>
+      <Link key={e.id} href={e.school ? `/schools/${e.school}` : `/events/${e.id}`} className={`block rounded-md border-l-4 px-2 py-1 text-sm leading-snug font-medium hover:underline ${color.tint} ${color.edge}`}>
         <span aria-hidden>{ACTIVITIES[e.activity].emoji}</span> {!hasNoTime(e) && formatTime(e.startsAt)} {e.title}
         <span className="sr-only">, {GROUPS[group]} group</span>
         {detail && <span className="block font-normal">{ACTIVITIES[e.activity].label}{e.location && ` at ${e.location}`}. {hasNoTime(e) ? `${startTime(e)}.` : `Ends ${pacificParts(e.endsAt).date === pacificParts(e.startsAt).date ? "" : `${formatDate(pacificParts(e.endsAt).date)}, `}${formatTime(e.endsAt)}.`} {e.externalUrl ? "Listed by" : "Led by"} {e.leaderName}.</span>}

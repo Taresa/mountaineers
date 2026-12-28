@@ -90,3 +90,6 @@ export function nextSameWeekday(date: string, today: string): string {
   while (d < soonest) d = addDays(d, 7);
   return d;
 }
+
+/** "January 4, 2027" for a "2027-01-04" date. */
+export const formatFullDate = (date: string) => formatLongDay(Date.parse(`${date}T20:00:00Z`)).replace(/^\w+, /, "");

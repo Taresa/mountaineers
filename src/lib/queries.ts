@@ -23,8 +23,8 @@ async function rollDemoDates() {
   // Other organizations' dates are real, so they never move.
   const moves = and(isNull(events.externalUrl), gt(events.id, 0));
   const [{ last }] = await db.select({ last: max(events.startsAt) }).from(events).where(moves);
-  if (!last || last > now + 3 * WEEK) return;
-  const weeks = Math.ceil((now + 6 * WEEK - last) / WEEK);
+  if (!last || last > now + 8 * WEEK) return;
+  const weeks = Math.ceil((now + 12 * WEEK - last) / WEEK);
   await db.transaction(async (tx) => {
     // Checked again inside the transaction, so two visitors at once don't move everything twice.
     const [again] = await tx.select({ last: max(events.startsAt) }).from(events).where(moves);
