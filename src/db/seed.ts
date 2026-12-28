@@ -13,7 +13,7 @@ const at = (week: number, day: number, time: string) => pacificToMs(addDays(mond
 type NewMember = typeof schema.members.$inferInsert;
 const m = (id: number, firstName: string, lastName: string, o: Partial<NewMember>): NewMember => ({
   id, firstName, lastName, category: "regular", joinedOn: addDays(today, -300 - id * 97), renewsOn: addDays(today, 20 + ((id * 41) % 330)),
-  interests: [], levels: {}, headsGroups: [], leads: [], emergencyName: `Sample contact for ${firstName}`, emergencyPhone: `509-555-01${String(id).padStart(2, "0")}`, ...o,
+  interests: [], levels: {}, headsGroups: [], leads: [], emergencyName: `Sample contact for ${firstName}`, emergencyPhone: `509-555-01${String(id).padStart(2, "0")}`, phone: `509-555-01${50 + id}`, ...o,
 });
 
 // The first four are who the role switcher signs you in as (see lib/viewer.ts).
@@ -51,7 +51,7 @@ const SNO = { parking: "The lot fills by 9:30 on weekends. Carpool if you can.",
 const DISCOVER = { permit: "Discover Pass, one per car" };
 
 const events: NewEvent[] = [
-  e("Quartz Mountain lookout snowshoe", "snowshoe", 1, 1, 5, "09:30", "14:00", "Mount Spokane", "Selkirk trailhead", 12, 2, "A gentle loop through snowy forest to the lookout, with a long cocoa stop. Good first snowshoe.", { miles: 45, gainFt: 600, isPublic: true, gear: ["Snowshoes (ask if you need to borrow)", "Poles", "Warm drink"], ...SNO }),
+  e("Quartz Mountain lookout snowshoe", "snowshoe", 1, 1, 5, "09:30", "14:00", "Mount Spokane", "Selkirk trailhead", 12, 2, "A gentle loop through snowy forest to the lookout, with a long cocoa stop. Good first snowshoe.", { showPhone: true, miles: 45, gainFt: 600, isPublic: true, gear: ["Snowshoes (ask if you need to borrow)", "Poles", "Warm drink"], ...SNO }),
   e("Iller Creek winter loop", "hiking", 2, 1, 6, "10:00", "13:30", "Dishman Hills", "Iller Creek trailhead", 14, 3, "Steady climb to the Rocks of Sharon and back by the ridge. Expect packed snow in the shade.", { miles: 50, gainFt: 1100, isPublic: true, parking: "Street parking only. Don't block driveways.", gear: ["Traction devices"] }),
   e("Tuesday river walk", "hiking", 1, 1, 1, "10:00", "12:00", "Riverside State Park", "Bowl and Pitcher", 20, 2, "Easy pace, lots of talking. We go in most weather.", { miles: 35, gainFt: 200, isPublic: true, ...DISCOVER }),
   e("Tuesday river walk", "hiking", 1, 2, 1, "10:00", "12:00", "Riverside State Park", "Bowl and Pitcher", 20, 2, "Easy pace, lots of talking. We go in most weather.", { miles: 35, gainFt: 200, isPublic: true, ...DISCOVER }),

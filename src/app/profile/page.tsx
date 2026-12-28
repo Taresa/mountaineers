@@ -35,7 +35,7 @@ export default async function Profile() {
       <section aria-label="What others see" className="card mt-4 p-4">
         <h2 className="text-xl font-bold">What others see</h2>
         <p className="mt-1 text-ink-soft">Hide anything you don&apos;t want on your profile. Your name and club roles always show. You can also hide single badges and past events below.</p>
-        <ul className="mt-2">{([["photo", "Photo"], ["bio", "Introduction"], ["interests", "What I enjoy"]] as const).map(([key, label]) => <li key={key} className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{label}</span><ShowToggle item={key} hidden={member.hiddenItems.includes(key)} what={key === "interests" ? "what I enjoy" : label.toLowerCase()} /></li>)}</ul>
+        <ul className="mt-2">{([["photo", "Photo"], ["phone", "Phone number"], ["bio", "Introduction"], ["interests", "What I enjoy"]] as const).map(([key, label]) => <li key={key} className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{label}</span><ShowToggle item={key} hidden={member.hiddenItems.includes(key)} what={key === "interests" ? "what I enjoy" : label.toLowerCase()} /></li>)}</ul>
       </section>
       <Badges memberId={member.id} owner />
       <section aria-label="Membership" className="card mt-4 mb-6 p-4">
@@ -43,7 +43,7 @@ export default async function Profile() {
         <p className="mt-2"><Link href="/renew" className="font-semibold text-brand-strong underline">Renew membership</Link></p>
       </section>
       {/* Keyed so that switching roles loads the new person's answers. */}
-      <ProfileForm key={member.id} member={{ displayName: member.displayName, bio: member.bio, emergencyName: member.emergencyName, emergencyPhone: member.emergencyPhone, hidden: member.hidden, interests: member.interests, levels: member.levels }} />
+      <ProfileForm key={member.id} member={{ phone: member.phone, displayName: member.displayName, bio: member.bio, emergencyName: member.emergencyName, emergencyPhone: member.emergencyPhone, hidden: member.hidden, interests: member.interests, levels: member.levels }} />
       <PastEvents memberId={member.id} owner />
     </div>
   );

@@ -34,7 +34,7 @@ export default async function OpenToGo() {
           const what = `${activity.label}, ${formatDate(s.date)}, ${SLOTS[s.slot].label.toLowerCase()}`;
           const leaders = leadersFor(people, s.activity, me.id);
           return (
-            <li key={slotKey(s)} className="card p-5">
+            <li key={slotKey(s)} id={slotKey(s)} className="card scroll-mt-4 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-lg font-bold"><span aria-hidden>{activity.emoji}</span> {activity.label}</h2>

@@ -67,7 +67,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 
 | Requirement | Status | Difference |
 |---|---|---|
-| Update contact details and profile | 🟡 ➡️ | Profile and emergency contact. No email, phone or address. Profile picture added. Members can set a display name; waivers, leader rosters and applications still show the full name. Opened from your picture in the header. |
+| Update contact details and profile | 🟡 ➡️ | Profile, phone number and emergency contact. No email or address. Members can hide the number, and leaders can offer theirs on an event. Profile picture added. Members can set a display name; waivers, leader rosters and applications still show the full name. Opened from your picture in the header. |
 | Past events on profiles (not in the requirements) | ✅ | Each profile lists finished events with activity, difficulty and leader. Signed-in members see each other's, and each event can be hidden. People who left the directory have a profile only they can see. History is sample data, and being signed up counts as having gone. |
 | School badges on profiles (not in the requirements) | 🟡 | Round patches with the school and year finished, each of which can be hidden. The records are sample data in the code; nothing in the app records a graduation. |
 | Membership status, expiry and a renew link | 🟡 | Current or lapsed, and the date. The renew link opens a demo page that adds a year and takes no payment. |
@@ -134,4 +134,4 @@ The requirements' second tab asks for a narrow build against the Salesforce sand
 
 ## In the app but not asked for
 
-Online trip waivers, tagging people in chats, plain-language search, Open to go, five-year goals, events from partner organizations, guest registration, a membership application form, a Get involved page on ways to help run the club, a header search for people and upcoming events, and control over what shows on your own profile (names link to profiles; visitors see only name, photo and club roles).
+Online trip waivers, tagging people in chats, plain-language search, Open to go, five-year goals, events from partner organizations, guest registration, a membership application form, a Get involved page on ways to help run the club, a header search for pages, people and upcoming events, and control over what shows on your own profile (names link to profiles; visitors see only name, photo and club roles).

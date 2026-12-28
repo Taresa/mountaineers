@@ -20,7 +20,7 @@ export default async function NewEvent({ searchParams }: PageProps<"/events/new"
   const source = await getEvent(Number(params.from));
   let draft: EventDraft = {
     title: "", activity: mine[0], kind: "day", level: "", startDate: "", startTime: "09:00", endDate: "", endTime: "14:00", area: "", location: "", miles: "", gainFt: "", capacity: "12",
-    mode: "open", isPublic: false, openSignup: false, description: "", parking: "", permit: "", essentials: true, gear: "",
+    mode: "open", isPublic: false, openSignup: false, description: "", parking: "", permit: "", essentials: true, gear: "", showPhone: false,
   };
   // Coming from an "open to go" call: start with its activity, date and time.
   const activity = mine.find((a) => a === params.activity);
@@ -34,13 +34,13 @@ export default async function NewEvent({ searchParams }: PageProps<"/events/new"
     const d = draftOf(source.event);
     const startDate = nextSameWeekday(d.startDate, today);
     const nights = d.endDate ? Math.round((Date.parse(d.endDate) - Date.parse(d.startDate)) / 86_400_000) : 0;
-    draft = { ...d, duplicatedFrom: source.event.id, startDate, endDate: nights ? addDays(startDate, nights) : "" };
+    draft = { ...d, showPhone: d.showPhone && source.event.leaderId === me.id, duplicatedFrom: source.event.id, startDate, endDate: nights ? addDays(startDate, nights) : "" };
   }
   return (
     <>
       <h1 className="text-3xl font-bold">{copying ? `Duplicate “${source.event.title}”` : "Post an event"}</h1>
       <p className="mt-2 mb-6 max-w-prose text-ink-soft">{copying ? "Everything but the sign-ups is copied. We guessed the same weekday; check the date." : "Your group leader reviews it, then it goes on the calendar."}</p>
-      <EventForm draft={draft} activities={mine} submitLabel="Send for review" />
+      <EventForm draft={draft} activities={mine} submitLabel="Send for review" phone={me.phone} />
     </>
   );
 }

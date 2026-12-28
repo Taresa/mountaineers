@@ -13,6 +13,8 @@ export const members = sqliteTable("members", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
+  /** Their own number, if they choose to give one. Only signed-in members can ask for it. */
+  phone: text("phone").notNull().default(""),
   /** What they asked to be called, if not their full name. */
   displayName: text("display_name").notNull().default(""),
   category: text("category").$type<CategoryKey>().notNull(),
@@ -57,6 +59,8 @@ export const events = sqliteTable(
     mode: text("mode").$type<"open" | "approval">().notNull(),
     /** Visitors can see the details. */
     isPublic: bool("is_public").notNull(),
+  /** The poster chose to offer their phone number to members on this event. */
+  showPhone: bool("show_phone").notNull().default(false),
     /** Visitors can register as guests. Only ever true when isPublic is. */
     openSignup: bool("open_signup").notNull().default(false),
     description: text("description").notNull(),

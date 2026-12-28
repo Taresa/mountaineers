@@ -1,5 +1,6 @@
 "use server";
 
+import { phoneOnEvent, phoneOnProfile, validPhone } from "@/lib/phone";
 import { fullName, nameOf } from "@/lib/names";
 import { taggable } from "@/lib/taggable";
 import { taggedIds } from "@/lib/mentions";
@@ -567,7 +568,8 @@ export async function saveEvent(_: EventFormState, form: FormData): Promise<Even
     const status = moved || current.event.status === "returned" ? "pending" : current.event.status;
     let promoted: number[] = [];
     await db.transaction(async (tx) => {
-      await tx.update(events).set({ ...values, status }).where(eq(events.id, editing));
+      // Only the poster decides about their own number; someone else editing leaves the choice alone.
+      await tx.update(events).set({ ...values, status, ...(current.event.leaderId === me.id ? { showPhone: form.has("showPhone") } : {}) }).where(eq(events.id, editing));
       promoted = await fillFromWaitlist(tx, editing, values.capacity);
     });
     eventId = editing;
@@ -579,7 +581,7 @@ export async function saveEvent(_: EventFormState, form: FormData): Promise<Even
   } else {
     if (!activitiesFor(me).includes(d.activity)) return { errors: { activity: "You can't post this kind of event." }, message: "Check the highlighted fields." };
     const from = Number(form.get("duplicatedFrom")) || null;
-    const [row] = await db.insert(events).values({ ...values, leaderId: me.id, status: "pending", duplicatedFrom: from }).returning({ id: events.id });
+    const [row] = await db.insert(events).values({ ...values, showPhone: form.has("showPhone"), leaderId: me.id, status: "pending", duplicatedFrom: from }).returning({ id: events.id });
     eventId = row.id;
     await tellReviewers(d.activity, me.id, values.title, eventId);
   }
@@ -627,10 +629,10 @@ export async function reviewEvent(eventId: number, decision: "approved" | "retur
 
 /* ---- Profile ---- */
 
-export async function saveProfile(input: { displayName: string; bio: string; emergencyName: string; emergencyPhone: string; hidden: boolean; interests: string[]; levels: Record<string, number> }): Promise<Result> {
+export async function saveProfile(input: { phone: string; displayName: string; bio: string; emergencyName: string; emergencyPhone: string; hidden: boolean; interests: string[]; levels: Record<string, number> }): Promise<Result> {
   const { member } = await getViewer();
   if (!member) return fail("Visitors don't have a profile yet.");
-  const ok = z.object({ displayName: text(40), bio: text(300), emergencyName: text(120), emergencyPhone: text(40), hidden: z.boolean(), interests: z.array(z.string()), levels: z.record(z.string(), z.number()) }).safeParse(input);
+  const ok = z.object({ phone: text(40), displayName: text(40), bio: text(300), emergencyName: text(120), emergencyPhone: text(40), hidden: z.boolean(), interests: z.array(z.string()), levels: z.record(z.string(), z.number()) }).safeParse(input);
   if (!ok.success) return fail("Keep the introduction under 300 characters.");
   const { emergencyName, emergencyPhone } = ok.data;
   if ((emergencyName || emergencyPhone) && (!emergencyName || emergencyPhone.replace(/\D/g, "").length < 10)) return fail("Give the emergency contact a name and a phone number with area code.");
@@ -638,9 +640,11 @@ export async function saveProfile(input: { displayName: string; bio: string; eme
   if (displayName.includes("@")) return fail("A display name can't contain @.");
   const taken = displayName && (await db.select().from(members)).some((m) => m.id !== member.id && [fullName(m), m.displayName].some((n) => n.toLowerCase() === displayName.toLowerCase()));
   if (taken) return fail("Someone else already goes by that name.");
+  const { phone } = ok.data;
+  if (!validPhone(phone)) return fail("Give your phone number with its area code, using only numbers and ( ) - . +");
   const levels: Levels = {};
   for (const k of ACTIVITY_KEYS) if (ACTIVITIES[k].levels && [1, 2, 3].includes(ok.data.levels[k])) levels[k] = ok.data.levels[k];
-  await db.update(members).set({ displayName, bio: ok.data.bio, emergencyName, emergencyPhone, hidden: ok.data.hidden, interests: ACTIVITY_KEYS.filter((k) => ok.data.interests.includes(k)), levels }).where(eq(members.id, member.id));
+  await db.update(members).set({ phone, displayName, bio: ok.data.bio, emergencyName, emergencyPhone, hidden: ok.data.hidden, interests: ACTIVITY_KEYS.filter((k) => ok.data.interests.includes(k)), levels }).where(eq(members.id, member.id));
   refresh();
   return { ok: true, message: "Profile saved." };
 }
@@ -648,12 +652,28 @@ export async function saveProfile(input: { displayName: string; bio: string; eme
 export async function setProfileItem(item: string, hide: boolean): Promise<Result> {
   const { member } = await getViewer();
   if (!member) return fail("Visitors don't have a profile yet.");
-  const ok = z.string().regex(/^(photo|bio|interests|badge:[a-z0-9-]+|trip:-?\d+)$/).safeParse(item);
+  const ok = z.string().regex(/^(photo|bio|phone|interests|badge:[a-z0-9-]+|trip:-?\d+)$/).safeParse(item);
   if (!ok.success) return fail("That can't be hidden.");
   const rest = member.hiddenItems.filter((x) => x !== item);
   await db.update(members).set({ hiddenItems: hide === true ? [...rest, item] : rest }).where(eq(members.id, member.id));
   refresh();
   return { ok: true };
+}
+
+export type PhoneResult = { ok: true; phone: string } | { ok: false; error: string };
+const noPhone: PhoneResult = { ok: false, error: "That number isn't available." };
+
+export async function revealPhone(memberId: number): Promise<PhoneResult> {
+  const { member } = await getViewer();
+  if (!member || !id.safeParse(memberId).success) return noPhone;
+  const [owner] = await db.select().from(members).where(eq(members.id, memberId));
+  return owner && phoneOnProfile(member.id, owner) ? { ok: true, phone: owner.phone } : noPhone;
+}
+
+export async function revealEventPhone(eventId: number): Promise<PhoneResult> {
+  const { member } = await getViewer();
+  const row = member && id.safeParse(eventId).success ? await getEvent(eventId) : null;
+  return row && phoneOnEvent(member!.id, row.event, row.leader, Date.now()) ? { ok: true, phone: row.leader.phone } : noPhone;
 }
 
 /* ---- Membership ---- */

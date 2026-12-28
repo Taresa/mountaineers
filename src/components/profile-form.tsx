@@ -6,9 +6,10 @@ import type { Member } from "@/db/schema";
 import { ACTIVITIES, ACTIVITY_KEYS, type ActivityKey, type Levels } from "@/lib/activities";
 import { useAction } from "./action-form";
 
-export function ProfileForm({ member }: { member: Pick<Member, "bio" | "displayName" | "emergencyName" | "emergencyPhone" | "hidden" | "interests" | "levels"> }) {
+export function ProfileForm({ member }: { member: Pick<Member, "bio" | "displayName" | "phone" | "emergencyName" | "emergencyPhone" | "hidden" | "interests" | "levels"> }) {
   const [bio, setBio] = useState(member.bio);
   const [displayName, setDisplayName] = useState(member.displayName);
+  const [phone, setOwnPhone] = useState(member.phone);
   const [hidden, setHidden] = useState(member.hidden);
   const [emergencyName, setName] = useState(member.emergencyName);
   const [emergencyPhone, setPhone] = useState(member.emergencyPhone);
@@ -16,7 +17,7 @@ export function ProfileForm({ member }: { member: Pick<Member, "bio" | "displayN
   const [levels, setLevels] = useState<Levels>(member.levels);
   const { pending, run, message } = useAction();
   return (
-    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); run(() => saveProfile({ displayName, bio, emergencyName, emergencyPhone, hidden, interests, levels: levels as Record<string, number> })); }}>
+    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); run(() => saveProfile({ phone, displayName, bio, emergencyName, emergencyPhone, hidden, interests, levels: levels as Record<string, number> })); }}>
       <section className="card p-5 sm:p-6">
         <h2 className="text-xl font-bold">What I enjoy</h2>
         <p className="mt-1 mb-3 text-ink-soft">The first three show as icons beside your name.</p>
@@ -47,6 +48,8 @@ export function ProfileForm({ member }: { member: Pick<Member, "bio" | "displayN
         <h2 className="text-xl font-bold">In the directory</h2>
         <label className="block font-semibold">Display name<input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={40} className="field mt-1 font-normal" /></label>
         <p className="text-sm text-muted">Leave empty to use your full name. Waivers, trip leaders&apos; rosters and applications still show your full name.</p>
+        <label className="block font-semibold">My phone number<input type="tel" value={phone} onChange={(e) => setOwnPhone(e.target.value)} maxLength={40} className="field mt-1 font-normal" /></label>
+        <p className="text-sm text-muted">Optional. Signed-in members can ask to see it unless you hide it above. This demo has no real sign-in, so anyone can see it: use a made-up number, such as 509-555-0100.</p>
         <label className="block font-semibold">Introduction<textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} rows={2} className="field mt-1 font-normal" /></label>
         <label className="flex items-center gap-2.5"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} className="size-5 accent-brand" />Leave me out of the member directory</label>
         <p className="text-sm text-muted">Your profile is then visible only to you.</p>

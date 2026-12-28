@@ -1,3 +1,5 @@
+import { phoneOnProfile } from "@/lib/phone";
+import { RevealPhone } from "@/components/reveal-phone";
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
@@ -36,6 +38,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
       {own && member.hidden && <p className="mt-3 font-medium">Only you can see this profile, because you left the member directory.</p>}
       {rolesOf(member).length > 0 && <p className="mt-3 font-medium text-ink-soft">{rolesOf(member).map((r) => r.label).join(". ")}</p>}
       {full && member.bio && !hidden.has("bio") && <p className="mt-2 text-ink-soft">{member.bio}</p>}
+      {phoneOnProfile(viewer?.id, member) && <p className="mt-3"><RevealPhone key={member.id} of="member" id={member.id} /></p>}
       {full && <><Badges memberId={member.id} /><PastEvents memberId={member.id} /></>}
       {!viewer && <p className="mt-6 text-muted">Members see more of this profile.</p>}
     </div>

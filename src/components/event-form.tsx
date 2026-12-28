@@ -7,10 +7,11 @@ import { rememberOpened } from "./last-search";
 
 export type EventDraft = {
   id?: number; duplicatedFrom?: number; title: string; activity: ActivityKey; kind: string; level: string; startDate: string; startTime: string; endDate: string; endTime: string;
-  area: string; location: string; miles: string; gainFt: string; capacity: string; mode: "open" | "approval"; isPublic: boolean; openSignup: boolean; description: string; parking: string; permit: string; essentials: boolean; gear: string;
+  area: string; location: string; miles: string; gainFt: string; capacity: string; mode: "open" | "approval"; isPublic: boolean; openSignup: boolean; description: string; parking: string; permit: string; essentials: boolean; gear: string; showPhone: boolean;
 };
 
-export function EventForm({ draft: d, activities, submitLabel }: { draft: EventDraft; activities: ActivityKey[]; submitLabel: string }) {
+/** `phone` is the number of whoever is posting; leave it out when someone else is editing their event. */
+export function EventForm({ draft: d, activities, submitLabel, phone }: { draft: EventDraft; activities: ActivityKey[]; submitLabel: string; phone?: string }) {
   const [state, submit, pending] = useActionState<EventFormState, FormData>(saveEvent, { errors: {} });
   const [activity, setActivity] = useState(d.activity);
   const form = useRef<HTMLFormElement>(null);
@@ -82,6 +83,12 @@ export function EventForm({ draft: d, activities, submitLabel }: { draft: EventD
           {field("capacity", "Spots", (p) => <input {...p} type="number" min={1} max={200} defaultValue={d.capacity} />, "Not counting you")}
           {field("mode", "Who can sign up", (p) => <select {...p} defaultValue={d.mode}><option value="open">Any member, until it&apos;s full</option><option value="approval">I approve each person</option></select>)}
         </div>
+        {phone !== undefined && (phone ? (
+          <div>
+            <label className="flex items-center gap-2.5 font-semibold"><input type="checkbox" name="showPhone" defaultChecked={d.showPhone} className="size-5 accent-brand" />Show my phone number on this event</label>
+            <p className="text-sm text-muted">Members can select a button to see {phone}, until the event ends.</p>
+          </div>
+        ) : <p className="text-sm text-muted">To offer your phone number on this event, first add it to <a href="/profile" className="text-brand-strong underline">your profile</a>.</p>)}
         {audience("view", "Who can view it?", d.isPublic, "Members only: visitors see just the title, date and area.")}
         {audience("signup", "Who can register for it?", d.openSignup, "The public: visitors can register as guests with a name and email.")}
       </section>

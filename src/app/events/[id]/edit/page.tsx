@@ -17,7 +17,7 @@ export default async function EditEvent({ params }: PageProps<"/events/[id]/edit
   return (
     <>
       <h1 className="mb-6 text-3xl font-bold">Edit “{row.event.title}”</h1>
-      <EventForm draft={{ ...draftOf(row.event), id: row.event.id }} activities={activities} submitLabel={row.event.status === "returned" ? "Send for review again" : "Save changes"} />
+      <EventForm draft={{ ...draftOf(row.event), id: row.event.id }} activities={activities} phone={row.event.leaderId === viewer.member.id ? viewer.member.phone : undefined} submitLabel={row.event.status === "returned" ? "Send for review again" : "Save changes"} />
     </>
   );
 }

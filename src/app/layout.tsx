@@ -10,8 +10,10 @@ import { MainNav, ProfileMenu, RoleSwitcher } from "@/components/site-nav";
 import { db, schema } from "@/db";
 import { ACTIVITIES, ACTIVITY_KEYS } from "@/lib/activities";
 import { APP_NAME } from "@/lib/brand";
+import { SLOTS, slotKey } from "@/lib/openings";
+import { formatDate } from "@/lib/pacific";
 import { pushAppId } from "@/lib/push";
-import { callsFor, eventsLedBy, pendingEvents, readyToCall } from "@/lib/queries";
+import { callsFor, eventsLedBy, openSlots, pendingEvents, readyToCall } from "@/lib/queries";
 import { canLead, getViewer, isOfficer } from "@/lib/viewer";
 import { and, eq } from "drizzle-orm";
 import "./globals.css";
@@ -30,12 +32,19 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   if (m) {
     links.push({ href: "/members", label: "Members" });
   }
-  if (m && (canLead(viewer) || (await eventsLedBy(m.id)).length)) links.push({ href: "/lead", label: "My trips", count: (await callsFor(m)).length });
-  if (m?.headsGroups.length) links.push({ href: "/review", label: "Review", count: (await pendingEvents(ACTIVITY_KEYS.filter((k) => m.headsGroups.includes(ACTIVITIES[k].group)))).length });
-  if (isOfficer(viewer)) links.push({ href: "/applications", label: "Applications", count: await db.$count(schema.applications, eq(schema.applications.status, "submitted")) });
+  // What is personal, and anything waiting on this person, sits behind their picture.
+  const menu: { href: string; label: string; count?: number }[] = [];
+  let openings: { href: string; label: string }[] = [];
+  if (m) {
+    if (canLead(viewer) || (await eventsLedBy(m.id)).length) menu.push({ href: "/lead", label: "My trips", count: (await callsFor(m)).length });
+    if (m.headsGroups.length) menu.push({ href: "/review", label: "Review", count: (await pendingEvents(ACTIVITY_KEYS.filter((k) => m.headsGroups.includes(ACTIVITIES[k].group)))).length });
+    if (isOfficer(viewer)) menu.push({ href: "/applications", label: "Applications", count: await db.$count(schema.applications, eq(schema.applications.status, "submitted")) });
+    menu.push({ href: "/notifications", label: "Notifications", count: await db.$count(schema.notifications, and(eq(schema.notifications.memberId, m.id), eq(schema.notifications.read, false))) });
+    openings = (await openSlots()).filter((o) => o.rows.some((r) => r.memberId === m.id))
+      .map((o) => ({ href: `/open#${slotKey(o)}`, label: `${ACTIVITIES[o.activity].label}, ${formatDate(o.date)}, ${SLOTS[o.slot].label.toLowerCase()}` }));
+  }
   links.push({ href: "/get-involved", label: "Get involved" }, { href: "/resources", label: "Resources" });
   if (m) links.push({ href: "/groups", label: "Groups" });
-  const unread = m ? await db.$count(schema.notifications, and(eq(schema.notifications.memberId, m.id), eq(schema.notifications.read, false))) : 0;
   links.push({ href: "/help", label: "Help" });
   if (!m) links.push({ href: "/join", label: "Join" });
   return (
@@ -51,9 +60,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <img src="/icon.svg" alt="" width={44} height={44} className="size-11 shrink-0" />
                 {APP_NAME}
               </Link>
-              {m && <ProfileMenu key={m.id} id={m.id} name={nameOf(m)} unread={unread}><Avatar id={m.id} first={m.firstName} last={m.lastName} size="md" /></ProfileMenu>}
+              {m && <ProfileMenu key={m.id} id={m.id} name={nameOf(m)} links={menu} openings={openings}><Avatar id={m.id} first={m.firstName} last={m.lastName} size="md" /></ProfileMenu>}
               <form action="/search" role="search" className="order-last flex w-full gap-2 md:order-none md:w-64">
-                <input type="search" name="q" aria-label="Search people and events" placeholder="People or events" maxLength={60} className="min-h-11 min-w-0 flex-1 rounded-md border border-white/40 bg-white px-3 text-ink" />
+                <input type="search" name="q" aria-label="Search pages, people and events" placeholder="Search" maxLength={60} className="min-h-11 min-w-0 flex-1 rounded-md border border-white/40 bg-white px-3 text-ink" />
                 <button type="submit" className="min-h-11 cursor-pointer rounded-md border border-white/40 px-3 font-bold">Search</button>
               </form>
               <MainNav links={links} full={!!m} eventsWaiting={m ? await readyToCall(m) : 0} />

@@ -36,20 +36,30 @@ export function RoleSwitcher({ role }: { role: Role }) {
   );
 }
 
-/** Your own picture, which opens the way to your profile. */
-export function ProfileMenu({ id, name, unread, children }: { id: number; name: string; unread: number; children: React.ReactNode }) {
+/** Your own picture, which opens the way to your profile and to whatever is waiting for you. */
+export function ProfileMenu({ id, name, links, openings, children }: { id: number; name: string; links: { href: string; label: string; count?: number }[]; openings: { href: string; label: string }[]; children: React.ReactNode }) {
   const path = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === path;
-  const item = "flex min-h-11 items-center rounded-md px-3 font-bold hover:bg-brand-soft";
+  const item = "flex min-h-11 items-center justify-between gap-2 rounded-md px-3 font-bold hover:bg-brand-soft";
+  const waiting = links.reduce((sum, l) => sum + (l.count ?? 0), 0);
   return (
     <div className="relative shrink-0" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpenOn(null); }} onKeyDown={(e) => { if (e.key === "Escape") setOpenOn(null); }}>
-      <button type="button" aria-expanded={open} aria-label={`Your profile, ${name}${unread ? `, ${unread} new ${unread === 1 ? "notification" : "notifications"}` : ""}`} onClick={() => setOpenOn(open ? null : path)} className="relative flex size-11 cursor-pointer items-center justify-center rounded-full ring-white/60 hover:ring-2">{children}{unread > 0 && <span aria-hidden className="absolute top-0 right-0 size-3.5 rounded-full border-2 border-spruce bg-glow" />}</button>
+      <button type="button" aria-expanded={open} aria-label={`Your profile, ${name}${waiting ? `, ${waiting} waiting for you` : ""}`} onClick={() => setOpenOn(open ? null : path)} className="relative flex size-11 cursor-pointer items-center justify-center rounded-full ring-white/60 hover:ring-2">
+        {children}
+        {waiting > 0 && <span aria-hidden className="absolute -top-1 -right-1 min-w-5 rounded-full border-2 border-spruce bg-glow px-1 text-center text-xs font-bold text-ink">{waiting > 99 ? "99+" : waiting}</span>}
+      </button>
       {open && (
-        <div onClick={() => setOpenOn(null)} className="card absolute right-0 top-full z-20 mt-2 w-56 p-1 text-ink shadow-lg">
+        <div onClick={() => setOpenOn(null)} className="card absolute right-0 top-full z-20 mt-2 max-h-[70vh] w-64 overflow-y-auto p-1 text-ink shadow-lg">
           <Link href="/profile" className={item}>My profile</Link>
           <Link href={`/members/${id}`} className={item}>See what others see</Link>
-          <Link href="/notifications" className={`${item} justify-between`}>Notifications{unread > 0 && <span className="rounded-full bg-glow px-2 text-sm text-ink">{unread} new</span>}</Link>
+          {links.map((l) => <Link key={l.href} href={l.href} className={item}>{l.label}{!!l.count && <span className="rounded-full bg-glow px-2 text-sm text-ink">{l.count}<span className="sr-only"> waiting</span></span>}</Link>)}
+          {openings.length > 0 && (
+            <div className="my-1 border-y border-line py-1">
+              <p className="px-3 pt-1 text-sm font-semibold text-muted">I&apos;m open to go</p>
+              {openings.map((o) => <Link key={o.href} href={o.href} className="flex min-h-11 items-center rounded-md px-3 hover:bg-brand-soft">{o.label}</Link>)}
+            </div>
+          )}
           <Link href="/renew" className={item}>Renew Membership</Link>
         </div>
       )}
