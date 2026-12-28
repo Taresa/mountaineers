@@ -26,7 +26,8 @@ There's no sign-in. A role switcher at the top of every page changes who you are
 - **Follow an activity or an event**, then approve an event or sign up and watch Notifications.
 - **Ask the Help page** a question, like "how do I sign the waiver?"
 - **Edit a school or club page** as an officer, then restore an earlier version.
-- **Open your profile** to add a picture and see whether your membership is current, with its renewal date.
+- **Open your profile** to add a picture, see whether your membership is current and look back at school badges and past events.
+- **Choose your notices,** including new events that match your profile. As an officer, mark a school as accepting applications or announce an election date.
 - **Apply for membership** as a visitor, then review the application as an officer. Rules for each membership type, fees and guardian signatures are checked in the browser and again on the server.
 
 ## How the AI is used

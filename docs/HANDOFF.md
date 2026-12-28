@@ -1,6 +1,6 @@
 # Handoff: Trailhead Club demo (and the move to the club's repositories)
 
-Updated 2026-12-27. Repo https://github.com/Taresa/mountaineers (**public** when checked on December 27; see the content rules below). Live: https://mountaineers.vercel.app/ (the old spokane-mountaineers address redirects there), with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
+Updated 2026-12-27. Repo https://github.com/Taresa/mountaineers (**public**, and staying public; see the content rules below). Live: https://mountaineers.vercel.app/ (the old spokane-mountaineers address redirects there), with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
 
 This app is separate from the original demo (https://github.com/Taresa/Mountaineers-old, live at https://mountaineers-old.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
 
@@ -63,6 +63,9 @@ sf org login web --alias staging --instance-url https://spokanemountaineers--sta
 
 | Commit | What changed |
 |---|---|
+| `73137ce` (Dec 27) | Members choose which notices they get; officers can mark a school as accepting applications or announce an election date |
+| `ceb623f` (Dec 27) | Each kind of school has its own patch picture |
+| `8029a2c` (Dec 27) | Member profiles show school badges and past events; `rag/` holds an invented test set for a retrieval experiment not yet run |
 | `238a49b` (Dec 24, another session) | AI prompts spell out exclusions and event names |
 | `fba7320` (Dec 24, another session) | Partner listings with no time point to the organizer; a search that finds nothing clears old filters; difficulty filters keep unrated events |
 | `a86213a` (Dec 24, another session) | Search understands "no climbing" or "not too hard"; help article ranking and profile picture steps |
@@ -126,7 +129,7 @@ Next.js in this repo differs from older versions: read `AGENTS.md` and `node_mod
 **Content rules**
 - The club's terms of use bar publishing site information (term 10) and using its content without written Board permission (term 17). Some app pages are rewritten from members-only pages. The user has been told and chose to publish.
 - **Do not copy real member names, messages or the member-only discount code into the repo.** Don't download files without permission, and work read-only on the club site.
-- **The repo is public.** `docs/SPEC.md` and this file summarize members-only documents, and this file records club costs from the December 23 meeting. Removing them, including from git history, or getting the Board's permission is still open. The user raised going public with Jason, who wants a check for personal or protected information first; no decision yet.
+- **The repo is public.** `docs/SPEC.md` and this file summarize members-only documents, and this file records club costs from the December 23 meeting. **The user decided on December 27 that the repository stays public.** The user had raised going public with Jason, who wanted a check for personal or protected information first; no check or Board permission is recorded.
 - The club's own site links "Washington Environmental Council" to a Connecticut group (`wec-ct.org`). The app uses `wecprotects.org`, which is unverified.
 
 ## 1. Goal

@@ -77,4 +77,4 @@ On an iPhone, the site has to be added to the Home Screen before alerts work.
 - Anyone with the link can switch roles and change the data. Run `npm run db:reset:live` to put it back.
 - After this, every push to `main` redeploys the site.
 - The database is in US West. If pages feel slow, set the Vercel function region to match.
-- The repository is public, and `docs/` summarizes members-only club documents. See the content rules in `HANDOFF.md`.
+- The repository is public and stays public (decided December 27). `docs/` summarizes members-only club documents; see the content rules in `HANDOFF.md`.
