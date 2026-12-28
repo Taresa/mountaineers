@@ -4,7 +4,7 @@ import { BOARD, BOARD_EMAIL, COMMITTEES, OFFICERS, PATH } from "@/content/leader
 import { nextElection } from "@/lib/announcements";
 import { formatDate } from "@/lib/pacific";
 
-export const metadata: Metadata = { title: "Get involved", description: "Ways to help run the club: committees, the Board, officers, leading and teaching." };
+export const metadata: Metadata = { title: "Get involved", description: "Ways to help run the club: presenting, committees, the Board, officers, leading and teaching." };
 
 export default async function GetInvolved() {
   const election = await nextElection();
@@ -12,6 +12,7 @@ export default async function GetInvolved() {
   const mail = (address: string, label: string) => <a href={`mailto:${address}`} className={link}>{label}</a>;
   const secretary = OFFICERS.find((o) => o.title === "Secretary")!;
   const leadership = COMMITTEES.flatMap((g) => g.list).find((c) => c.name === "Leadership")!;
+  const events = COMMITTEES.flatMap((g) => g.list).find((c) => c.name === "Club events")!;
   return (
     <div className="max-w-4xl">
       <h1 className="text-3xl font-bold">Get involved</h1>
@@ -20,6 +21,10 @@ export default async function GetInvolved() {
       <h2 className="mt-8 text-2xl font-bold">From student to leader</h2>
       <ol className="mt-3 grid gap-3 sm:grid-cols-2">{PATH.map(([t, d], i) => <li key={t} className="card p-4"><p className="font-bold">{i + 1}. {t}</p><p className="text-ink-soft">{d}</p></li>)}</ol>
       <p className="mt-3"><Link href="/schools" className={link}>See the schools</Link>. To find the next leadership seminar, {mail(leadership.email, "email the Leadership chair")}.</p>
+
+      <h2 className="mt-8 text-2xl font-bold">Present at a meeting</h2>
+      <p className="mt-2 max-w-prose">Meetings often feature a member&apos;s slideshow: photos and stories from their trips and travels, and what they learned along the way. You don&apos;t need to be a leader or a professional.</p>
+      <p className="mt-3">{mail(events.email, "Offer a presentation")}. Say where you went or what you know, and about how long you&apos;d like to talk.</p>
 
       <h2 className="mt-8 text-2xl font-bold">Join a committee</h2>
       <p className="mt-2 max-w-prose">Committees run the club&apos;s programs. They schedule events and provide leaders, keep the Board informed about community and public lands issues, and bring it proposals. Any member can volunteer for any committee: write to its chair. The President appoints chairs with the Board&apos;s approval.</p>
