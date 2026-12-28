@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ElectionForm } from "@/components/notice-controls";
 import { Person } from "@/components/person";
 import { GROUPS, type GroupKey } from "@/lib/activities";
@@ -18,6 +19,7 @@ export default async function Leadership() {
     <div className="max-w-4xl">
       <h1 className="text-3xl font-bold">Club leadership</h1>
       <p className="mt-2 text-lg text-ink-soft">The club is run entirely by volunteers. These people are invented, and the addresses don&apos;t receive mail.</p>
+      <p className="mt-2"><Link href="/get-involved" className="font-semibold text-brand-strong underline">How to get involved</Link></p>
       <h2 className="mt-8 text-2xl font-bold">How members become leaders</h2>
       <ol className="mt-3 grid gap-3 sm:grid-cols-2">{PATH.map(([t, d], i) => <li key={t} className="card p-4"><p className="font-bold">{i + 1}. {t}</p><p className="text-ink-soft">{d}</p></li>)}</ol>
       <h2 className="mt-8 text-2xl font-bold">Officers</h2>

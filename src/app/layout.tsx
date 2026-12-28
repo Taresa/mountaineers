@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   if (m && (canLead(viewer) || (await eventsLedBy(m.id)).length)) links.push({ href: "/lead", label: "My trips", count: (await callsFor(m)).length });
   if (m?.headsGroups.length) links.push({ href: "/review", label: "Review", count: (await pendingEvents(ACTIVITY_KEYS.filter((k) => m.headsGroups.includes(ACTIVITIES[k].group)))).length });
   if (isOfficer(viewer)) links.push({ href: "/applications", label: "Applications", count: await db.$count(schema.applications, eq(schema.applications.status, "submitted")) });
-  links.push({ href: "/resources", label: "Resources" });
+  links.push({ href: "/get-involved", label: "Get involved" }, { href: "/resources", label: "Resources" });
   if (m) links.push({ href: "/groups", label: "Groups" }, { href: "/notifications", label: "Notifications", count: await db.$count(schema.notifications, and(eq(schema.notifications.memberId, m.id), eq(schema.notifications.read, false))) });
   links.push({ href: "/help", label: "Help" });
   links.push(m ? { href: "/profile", label: "Profile" } : { href: "/join", label: "Join" });
