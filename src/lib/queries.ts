@@ -16,18 +16,20 @@ const WEEK = 7 * 86_400_000;
 /**
  * Keeps an unattended demo from running out of events: when little is left on the calendar, every event moves
  * forward by the same number of whole weeks, so weekdays and clock times stay put.
+ * The sample history (ids below zero, see db/seed.ts) never moves.
  */
 async function rollDemoDates() {
   const now = Date.now();
   // Other organizations' dates are real, so they never move.
-  const [{ last }] = await db.select({ last: max(events.startsAt) }).from(events).where(isNull(events.externalUrl));
+  const moves = and(isNull(events.externalUrl), gt(events.id, 0));
+  const [{ last }] = await db.select({ last: max(events.startsAt) }).from(events).where(moves);
   if (!last || last > now + 3 * WEEK) return;
   const weeks = Math.ceil((now + 6 * WEEK - last) / WEEK);
   await db.transaction(async (tx) => {
     // Checked again inside the transaction, so two visitors at once don't move everything twice.
-    const [again] = await tx.select({ last: max(events.startsAt) }).from(events).where(isNull(events.externalUrl));
+    const [again] = await tx.select({ last: max(events.startsAt) }).from(events).where(moves);
     if (again.last !== last) return;
-    for (const e of await tx.select({ id: events.id, s: events.startsAt, t: events.endsAt }).from(events).where(isNull(events.externalUrl))) {
+    for (const e of await tx.select({ id: events.id, s: events.startsAt, t: events.endsAt }).from(events).where(moves)) {
       await tx.update(events).set({ startsAt: addWeeks(e.s, weeks), endsAt: addWeeks(e.t, weeks) }).where(eq(events.id, e.id));
     }
   });
@@ -85,6 +87,27 @@ export async function getRoster(eventId: number) {
 export async function eventsLedBy(memberId: number) {
   const requested = sql<number>`(select count(*) from registrations r where r.event_id = events.id and r.status = 'requested')`;
   return db.select({ event: events, attending: attendingCount, requested }).from(events).where(and(or(eq(events.leaderId, memberId), sql`exists (select 1 from json_each(events.co_leaders) where value = ${memberId})`), isNull(events.externalUrl), gt(events.startsAt, Date.now()))).orderBy(asc(events.startsAt));
+}
+
+/** Finished club events this person was on, newest first: as leader, co-leader or with a spot. */
+export async function pastEvents(memberId: number) {
+  const rows = await db
+    .select({ event: events, leader: members })
+    .from(events)
+    .innerJoin(members, eq(members.id, events.leaderId))
+    .where(and(
+      eq(events.status, "approved"),
+      isNull(events.externalUrl),
+      lt(events.endsAt, Date.now()),
+      or(
+        eq(events.leaderId, memberId),
+        sql`exists (select 1 from json_each(events.co_leaders) where value = ${memberId})`,
+        sql`exists (select 1 from registrations r where r.event_id = events.id and r.member_id = ${memberId} and r.status = 'attending')`,
+      ),
+    ))
+    .orderBy(desc(events.startsAt));
+  const everyone = await allMembers();
+  return rows.map(({ event, leader }) => ({ event, leaders: [leader, ...event.coLeaders.flatMap((id) => everyone.find((m) => m.id === id) ?? [])] }));
 }
 
 export async function pendingEvents(activities: ClubEvent["activity"][]) {

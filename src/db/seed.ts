@@ -91,6 +91,29 @@ const events: NewEvent[] = [
   e("Cabin opening weekend", "chalet", null, 5, 5, "10:00", "16:00", "Mount Spokane", "Club cabin", 10, 12, "Stack wood, air out the bunks and share lunch. Ten people at most.", { essentials: false, gear: ["Work gloves", "Something for lunch"], ...SNO }),
 ];
 
+// History for the profiles. Ids below zero mark it, so it stays put when upcoming events roll forward.
+let pastId = 0;
+const past = (title: string, activity: ActivityKey, level: number | null, weeksAgo: number, day: number, area: string, location: string, leaderId: number, went: number[], o: Extra = {}) => ({
+  event: e(title, activity, level, -weeksAgo, day, "09:00", "13:00", area, location, 20, leaderId, "A past event, made up for this demo.", { ...o, id: --pastId }),
+  went,
+});
+const history = [
+  past("First snow walk", "snowshoe", 1, 1, 5, "Mount Spokane", "Selkirk trailhead", 2, [1, 11, 12, 16]),
+  past("Solstice social", "social", null, 1, 4, "Spokane", "Community hall", 9, [1, 4, 5, 6, 7, 8, 13, 15]),
+  past("Early season ski tour", "skiing", 2, 2, 6, "Mount Spokane", "Lower Sno-Park", 8, [3, 11, 16]),
+  past("Gym climbing night", "climbing", 1, 3, 3, "Spokane", "Climbing gym, downtown", 5, [1, 4, 13]),
+  past("Pool roll practice", "paddling", 2, 4, 3, "Spokane", "Community pool", 7, [1, 15]),
+  past("Larch season ridge hike", "hiking", 3, 8, 5, "Mount Spokane", "Bald Knob", 3, [2, 14, 16, 10]),
+  past("Cabin woodcutting day", "chalet", null, 9, 6, "Mount Spokane", "Club cabin", 12, [4, 6, 9, 13]),
+  past("Fall trail repair", "service", null, 10, 5, "Dishman Hills", "Camp Caro", 9, [1, 10, 12, 14]),
+  past("Lakeshore cleanup", "conservation", null, 11, 5, "Liberty Lake", "Regional park entrance", 10, [7, 11, 15, 16]),
+  past("Gravel loop through the wheat", "biking", 2, 13, 5, "Palouse", "Rosalia park", 6, [3, 5, 13]),
+  past("Singletrack evening ride", "mtb", 2, 14, 2, "Beacon Hill", "Camp Sekani", 6, [8, 13]),
+  past("Lake overnight", "backpacking", 2, 15, 5, "Liberty Lake", "Regional park entrance", 2, [3, 5, 14]),
+  past("Boulder field scramble", "scrambling", 3, 16, 6, "Dishman Hills", "Stevens Creek trailhead", 3, [5, 8, 14]),
+  past("Sunset river paddle", "paddling", 1, 18, 4, "Riverside State Park", "St. George's put-in", 7, [1, 2, 15]),
+];
+
 const reg = (eventId: number, memberId: number, status: Registration = "attending", note = "") => ({ eventId, memberId, status, note, signedUpAt: Date.now() - (30 - memberId) * 3_600_000 });
 const registrations = [
   reg(1, 10), reg(1, 11), reg(1, 12), reg(1, 16), reg(2, 1), reg(2, 10), reg(2, 14), reg(2, 16), reg(3, 12), reg(3, 4), reg(4, 12),
@@ -102,6 +125,7 @@ const registrations = [
   // Requests on Marisol's overnight, for the Leader role to answer.
   reg(17, 14), reg(17, 10, "requested", "First winter trip. I have a 0 degree bag."), reg(17, 16, "requested"), reg(17, 11, "requested", "Can I share a tent?"),
   reg(15, 4), reg(15, 10), reg(15, 11), reg(16, 12), reg(16, 11), reg(24, 12), reg(24, 13), reg(24, 11),
+  ...history.flatMap((h) => h.went.map((memberId) => reg(h.event.id!, memberId))),
 ];
 
 const app = (o: Partial<Application>): Application => ({
@@ -157,7 +181,7 @@ for (const ev of events) if (OPEN_TO_PUBLIC.includes(ev.title)) ev.openSignup = 
 async function seed() {
   for (const t of [schema.pageVersions, schema.notifications, schema.follows, schema.groupMembers, schema.aiCalls, schema.posts, schema.uploads, schema.goalVolunteers, schema.leaderCalls, schema.openings, schema.registrations, schema.applications, schema.events, schema.members]) await db.delete(t);
   await db.insert(schema.members).values(members);
-  await db.insert(schema.events).values(events);
+  await db.insert(schema.events).values([...events, ...history.map((h) => h.event)]);
   await db.insert(schema.registrations).values(registrations);
   await db.insert(schema.openings).values(openings);
   await db.insert(schema.posts).values(posts);
@@ -166,7 +190,7 @@ async function seed() {
   await db.insert(schema.notifications).values(notices);
   await db.insert(schema.goalVolunteers).values(volunteers);
   await db.insert(schema.applications).values(applications.map((data, i) => ({ data, totalCents: totalCents(data), seeded: true, submittedAt: Date.now() - (i + 1) * 7 * 3_600_000 })));
-  console.log(`Seeded ${members.length} members, ${events.length} events, ${registrations.length} sign-ups, ${applications.length} applications, ${openings.length} open-to-go names.`);
+  console.log(`Seeded ${members.length} members, ${events.length} upcoming events, ${history.length} past events, ${registrations.length} sign-ups, ${applications.length} applications, ${openings.length} open-to-go names.`);
 }
 
 seed().then(() => process.exit(0), (err) => {

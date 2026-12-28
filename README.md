@@ -67,6 +67,10 @@ One full pass cost about 1 cent on Haiku and 37 cents on Opus. To use Haiku, set
 
 **What this doesn't prove.** The test set is small. The import answer key came from Opus's output, and only one of its five sites with events was checked against the partner's page. Before a real launch I'd grow the set from real member questions and check every date at its source.
 
+## Retrieval experiment (planned)
+
+[`rag/`](rag/README.md) holds 17 invented club documents, including superseded versions, and 26 questions with reference answers. It is the test set for a retrieval-augmented generation comparison that has not been run yet.
+
 ## Run it
 
 Needs Node 22 or later.

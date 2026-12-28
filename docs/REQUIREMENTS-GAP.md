@@ -68,6 +68,8 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 | Requirement | Status | Difference |
 |---|---|---|
 | Update contact details and profile | 🟡 ➡️ | Profile and emergency contact. No email, phone or address.  Profile picture added. |
+| Past events on profiles (not in the requirements) | ✅ | Each profile lists finished events with activity, difficulty and leader. Signed-in members see each other's, except people who left the directory. History is sample data, and being signed up counts as having gone. |
+| School badges on profiles (not in the requirements) | 🟡 | Round patches with the school and year finished. The records are sample data in the code; nothing in the app records a graduation. |
 | Membership status, expiry and a renew link | 🟡 | Current or lapsed, and the date. No renew link. |
 | Member documents, resources, discounts | ✅ | Sample text |
 | Activity feed and notifications | 🟡 | A notifications list. No combined feed. |

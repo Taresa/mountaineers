@@ -19,7 +19,7 @@ export const ARTICLES: Article[] = [
   a("find", "Find an event", "Filters, calendar and plain-language search.", "find search filter calendar list easy weekend level difficulty",
     ["Open Events.", "Type what you want, such as an easy snowshoe this weekend, or use the filters.", "Remove any filter chip that isn't what you meant. Switch between the list and the calendar at any time. The calendar has day, week and month views, colored by activity group."]),
   a("profile", "Update your profile", "Introduction, interests, levels and directory listing.", "profile photo picture avatar bio interests level hidden directory emergency contact renew membership",
-    ["Open Profile.", "Change your introduction, interests, levels, emergency contact or directory listing.", "To add a picture, choose a file under Profile picture and choose Save picture.", "Save. Your membership type, status and renewal date are shown at the top."]),
+    ["Open Profile.", "Change your introduction, interests, levels, emergency contact or directory listing.", "To add a picture, choose a file under Profile picture and choose Save picture.", "Save. Your membership type, status and renewal date are shown at the top.", "Past events at the bottom lists what you have been on. Other members see the same list when they open your name under Members, unless you have left the directory."]),
   a("join-club", "Apply for membership", "For visitors.", "apply join club membership dues fee member",
     ["Switch to Visitor and open Join.", "Choose a membership type and fill in the form.", "An officer reviews the application."], "This demo takes no payment."),
   a("request-trip", "Ask for a trip or event", "For members.", "request trip event ask open to go leader idea",

@@ -32,7 +32,7 @@ export default async function Members({ searchParams }: PageProps<"/members">) {
       <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {people.map((m) => (
           <li key={m.id} className="card p-4">
-            <Person member={m} interests className="text-lg" />
+            <Link href={`/members/${m.id}`} className="hover:underline"><Person member={m} interests className="text-lg" /></Link>
             {rolesOf(m).length > 0 && <p className="mt-1 text-sm font-medium text-ink-soft">{rolesOf(m).map((r) => r.label).join(". ")}</p>}
             {m.bio && <p className="mt-1 text-ink-soft">{m.bio}</p>}
           </li>
