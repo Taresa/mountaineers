@@ -71,6 +71,14 @@ Each demo role is one shared person, so an alert for Marisol Quint reaches every
 
 On an iPhone, the site has to be added to the Home Screen before alerts work.
 
+## Keeping the database awake
+
+Turso's free plan [archives a database after 10 days of inactivity](https://docs.turso.tech/cli/group/unarchive.md), and bringing it back is a manual step. So `vercel.json` defines a [Vercel cron job](https://vercel.com/docs/cron-jobs) (a scheduled task) that calls `/api/keepalive` once a day, at some point between 13:00 and 14:00 UTC. That route reads one row from the events table and returns no data.
+
+- **Check it:** in Vercel, open the cron job's logs. Each daily run should show status 200. Cron jobs run only on the production deployment, and Vercel doesn't retry a failed run.
+- **If the database is already archived** (pages that load data show errors): with Turso's command-line tool, run `turso group list`, then `turso group unarchive <group-name>`. On Windows the tool [needs WSL](https://docs.turso.tech/cli/installation) (a Linux environment inside Windows).
+- **Not guaranteed:** Turso doesn't say what counts as activity. Load the demo before you share the link.
+
 ## Good to know
 
 - When `src/db/schema.ts` or the sample data changes, run `npm run db:reset:live` **right before** pushing to `main`, and push straight away. The new code needs the new tables and columns, and the old code can crash on the new data. If the change only adds columns or tables, adding just those to the live database keeps what people entered.
