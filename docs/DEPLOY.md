@@ -75,7 +75,9 @@ On an iPhone, the site has to be added to the Home Screen before alerts work.
 
 Turso's free plan [archives a database after 10 days of inactivity](https://docs.turso.tech/cli/group/unarchive.md), and bringing it back is a manual step. So `vercel.json` defines a [Vercel cron job](https://vercel.com/docs/cron-jobs) (a scheduled task) that calls `/api/keepalive` once a day, at some point between 13:00 and 14:00 UTC. That route reads one row from the events table and returns no data.
 
-- **Check it:** in Vercel, open the cron job's logs. Each daily run should show status 200. Cron jobs run only on the production deployment, and Vercel doesn't retry a failed run.
+- **Check the job:** in Vercel, go to **Observability**, **Schedules**, then the **Cron Jobs** tab. `/api/keepalive` should show as Active. Cron jobs run only on the production deployment, and Vercel doesn't retry a failed run.
+- **Test it:** on that row, select **⋯**, then **Run**. Open **Logs** in the sidebar, switch from **Runtime Logs** to **Request Logs**, and look for `/api/keepalive` with status 200. The row's **View Logs** opens Runtime Logs, which looks empty because the route prints nothing.
+- **Logs don't last:** the Hobby (free) plan [keeps them for 1 hour](https://vercel.com/docs/logs/runtime), so a scheduled run is usually gone by the time you look. Opening `/api/keepalive` in a browser shows whether the database can be read now, but not whether the schedule ran.
 - **If the database is already archived** (pages that load data show errors): with Turso's command-line tool, run `turso group list`, then `turso group unarchive <group-name>`. On Windows the tool [needs WSL](https://docs.turso.tech/cli/installation) (a Linux environment inside Windows).
 - **Not guaranteed:** Turso doesn't say what counts as activity. Load the demo before you share the link.
 
