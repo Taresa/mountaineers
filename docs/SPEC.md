@@ -2,9 +2,9 @@
 
 Status: draft. Based on a read-only review of the current member site (spokanemountaineers.org/s/) on 2026-12-20/21, including all 17 school and seminar pages, plus web research on difficulty rating systems and OneSignal.
 
-**Prototype:** a small part of this spec is built (events, sign-ups, filtering, profiles, membership form). See section 0 of `HANDOFF.md`.
+**Prototype:** a demo builds a small part of this spec (events, sign-ups, filtering, profiles, membership form). It isn't going live and won't connect to any club system. See `HANDOFF.md`.
 
-Purpose: define an AI-enabled replacement for the current Salesforce Experience Cloud site, plus new capabilities: **consistent search and filtering, event duplication, activity-type ratings and qualifications, waivers with a leader roster, availability matching, OneSignal notifications, and a gear swap marketplace.**
+Purpose: define an AI-enabled replacement for the current member site, plus new capabilities: **consistent search and filtering, event duplication, activity-type ratings and qualifications, waivers with a leader roster, availability matching, OneSignal notifications, and a gear swap marketplace.**
 
 Changes from v0.1: qualification checks are **warn-only** (decided); waiver workflow, roster view, duplicate event, filtering, OneSignal, gear swap and per-activity rating scales added; all school pages reviewed.
 
@@ -14,7 +14,7 @@ Changes in v0.4: **online signing is the main waiver route**, with on-device sig
 
 ## 1. Background
 
-The club (about 1,075 clubwide members, 100+ years old) runs on a Salesforce Experience Cloud site. Chatter provides feeds, groups and DMs. Events go through a Salesforce approval process. School pages are generated from Salesforce records and edited by directors under Manage > School pages. Dues are handled in Donorbox. Slack is used alongside for carpools and logistics.
+The club (about 1,075 clubwide members, 100+ years old) has a member site with feeds, groups and direct messages. Events go through an approval process. School pages are generated from club records and edited by directors under Manage > School pages. Dues are handled in Donorbox. Slack is used alongside for carpools and logistics.
 
 Pain points to address (to be validated with members and leaders):
 - **Filtering is inconsistent** between the desktop site and the phone view when searching for events. Members get different results or different controls depending on device.
@@ -24,7 +24,7 @@ Pain points to address (to be validated with members and leaders):
 - Leaders re-enter events from scratch to repeat a hike.
 - Paperwork (waivers, incident forms) lives in PDFs; there is no record per trip of who has signed.
 - The Chalet is booked by creating a fake event.
-- Gear swapping happens in a Chatter group (about 57 members) with no structure.
+- Gear swapping happens in a site group (about 57 members) with no structure.
 
 ## 2. Goals and non-goals
 
@@ -679,7 +679,6 @@ All events can receive feedback.
 - Accessibility: WCAG 2.1 AA.
 - Privacy: members control visibility; minors get extra protection; contact info and availability visible only to the relevant leaders; access logged; exportable and deletable on request.
 - Security: role-based access; audit logging; SSO via Google and Microsoft; secrets (OneSignal key) server-side only.
-- Migration path from Salesforce: users, groups, events, registrations, documents, posts, school records (scope TBD).
 - Performance: handle a burst at school application opening.
 
 ## 7. Phasing (proposal)
@@ -692,7 +691,7 @@ All events can receive feedback.
 6. **Schools**: structured courses, applications, cohorts, multiple instructors per run, **requirement tracking** (attendance, events that count, trail work entries), progress dashboards, graduation.
 7. **Gear swap marketplace.**
 8. **AI layer**: conversational search, fit check, drafting, Q&A, listing assistant.
-9. **Chalet booking, feed and messaging parity, leader pipeline, data migration and cutover.**
+9. **Chalet booking, feed and messaging parity, leader pipeline.**
 
 ## 8. Open questions
 
@@ -713,7 +712,7 @@ All events can receive feedback.
 9. OneSignal plan and budget; which channels (push, email, SMS)? Native app or PWA?
 10. Gear swap: allow shipping, price caps, or featured club consignment sales? Any prohibited items beyond recalled safety gear?
 11. What exactly is inconsistent in filtering today (desktop vs phone)? Please collect examples.
-12. Which Salesforce data must be migrated and can it be exported?
+12. (Dropped: the demo moves no real data.)
 13. Donorbox integration depth (status sync only, or more)?
 14. Minor handling: guardian accounts and in-app consent forms?
 15. **Past waiver records:** what is the layout of the Secretary's spreadsheet, how far back does it go, and are the photographed waivers archived anywhere? Can we get redacted samples to test import and the AI reader?
@@ -734,8 +733,6 @@ All events can receive feedback.
 Top-level navigation: Home, My Mountaineers, Activity Groups, Calendar of Events, Schools & Clinics (18 pages including the directors' page), Resources (9 pages), Help (help center, contact support, my cases).
 
 Activity groups: Clubwide, Chalet, Conservation, Gravel and Road Biking, Climb, Hike, Mountain Bike, Paddle, Ski, plus committees, leader groups (Hiking Leaders has a Files area with three files), school cohorts, Families, Orienteering, Gear Swap and others.
-
-Technical notes: Salesforce Lightning Experience Cloud (record pages for Event Registration, Group, Profile; list views; Chatter; approval processes). Event URLs `/s/event-registration/<id>`, groups `/s/group/<id>`, profiles `/s/profile/<id>`.
 
 ### Appendix B: Schools and seminars (reviewed 2026-12-21)
 
@@ -758,7 +755,7 @@ Technical notes: Salesforce Lightning Experience Cloud (record pages for Event R
 | Backcountry Ski School | $150 | 9 | 18 | Advanced skier; Level 1 avalanche course before touring | 8 sessions; peer-led, not guided |
 | Mountain Bike Fundamentals | n/a | n/a | n/a | n/a | Not offered right now |
 | Mountain Bike Intermediate | n/a | n/a | n/a | n/a | Not offered right now |
-| For School Directors and Chairs | n/a | n/a | n/a | n/a | Guidance for editing school pages; pages come from Salesforce records |
+| For School Directors and Chairs | n/a | n/a | n/a | n/a | Guidance for editing school pages; pages come from club records |
 
 ### Appendix C: Candidate rating scales by discipline
 

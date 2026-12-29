@@ -1,4 +1,4 @@
-/** How phone numbers are handled here, and what the real club site would still need. Opens on click or tap. */
+/** How phone numbers are handled here, and what a real club would still need. Opens on click or tap. */
 export function PhoneHelp() {
   const list = "mt-1 list-disc space-y-1 pl-5";
   return (
@@ -18,7 +18,7 @@ export function PhoneHelp() {
           <li>Visitors can&apos;t see any numbers, and other members can&apos;t see a junior member&apos;s.</li>
           <li>There is no real sign-in, so anyone can act as a member. Use a made-up number.</li>
         </ul>
-        <h3 className="mt-3 font-bold">The real club site would also need</h3>
+        <h3 className="mt-3 font-bold">A real club would also need</h3>
         <ul className={list}>
           <li>Real sign-in, so only current members can ask for a number.</li>
           <li>The daily limit and the record of who asked to rest on real accounts. Here everyone shares the demo ones.</li>

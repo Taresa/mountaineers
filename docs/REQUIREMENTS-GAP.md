@@ -4,9 +4,9 @@ Compares this app with [Member site frontend requirements](https://claude.ai/art
 
 **Last updated:** 2026-12-28. This app is now a demo only, under an invented club name, with no link to a real renewal page. The real site is built separately.
 
-**Scope:** this records how the demo differs. It isn't the plan for the real site, which is built in the Spokane Mountaineers GitHub organization.
+**Scope:** this records how the demo differs. It isn't the plan for the real site, which is built in the Spokane Mountaineers GitHub organization. These gaps are the source for issues to be written there, so the Salesforce details stay.
 
-**Status:** ✅ Met · 🟡 Partly · ❌ Missing · ⏸️ Left out on purpose · ➡️ In the [roadmap](ROADMAP.md)
+**Status:** ✅ Met · 🟡 Partly · ❌ Missing · ⏸️ Left out on purpose · ➡️ Planned, either in the demo's [ideas list](ROADMAP.md) or for the real site
 
 A ✅ means the prototype does it with made-up people and no sign-in. It does not mean it is ready for real members.
 

@@ -34,7 +34,7 @@ The default model for both is Claude Opus 5.6, which needs an account with 30-da
 
 ## Planned
 
-None of these is built. Section numbers refer to [SPEC.md](SPEC.md), and phases to [ROADMAP.md](ROADMAP.md). The phase is the earliest one where the thing the feature works on would exist.
+None of these is built. Section numbers refer to [SPEC.md](SPEC.md), and phases to its section 7. The phase is the earliest one where the thing the feature works on would exist.
 
 | Feature | What it would do | Guardrail | Phase |
 |---|---|---|---|

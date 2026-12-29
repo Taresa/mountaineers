@@ -119,4 +119,4 @@ Next.js, React, TypeScript, Tailwind, and Drizzle over SQLite: a local file in d
 - It's a prototype. Anyone can switch to any role, so nothing entered is private. Use made-up details.
 - The membership form takes no payment, and its release text is sample wording, not a legal document.
 - Messages, files, pictures, guests, notifications and page edits that people add are cleared after a day.
-- What's planned but not built, such as dues, school applications and carpools, is in [docs/ROADMAP.md](docs/ROADMAP.md). How the app compares with the member site requirements is in [docs/REQUIREMENTS-GAP.md](docs/REQUIREMENTS-GAP.md).
+- Ideas not yet built, such as dues, school applications and carpools, is in [docs/ROADMAP.md](docs/ROADMAP.md). How the app compares with the member site requirements is in [docs/REQUIREMENTS-GAP.md](docs/REQUIREMENTS-GAP.md).
