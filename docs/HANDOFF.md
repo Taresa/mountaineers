@@ -6,7 +6,7 @@ This app is separate from the original demo (https://github.com/Taresa/Mountaine
 
 ## Start here
 
-**This is a portfolio demo, and it stays one** (confirmed December 28). It isn't going live for a real club and will never connect to the club's systems. Don't plan or build for either here. The one exception is `docs/REQUIREMENTS-GAP.md`: the user will use it to write issues in the Spokane Mountaineers GitHub organization, so keep its Salesforce details. Earlier issue drafts for the club's `member-site` (not filed) are in the private Claude doc "Feature comparison: demo site and spokanemountaineers.org".
+**This is a portfolio demo, and it stays one** (confirmed December 28). It isn't going live for a real club and will never connect to the club's systems. Don't plan or build for either here. The one exception is `docs/REQUIREMENTS-GAP.md`: the user will use it to write issues in the Spokane Mountaineers GitHub organization, so keep its Salesforce details. #191 to #215 were filed in the club's `member-site` on December 28, and the user is editing them there, so GitHub is the current text. Earlier issue drafts (not compared with these) are in the private Claude doc "Feature comparison: demo site and spokanemountaineers.org".
 
 **Work from `C:\Users\tares\orca\projects\mountaineers`** (from December 28). The old `spokane-mountaineers` folder is a second copy of the same repository, to be deleted once nothing is missing.
 
