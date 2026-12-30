@@ -14,6 +14,7 @@ There's no sign-in. A role switcher at the top of every page changes who you are
 
 - **Filter events, open one, then go back.** The filters, sort and scroll position are still there, on a phone too. They live in the URL, so a filtered list can also be reloaded or shared.
 - **Describe an outing in your own words,** like "easy snowshoe in January with spots left". It sets the ordinary filters, and lists any words it didn't use. It understands leaving things out, such as "no climbing" or "not too hard".
+- **See what a difficulty level means** by selecting it on any event, or from the Difficulty filter.
 - **Switch to the calendar** for day, week and month views, colored by activity group.
 - **Join a full event** as a member, then free up a spot as its leader. The next person on the waitlist moves up. Leaders can change the waitlist order.
 - **Bring a guest.** After signing up, add one and copy their private link, where they sign their own waiver. No email is sent.

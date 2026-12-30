@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import NotFound from "@/app/not-found";
 import { CancelEvent, GuestSignUp, MemberWaiver, PackingList, PaperWaiverButton, PlusOne, RequestButtons, WaitlistOrder, ReviewEvent, Share, SignUp } from "@/components/event-actions";
 import { LevelPill } from "@/components/event-card";
+import { LevelsLink } from "@/components/levels-link";
 import { BackToResults } from "@/components/last-search";
 import { AddPerson, CoLeaderRemove } from "@/components/leader-actions";
 import { Person } from "@/components/person";
@@ -163,7 +164,7 @@ export default async function EventPage({ params }: PageProps<"/events/[id]">) {
               </>
             ) : (
               <>
-                {warning && (!mine || mine === "cancelled") && <p className="mb-3 rounded-lg bg-glow-soft p-3 text-glow-ink">{warning} You can still sign up, and the leader will see this note.</p>}
+                {warning && (!mine || mine === "cancelled") && <p className="mb-3 rounded-lg bg-glow-soft p-3 text-glow-ink">{warning} You can still sign up, and the leader will see this note. <LevelsLink activity={e.activity}>What the levels mean</LevelsLink></p>}
                 {e.mode === "approval" && !mine && <p className="mb-3 text-ink-soft">The leader approves each person for this trip.</p>}
                 <SignUp eventId={e.id} status={mine} full={left === 0} approval={e.mode === "approval"} oneClick={oneClick} guestName={guestName} />
                 {contact && mine && mine !== "cancelled" && mine !== "declined" && <MemberWaiver key={`${me.id}:${e.id}`} eventId={e.id} signedOn={myWaiver ? formatDay(myWaiver.signedAt) : null} paper={!!myWaiver && onPaper(myWaiver)} minor={me.category === "junior"} contact={contact} name={`${me.firstName} ${me.lastName}`} />}

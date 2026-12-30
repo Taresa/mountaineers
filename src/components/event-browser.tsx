@@ -6,6 +6,7 @@ import { ACTIVITIES, ACTIVITY_KEYS, LEVEL_LABELS, type Level } from "@/lib/activ
 import { chips, cleared, eventsHref, SORTS, type EventFilter, type SortKey } from "@/lib/filters";
 import { addDays, thisWeekend } from "@/lib/pacific";
 import { AskBar } from "./ask-bar";
+import { LevelsLink } from "./levels-link";
 import { rememberOpened, rememberSearch } from "./last-search";
 
 type Leader = { id: number; name: string };
@@ -43,6 +44,7 @@ function FilterFields({ filter: f, change, leaders, isMember, today }: FieldProp
       </fieldset>
       <fieldset>
         <legend className={legend}>Difficulty</legend>
+        <p className="-mt-1 mb-1"><LevelsLink activity={f.activities.length === 1 ? f.activities[0] : undefined} /></p>
         {([1, 2, 3] as Level[]).map((l) => <div key={l}>{check(LEVEL_LABELS[l], f.levels.includes(l), () => change({ levels: toggle(f.levels, l).sort() }))}</div>)}
         {isMember && check("Fits my level", f.fits, () => change({ fits: !f.fits }))}
       </fieldset>

@@ -15,6 +15,7 @@ export async function searchPages(q: string, viewer: Viewer): Promise<Found[]> {
 
   add("/events", "Events", "calendar trips hikes sign up upcoming");
   add("/schools", "Schools and clinics", "classes courses training apply");
+  add("/levels", "Difficulty levels", "difficulty level easy moderate strenuous beginner intermediate advanced rating");
   add("/get-involved", "Get involved", "volunteer committee board officer present slideshow leader help run the club");
   add("/resources", "Resources", "documents club pages");
   add("/resources/leadership", "Club leadership", "officers board directors committees chairs elections");

@@ -9,7 +9,7 @@ const LEVEL_STYLE = ["", "bg-brand-soft text-brand-strong", "bg-ice text-ice-ink
 
 export function LevelPill({ activity, level }: Pick<EventRow, "activity" | "level">) {
   const label = levelLabel(activity, level);
-  return label && level ? <span className={`pill ${LEVEL_STYLE[level]}`}>{label}</span> : null;
+  return label && level ? <Link href={`/levels#${activity}`} title="What this level means" className={`pill relative z-10 hover:underline ${LEVEL_STYLE[level]}`}>{label}<span aria-hidden className="ml-1">ⓘ</span><span className="sr-only">: what this level means</span></Link> : null;
 }
 
 export const STATUS_LABEL: Record<string, string> = { attending: "You're going", requested: "Request sent", waitlist: "On the waitlist", leading: "You're leading" };
