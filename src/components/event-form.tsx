@@ -5,6 +5,7 @@ import { saveEvent, type EventFormState } from "@/app/actions";
 import { ACTIVITIES, KINDS, type ActivityKey } from "@/lib/activities";
 import { PhoneHelp } from "./phone-help";
 import { rememberOpened } from "./last-search";
+import { LevelsLink } from "./levels-link";
 
 export type EventDraft = {
   id?: number; duplicatedFrom?: number; title: string; activity: ActivityKey; kind: string; level: string; startDate: string; startTime: string; endDate: string; endTime: string;
@@ -59,6 +60,7 @@ export function EventForm({ draft: d, activities, submitLabel, phone }: { draft:
           {field("kind", "Type", (p) => <select {...p} defaultValue={d.kind}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>)}
           {levels ? field("level", "Difficulty", (p) => <select {...p} defaultValue={d.level}><option value="">Choose…</option>{levels.map((l, i) => <option key={l} value={i + 1}>{l}</option>)}</select>) : <input type="hidden" name="level" value="" />}
         </div>
+        {levels && <p><LevelsLink activity={activity} newTab /></p>}
         {field("description", "Description", (p) => <textarea {...p} defaultValue={d.description} rows={4} maxLength={2000} />, "What the day is like, the pace, and who it suits.")}
       </section>
       <section className={section}>

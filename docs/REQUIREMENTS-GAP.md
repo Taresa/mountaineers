@@ -2,7 +2,7 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-28. This app is now a demo only, under an invented club name, with no link to a real renewal page. The real site is built separately.
+**Last updated:** 2026-12-29. This app is now a demo only, under an invented club name, with no link to a real renewal page. The real site is built separately.
 
 **Scope:** this records how the demo differs. It isn't the plan for the real site, which is built in the Spokane Mountaineers GitHub organization. These gaps are the source for issues to be written there, so the Salesforce details stay.
 
@@ -136,4 +136,4 @@ The requirements' second tab asks for a narrow build against the Salesforce sand
 
 ## In the app but not asked for
 
-Online trip waivers, tagging people in chats, plain-language search, Open to go, five-year goals, events from partner organizations, guest registration, a membership application form, a Get involved page on ways to help run the club, a header search for pages, people and upcoming events, and control over what shows on your own profile (names link to profiles; visitors see only name, photo and club roles).
+Online trip waivers, tagging people in chats, plain-language search, Open to go, five-year goals, events from partner organizations, guest registration, a membership application form, a Get involved page on ways to help run the club, a header search for pages, people and upcoming events, and control over what shows on your own profile (names link to profiles; visitors see only name, photo and club roles), and a page of draft difficulty level definitions, linked from each rated event and wherever a level is chosen.

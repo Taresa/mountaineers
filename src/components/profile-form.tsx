@@ -6,6 +6,7 @@ import type { Member } from "@/db/schema";
 import { ACTIVITIES, ACTIVITY_KEYS, type ActivityKey, type Levels } from "@/lib/activities";
 import { PhoneHelp } from "./phone-help";
 import { useAction } from "./action-form";
+import { LevelsLink } from "./levels-link";
 
 export function ProfileForm({ member }: { member: Pick<Member, "bio" | "displayName" | "phone" | "emergencyName" | "emergencyPhone" | "hidden" | "interests" | "levels"> }) {
   const [bio, setBio] = useState(member.bio);
@@ -26,7 +27,7 @@ export function ProfileForm({ member }: { member: Pick<Member, "bio" | "displayN
       </section>
       <section className="card p-5 sm:p-6">
         <h2 className="text-xl font-bold">My level</h2>
-        <p className="mt-1 mb-2 text-ink-soft">Used for “Fits my level” and to flag trips that may be a stretch. It never stops you from signing up.</p>
+        <p className="mt-1 mb-2 text-ink-soft">Used for “Fits my level” and to flag trips that may be a stretch. It never stops you from signing up. <LevelsLink newTab /></p>
         <div className="divide-y divide-line">
           {ACTIVITY_KEYS.map((k) => {
             const names = ACTIVITIES[k].levels;

@@ -5,6 +5,7 @@ import { addOpening, callLeaders, removeOpening } from "@/app/actions";
 import { ACTIVITIES } from "@/lib/activities";
 import { OPENING_ACTIVITIES, SLOT_KEYS, SLOTS, type Slot } from "@/lib/openings";
 import { useAction } from "./action-form";
+import { LevelsLink } from "./levels-link";
 
 export function OpeningForm({ today, last }: { today: string; last: string }) {
   const { pending, run, message } = useAction();
@@ -36,6 +37,7 @@ export function OpeningForm({ today, last }: { today: string; last: string }) {
             <select value={level} onChange={(e) => setLevel(Number(e.target.value))} className="field mt-1"><option value={0}>Any</option>{levels.map((l, i) => <option key={l} value={i + 1}>{l}</option>)}</select>
           </label>
         )}
+        {levels && <p className="sm:col-span-2"><LevelsLink activity={slot.activity} newTab /></p>}
         <label className="block font-semibold sm:col-span-2">What you have in mind <span className="font-normal text-muted">(optional)</span>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} className="field mt-1" />
         </label>
