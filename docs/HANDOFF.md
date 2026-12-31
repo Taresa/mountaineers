@@ -1,6 +1,6 @@
 # Handoff: Mountaineers demo
 
-Updated 2026-12-28. Repo https://github.com/Taresa/mountaineers (**public**, and staying public; see the content rules below). Demo: https://mountaineers.vercel.app/ (the old spokane-mountaineers address redirects there), with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
+Updated 2026-12-31. Repo https://github.com/Taresa/mountaineers (**public**, and staying public; see the content rules below). Demo: https://mountaineers.vercel.app/ (the old spokane-mountaineers address redirects there), with its own Turso database (`spokane-mountaineers`, US West) and Vercel project.
 
 This app is separate from the original demo (https://github.com/Taresa/Mountaineers-old, at https://mountaineers-old.vercel.app/), which it started from at commit `8ce8865`. Don't push to that repo or reset its database from here.
 
@@ -15,10 +15,14 @@ This app is separate from the original demo (https://github.com/Taresa/Mountaine
 
 **December 28:** the demo's name changed from Trailhead Club to **Mountaineers**. The RAG baseline ran: 26 of 26 correct with every document in the prompt, $0.13 ([rag/README.md](../rag/README.md)). No retrieval is built. The test set needs harder questions or many more documents before retrieval could improve accuracy. Recorded AI spend is about $1.99.
 
-## Latest changes to the app (all on `main` and pushed)
+**As of December 31, 1 AM Pacific:** another session's [pull request #88](https://github.com/Taresa/mountaineers/pull/88) (Organizer filter, directory tooltip, partner sources limited to the Spokane area) was **open, not merged**. Check its state before building on it.
+
+## Latest changes to the app (on `main` and pushed)
 
 | Commit | What changed |
 |---|---|
+| `#87` (Dec 30) | Difficulty levels page (`/levels`), linked from level labels, the difficulty filter and the forms where a level is chosen |
+| `#84`, `#85` (Dec 29) | A daily Vercel cron job reads the database so Turso doesn't archive it (see DEPLOY.md) |
 | `73137ce` (Dec 27) | Members choose which notices they get; officers can mark a school as accepting applications or announce an election date |
 | `ceb623f` (Dec 27) | Each kind of school has its own patch picture |
 | `8029a2c` (Dec 27) | Member profiles show school badges and past events; `rag/` holds an invented test set for a retrieval experiment |
@@ -45,6 +49,7 @@ This app is separate from the original demo (https://github.com/Taresa/Mountaine
 - Resources, leadership and member documents pages; five-year goals with volunteering; school pages.
 - Chat (with tagging), pictures and files on events, schools and groups.
 - Partner organizations' events, membership application and officer review.
+- A difficulty levels page. **Its definitions are drafts** that no activity chair has reviewed; the text is in `src/content/levels.ts`. The working copy for chairs is the private Claude doc "Activity difficulty ratings: drafts for chair review". The two don't sync.
 - Checks run on pull requests and pushes to `main`. Member pages are marked not to be listed by search engines.
 
 ## Testing
@@ -61,13 +66,15 @@ This app is separate from the original demo (https://github.com/Taresa/Mountaine
 
 ## Before shipping, know that
 - The calendar shows upcoming events only, so past days are empty.
-- **AI appears to be on at the deployed demo.** On December 24 the officer partner page showed no "AI is off" notice. `docs/DEPLOY.md` still says `AI_MODE=sample`. If it is on, any visitor's use spends money, up to the daily limits in `docs/AI.md`. Confirm that's intended.
+- **AI is on at the deployed demo** (its header said so on December 30), so visitors' use spends money, up to the daily limits in `docs/AI.md`. `SEARCH_MODEL`, `HELP_MODEL` and `IMPORT_MODEL` are set in Vercel; their values are write-only. They were meant to be Claude Haiku 5.5, and the Claude Console shows Haiku use on December 26 to 29, but that isn't proof of the saved values. `docs/DEPLOY.md` still says `AI_MODE=sample`.
+- The Quartz Mountain lookout snowshoe is rated Easy at 4.5 miles; the draft definitions put Easy at 4 or under.
+- The keep-alive route was run by hand and returned 200. A scheduled run has not been seen (Hobby logs last 1 hour).
 - **Left on the deployed demo:** partner listings from checks (21 on December 22, not recounted) are waiting for an officer. Members can't see them; "Remove all waiting events" clears them.
 
 ## How work ships
 - Commit or push only when the user asks. A push to `main` deploys through Vercel.
 - **If `src/db/schema.ts` changed, don't push `main` until the live database matches.** Either the user runs `npm run db:reset:live` (erases the demo data), or, with the user's OK, add only the new columns or tables, which keeps the data (done three times on December 28). Never print `.env.turso` values.
-- `npm test` (87 tests), `npm run typecheck`, `npm run lint` and the build passed on 2026-12-28.
+- `npm test` (89 tests), `npm run typecheck`, `npm run lint` and the build passed for #87 on December 29.
 - Another agent session has also edited, committed and pushed in this folder. Run `git status` and `git log` before editing or committing.
 - **Stage files by name.** Folders from other work (`salesforce/`, `terraform-provider-googleworkspace/`, `infrastructure/`) appeared in this folder on December 22 and were later gone. Don't commit them if they come back.
 - Next.js in this repo differs from older versions: read `AGENTS.md` and `node_modules/next/dist/docs/` before writing Next code.
@@ -76,7 +83,7 @@ This app is separate from the original demo (https://github.com/Taresa/Mountaine
 
 **Spending:** the user wants to be told the cost each time money is spent, with a running total. Record paid calls in [AI-SPEND.md](AI-SPEND.md).
 
-**GitHub issues:** 81 open. #80 and #81 are closed with notes. #34 is open (no sitemap, by the user's choice). #83 is open, waiting on a confirmation. #43, #46, #52, #55 and #59 are untouched; they were written for a different rebuild, so ask before commenting or closing.
+**GitHub issues:** 60 open on December 31. #80 and #81 are closed with notes. #34 is open (no sitemap, by the user's choice). #83 is open, waiting on a confirmation. #43, #46, #52, #55 and #59 are untouched; they were written for a different rebuild, so ask before commenting or closing.
 
 ## Content rules
 - The club's terms of use bar publishing site information (term 10) and using its content without written Board permission (term 17). Some app pages are rewritten from members-only pages. The user has been told and chose to publish.
