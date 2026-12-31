@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasNoTime } from "../pacific";
-import { activityOf, fromTribe, kindOf, onSite, robotsAllows } from "./parse";
+import { activityOf, fromTribe, inSpokaneArea, kindOf, onSite, robotsAllows } from "./parse";
 
 test("a site that blocks AI readers is only read through its feed", () => {
   const robots = "User-agent: ClaudeBot\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /wp-admin/\n";
@@ -26,7 +26,9 @@ test("a feed becomes listings that only link to the organization", () => {
 test("listings are sorted into the club's activities", () => {
   assert.equal(activityOf("Free Snow Pit Chat"), "skiing");
   assert.equal(activityOf("Highlander Pint Night Fundraiser | Avalanche"), "social");
-  assert.equal(activityOf("Volunteer trail work day"), "service");
+  assert.equal(activityOf("Volunteer trail work day"), "conservation");
+  assert.equal(activityOf("Orangegate Park work party"), "conservation");
+  assert.equal(activityOf("Food bank volunteer day"), "service");
 });
 
 test("an all-day event has no listed time and isn't an overnight", () => {
@@ -36,4 +38,12 @@ test("an all-day event has no listed time and isn't an overnight", () => {
   assert.equal(hasNoTime({ startsAt: all.startsAt, externalUrl: all.url }), true);
   assert.equal(hasNoTime({ startsAt: all.startsAt, externalUrl: null }), false);
   assert.equal(kindOf("Snow day", all.startsAt, all.endsAt), "day");
+});
+
+test("only listings naming a place near Spokane count as local", () => {
+  const at = (area: string) => ({ title: "Work party", startsAt: 0, endsAt: 1, area, description: "", url: "https://example.org/" });
+  assert.equal(inSpokaneArea(at("Riverside State Park, Spokane")), true);
+  assert.equal(inSpokaneArea(at("Sandpoint, Idaho")), true);
+  assert.equal(inSpokaneArea(at("Issaquah Alps")), false);
+  assert.equal(inSpokaneArea(at("")), false);
 });

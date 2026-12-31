@@ -63,10 +63,17 @@ export function fromTribe(json: unknown, home: string): Listing[] {
   });
 }
 
+// Places within about 100 miles of Spokane, including north Idaho.
+const SPOKANE_AREA = /spokane|cheney|medical lake|deer park|liberty lake|airway heights|colville|chewelah|newport|pullman|palouse|dishman|turnbull|coeur d.alene|post falls|hayden|rathdrum|sandpoint|priest lake|schweitzer|idaho panhandle/i;
+
+/** For organizations that work far beyond us. A listing that names no nearby place is left out. */
+export const inSpokaneArea = (l: Listing) => SPOKANE_AREA.test(`${l.title} ${l.area} ${l.description}`);
+
 export function activityOf(text: string): ActivityKey {
   const t = text.toLowerCase();
   const has = (re: RegExp) => re.test(t);
-  if (has(/trail work|work (party|day)|volunteer|clean.?up|restoration/)) return "service";
+  if (has(/trail (work|maintenance)|work part(y|ies)/)) return "conservation";
+  if (has(/work day|volunteer|clean.?up|restoration/)) return "service";
   if (has(/snowshoe/)) return "snowshoe";
   if (has(/avalanche|snow pit|\bski|splitboard|snowpack/) && !has(/pint|party|fundraiser|auction|banquet/)) return "skiing";
   if (has(/kayak|canoe|paddl|\brow(ing)?\b|regatta/)) return "paddling";

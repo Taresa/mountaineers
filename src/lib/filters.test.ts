@@ -22,7 +22,7 @@ const parse = (q: string) => parseFilter(Object.fromEntries(new URLSearchParams(
 test("a filter survives the trip through the URL", () => {
   const f: EventFilter = {
     q: "mount spokane", activities: ["hiking", "snowshoe"], levels: [1, 3], fits: true, from: "2027-01-01", to: "2027-01-31", days: "weekend",
-    leader: 2, open: true, mine: true, sort: "hardest", view: "calendar", month: "2027-01", span: "week", date: "2027-01-08",
+    leader: 2, organizer: "wta", open: true, mine: true, sort: "hardest", view: "calendar", month: "2027-01", span: "week", date: "2027-01-08",
   };
   assert.deepEqual(parse(toQuery(f)), f);
   assert.equal(toQuery(EMPTY_FILTER), "");
@@ -78,4 +78,13 @@ test("dates: weekends, and weeks across a daylight-saving change", () => {
   assert.deepEqual(thisWeekend("2026-12-21"), { from: "2026-12-26", to: "2026-12-27" });
   assert.deepEqual(thisWeekend("2026-12-27"), { from: "2026-12-27", to: "2026-12-27" });
   assert.deepEqual(pacificParts(addWeeks(at("2027-03-10", "08:00"), 1)), { date: "2027-03-17", time: "08:00" });
+});
+
+test("the organizer filter separates our events from a partner's", () => {
+  const theirs = { ...events[0], id: 999, sourceName: "Washington Trails Association" };
+  const by = (organizer: string) => applyFilter([events[0], theirs], { ...EMPTY_FILTER, organizer }, ctx).map((e) => e.id);
+  assert.deepEqual(by("wta"), [999]);
+  assert.deepEqual(by("club"), [events[0].id]);
+  assert.equal(parse("organizer=wta").organizer, "wta");
+  assert.equal(parse("organizer=nobody").organizer, "");
 });

@@ -6,7 +6,7 @@ import { Calendar } from "@/components/calendar";
 import { EventBrowser } from "@/components/event-browser";
 import { EventCard } from "@/components/event-card";
 import { isLeading } from "@/lib/activities";
-import { applyFilter, parseFilter } from "@/lib/filters";
+import { applyFilter, organizerKey, organizerName, parseFilter } from "@/lib/filters";
 import { pacificParts } from "@/lib/pacific";
 import { allMembers, membersOnlyCount, myRegistrations, readyToCall, upcomingEvents } from "@/lib/queries";
 import { schoolSessions } from "@/lib/school-sessions";
@@ -27,6 +27,9 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
   const leading = all.filter((e) => isLeading(member?.id, e)).map((e) => e.id);
   const events = applyFilter(all, filter, { levels: member?.levels ?? {}, myEventIds: new Set([...mine.keys(), ...leading]) });
   const leaders = [...new Map(all.filter((e) => !e.externalUrl).map((e) => [e.leaderId, e.leaderName]))].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  // Our own club first, then each partner with something on the calendar.
+  const partners = [...new Set(all.map(organizerKey))].filter((k) => k && k !== "club").map((key) => ({ key, name: organizerName(key)! })).sort((a, b) => a.name.localeCompare(b.name));
+  const organizers = [{ key: "club", name: organizerName("club")! }, ...partners];
   return (
     <>
       {member && <EventsTabs current="events" waiting={await readyToCall(member)} />}
@@ -34,7 +37,7 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
         <h1 className="text-3xl font-bold">Events</h1>
         <div className="flex flex-wrap gap-2">{isOfficer(viewer) && <Link href="/import" className="btn btn-outline">Events from partners</Link>}{canLead(viewer) && <Link href="/events/new" className="btn btn-primary">Post an event</Link>}</div>
       </div>
-      <EventBrowser filter={filter} count={events.length} leaders={leaders} isMember={!!member} today={today}>
+      <EventBrowser filter={filter} count={events.length} leaders={leaders} organizers={organizers} isMember={!!member} today={today}>
         {events.length === 0 ? (
           <div className="card p-6"><h2 className="text-lg font-bold">Nothing matches all of these filters</h2><p className="mt-1 text-ink-soft">Remove one above, or widen the dates.</p></div>
         ) : filter.view === "calendar" ? <Calendar events={events} filter={filter} today={today} /> : (

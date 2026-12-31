@@ -4,6 +4,7 @@ import { useState } from "react";
 import { saveProfile } from "@/app/actions";
 import type { Member } from "@/db/schema";
 import { ACTIVITIES, ACTIVITY_KEYS, type ActivityKey, type Levels } from "@/lib/activities";
+import { DirectoryHelp } from "./directory-help";
 import { PhoneHelp } from "./phone-help";
 import { useAction } from "./action-form";
 import { LevelsLink } from "./levels-link";
@@ -53,7 +54,7 @@ export function ProfileForm({ member }: { member: Pick<Member, "bio" | "displayN
         <div><div className="flex items-center gap-1"><label htmlFor="own-phone" className="font-semibold">My phone number</label><PhoneHelp /></div><input id="own-phone" type="tel" value={phone} onChange={(e) => setOwnPhone(e.target.value)} maxLength={40} className="field mt-1 font-normal" /></div>
         <p className="text-sm text-muted">Optional. Signed-in members can ask to see it unless you hide it above. This demo has no real sign-in, so anyone can see it: use a made-up number, such as 509-555-0100.</p>
         <label className="block font-semibold">Introduction<textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} rows={2} className="field mt-1 font-normal" /></label>
-        <label className="flex items-center gap-2.5"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} className="size-5 accent-brand" />Leave me out of the member directory</label>
+        <div className="flex items-center gap-1"><label className="flex items-center gap-2.5"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} className="size-5 accent-brand" />Leave me out of the member directory</label><DirectoryHelp /></div>
         <p className="text-sm text-muted">Your profile is then visible only to you.</p>
       </section>
       <div className="flex flex-wrap items-center gap-3"><button type="submit" disabled={pending} className="btn btn-primary">{pending ? "Saving…" : "Save profile"}</button>{message}</div>
