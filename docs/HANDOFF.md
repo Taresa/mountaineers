@@ -15,7 +15,7 @@ This app is separate from the original demo (https://github.com/Taresa/Mountaine
 
 **December 28:** the demo's name changed from Trailhead Club to **Mountaineers**. The RAG baseline ran: 26 of 26 correct with every document in the prompt, $0.13 ([rag/README.md](../rag/README.md)). No retrieval is built. The test set needs harder questions or many more documents before retrieval could improve accuracy. Recorded AI spend is about $1.99.
 
-**As of December 31, 1 AM Pacific:** another session's [pull request #88](https://github.com/Taresa/mountaineers/pull/88) (Organizer filter, directory tooltip, partner sources limited to the Spokane area) was **open, not merged**. Check its state before building on it.
+**December 31:** [pull request #88](https://github.com/Taresa/mountaineers/pull/88) merged: an Organizer filter on Events, a tooltip on leaving the directory, partner trail work filed under Conservation, and partner sources limited to the Spokane area.
 
 ## Latest changes to the app (on `main` and pushed)
 
