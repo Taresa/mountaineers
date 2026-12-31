@@ -10,12 +10,13 @@ import { LevelsLink } from "./levels-link";
 import { rememberOpened, rememberSearch } from "./last-search";
 
 type Leader = { id: number; name: string };
-type FieldProps = { filter: EventFilter; change: (patch: Partial<EventFilter>) => void; leaders: Leader[]; isMember: boolean; today: string };
+type Organizer = { key: string; name: string };
+type FieldProps = { filter: EventFilter; change: (patch: Partial<EventFilter>) => void; leaders: Leader[]; organizers: Organizer[]; isMember: boolean; today: string };
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 /** Every filter there is. The desktop panel and the phone sheet both render this, so neither can fall behind. */
-function FilterFields({ filter: f, change, leaders, isMember, today }: FieldProps) {
+function FilterFields({ filter: f, change, leaders, organizers, isMember, today }: FieldProps) {
   const uid = useId();
   const legend = "mb-2 font-bold";
   const ranges = [
@@ -64,6 +65,9 @@ function FilterFields({ filter: f, change, leaders, isMember, today }: FieldProp
           <select value={f.days} onChange={(e) => change({ days: e.target.value as EventFilter["days"] })} className="field mt-1"><option value="">Any day</option><option value="weekend">Weekends</option><option value="weekday">Weekdays</option></select>
         </label>
       </fieldset>
+      <label className="block font-bold">Organizer
+        <select value={f.organizer} onChange={(e) => change({ organizer: e.target.value })} className="field mt-2 font-normal"><option value="">Anyone</option>{organizers.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}</select>
+      </label>
       <label className="block font-bold">Leader
         <select value={f.leader ?? ""} onChange={(e) => change({ leader: Number(e.target.value) || null })} className="field mt-2 font-normal"><option value="">Anyone</option>{leaders.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
       </label>
@@ -75,8 +79,8 @@ function FilterFields({ filter: f, change, leaders, isMember, today }: FieldProp
   );
 }
 
-export function EventBrowser(props: { filter: EventFilter; count: number; leaders: Leader[]; isMember: boolean; today: string; children: ReactNode }) {
-  const { count, leaders, isMember, today, children } = props;
+export function EventBrowser(props: { filter: EventFilter; count: number; leaders: Leader[]; organizers: Organizer[]; isMember: boolean; today: string; children: ReactNode }) {
+  const { count, leaders, organizers, isMember, today, children } = props;
   const router = useRouter();
   const sheet = useRef<HTMLDialogElement>(null);
   const [pending, start] = useTransition();
@@ -91,7 +95,7 @@ export function EventBrowser(props: { filter: EventFilter; count: number; leader
   });
   const change = (patch: Partial<EventFilter>) => go({ ...filter, ...patch });
   const applied = chips(filter, (id) => leaders.find((l) => l.id === id)?.name);
-  const fields = <FilterFields filter={filter} change={change} leaders={leaders} isMember={isMember} today={today} />;
+  const fields = <FilterFields filter={filter} change={change} leaders={leaders} organizers={organizers} isMember={isMember} today={today} />;
   const results = `${count} ${count === 1 ? "event" : "events"}`;
 
   return (

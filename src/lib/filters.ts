@@ -1,6 +1,8 @@
 import type { CalendarSpan } from "./calendar";
 import { isLeading } from "./activities";
 import { ACTIVITIES, ACTIVITY_KEYS, isActivity, LEVEL_LABELS, type ActivityKey, type Level, type Levels } from "./activities";
+import { SOURCES } from "./import/sources";
+import { APP_NAME } from "./brand";
 import { formatDate, pacificParts, weekday } from "./pacific";
 
 /**
@@ -16,6 +18,8 @@ export type EventFilter = {
   to: string;
   days: "" | "weekday" | "weekend";
   leader: number | null;
+  /** "" for anyone, "club" for our own events, or a partner organization's key. */
+  organizer: string;
   open: boolean;
   mine: boolean;
   sort: SortKey;
@@ -30,7 +34,7 @@ export const SORTS = { soonest: "Soonest first", easiest: "Easiest first", harde
 export type SortKey = keyof typeof SORTS;
 
 export const EMPTY_FILTER: EventFilter = {
-  q: "", activities: [], levels: [], fits: false, from: "", to: "", days: "", leader: null, open: false, mine: false,
+  q: "", activities: [], levels: [], fits: false, from: "", to: "", days: "", leader: null, organizer: "", open: false, mine: false,
   sort: "soonest", view: "list", month: "", span: "month", date: "",
 };
 
@@ -57,6 +61,10 @@ export type EventRow = {
   sourceName?: string | null;
   leaderName: string;
 };
+
+export const CLUB = "club";
+export const organizerKey = (e: { sourceName?: string | null }) => (e.sourceName ? (SOURCES.find((s) => s.name === e.sourceName)?.key ?? "") : CLUB);
+export const organizerName = (key: string) => (key === CLUB ? APP_NAME : SOURCES.find((s) => s.key === key)?.name);
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -86,6 +94,7 @@ export function parseFilter(params: Params): EventFilter {
     to: date("to"),
     days: days === "weekday" || days === "weekend" ? days : "",
     leader: Number.isInteger(leader) && leader > 0 ? leader : null,
+    organizer: organizerName(one("organizer")) ? one("organizer") : "",
     open: one("open") === "1",
     mine: one("mine") === "1",
     sort: Object.hasOwn(SORTS, sort) ? (sort as SortKey) : "soonest",
@@ -107,6 +116,7 @@ export function toQuery(f: EventFilter): string {
   if (f.to) p.set("to", f.to);
   if (f.days) p.set("days", f.days);
   if (f.leader) p.set("leader", String(f.leader));
+  if (f.organizer) p.set("organizer", f.organizer);
   if (f.open) p.set("open", "1");
   if (f.mine) p.set("mine", "1");
   if (f.sort !== "soonest") p.set("sort", f.sort);
@@ -142,6 +152,7 @@ export function applyFilter(events: EventRow[], f: EventFilter, ctx: FilterConte
       if (weekend !== (f.days === "weekend")) return false;
     }
     if (f.leader && !isLeading(f.leader, e)) return false;
+    if (f.organizer && organizerKey(e) !== f.organizer) return false;
     if (f.open && e.attending >= e.capacity) return false;
     if (f.mine && !ctx.myEventIds.has(e.id)) return false;
     if (words.length) {
@@ -179,6 +190,7 @@ export function chips(f: EventFilter, leaderName: (id: number) => string | undef
   else if (f.to) add(`Until ${formatDate(f.to)}`, { to: "" });
   if (f.days) add(f.days === "weekend" ? "Weekends" : "Weekdays", { days: "" });
   if (f.leader) add(`Led by ${leaderName(f.leader) ?? "someone else"}`, { leader: null });
+  if (f.organizer) add(`By ${organizerName(f.organizer)}`, { organizer: "" });
   if (f.open) add("Spots left", { open: false });
   if (f.mine) add("My events", { mine: false });
   return out;

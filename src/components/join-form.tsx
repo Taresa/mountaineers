@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DirectoryHelp } from "./directory-help";
 import { useEffect, useRef, useState, useTransition, type HTMLInputTypeAttribute, type ReactNode } from "react";
 import { submitApplication } from "@/app/actions";
 import { CATEGORIES, dollars, EMPTY_APPLICATION, feeLines, INTERESTS, NEW_MEMBER_FEE, RELEASE_POINTS, STEP_OF, STEPS, TERMS_POINTS, totalCents, validateApplication, type Application, type CategoryKey, type Errors } from "@/lib/membership";
@@ -102,7 +103,7 @@ export function JoinForm({ today }: { today: string }) {
             <div className="grid gap-5 sm:grid-cols-2">{input("firstName", "First name", { auto: "given-name" })}{input("lastName", "Last name", { auto: "family-name" })}{input("email", "Email", { type: "email", auto: "email" })}{input("phone", "Phone", { type: "tel", auto: "tel" })}</div>
             <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">{input("street", "Street or PO box", { auto: "address-line1" })}{input("unit", "Apt.", { auto: "address-line2" })}</div>
             <div className="grid grid-cols-2 gap-5 sm:grid-cols-[1fr_6rem_9rem]">{input("city", "City", { auto: "address-level2", className: "col-span-2 sm:col-span-1" })}{input("state", "State", { auto: "address-level1" })}{input("zip", "ZIP", { auto: "postal-code", mode: "numeric" })}</div>
-            {flag("hideFromDirectory", <>Leave me out of the member directory. <span className="text-muted">You can change this later in your profile.</span></>)}
+            <div className="flex items-start gap-1">{flag("hideFromDirectory", <>Leave me out of the member directory. <span className="text-muted">You can change this later in your profile.</span></>)}<DirectoryHelp /></div>
           </div>
         )}
 

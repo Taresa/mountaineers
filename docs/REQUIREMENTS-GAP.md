@@ -2,7 +2,7 @@
 
 Compares this app with [Member site frontend requirements](https://claude.ai/artifact/GmsazY5y7WZAGrGxug4C7E#full). The requirements are paraphrased here. If the two disagree about what is asked, the original wins.
 
-**Last updated:** 2026-12-29. This app is now a demo only, under an invented club name, with no link to a real renewal page. The real site is built separately.
+**Last updated:** 2026-12-31. This app is now a demo only, under an invented club name, with no link to a real renewal page. The real site is built separately.
 
 **Scope:** this records how the demo differs. It isn't the plan for the real site, which is built in the Spokane Mountaineers GitHub organization. These gaps are the source for issues to be written there, so the Salesforce details stay.
 
@@ -47,7 +47,7 @@ A ✅ means the prototype does it with made-up people and no sign-in. It does no
 
 | Requirement | Status | Difference | Club issues |
 |---|---|---|---|
-| Calendar filterable by activity | ✅ | Day, week and month views, color coded by activity group. Shows upcoming events only. | #66 |
+| Calendar filterable by activity | ✅ | Day, week and month views, color coded by activity group. Also filterable by organizer (the club or a partner). Shows upcoming events only. | #66 |
 | Members submit trip and event requests | ✅ | Members ask on Open to go (activity, date, time, place, difficulty, note); the group leader passes it to the activity's leaders, who post the event. Meetings can't be requested. | #60 |
 | Nine approval routes, and the leader can see the status | ✅ | All nine exist. The role switcher can act as group leader only for Hiking and Clubwide. | #50 (open), #61 |
 | Approval publishes the event and notifies subscribers | ✅ | In the app. Phone alerts need OneSignal keys. No email. | #62, #78, #89 |

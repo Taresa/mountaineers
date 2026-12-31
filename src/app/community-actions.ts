@@ -8,7 +8,7 @@ import { GOALS } from "@/content/goals";
 import { db, schema } from "@/db";
 import { fileType, IMAGE_TYPES, MAX_FILE, safeName } from "@/lib/files";
 import { AVATAR_SPACE, MAX_AVATAR } from "@/lib/avatars";
-import { activityOf, kindOf } from "@/lib/import/parse";
+import { activityOf, inSpokaneArea, kindOf } from "@/lib/import/parse";
 import { readSources, type SourceReport } from "@/lib/import/run";
 import { pacificParts } from "@/lib/pacific";
 import { spaceAccess } from "@/lib/spaces";
@@ -192,7 +192,7 @@ export async function checkPartners(): Promise<CheckResult> {
       report.push({ name: source.name, added: 0, note: result });
       continue;
     }
-    const soon = result.filter((l) => l.startsAt > Date.now() && l.startsAt < Date.now() + 120 * DAY);
+    const soon = result.filter((l) => (!source.wide || inSpokaneArea(l)) && l.startsAt > Date.now() && l.startsAt < Date.now() + 120 * DAY);
     let added = 0;
     for (const l of soon) {
       const rows = await db.insert(events).values({
